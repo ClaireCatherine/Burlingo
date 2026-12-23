@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson editor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Noto+Sans+Myanmar&display=swap">
+<style>
+:root{--g:#58cc02;--gd:#46a302;--bg:#fff;--ink:#3c3c3c;--line:#ddd}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;padding:12px 12px 120px;background:var(--bg);color:var(--ink);font:700 15px/1.6 Nunito,"Noto Sans Myanmar",sans-serif}
+body>*{max-width:600px;margin-inline:auto}
+details{border:2px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
+summary{display:flex;align-items:center;gap:4px}
+summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary span::before{content:"▸ "}
+details[open]>summary span::before{content:"▾ "}
+label{display:block;margin:8px 0}
+input,textarea,select{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:96px}
+button{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:6px 12px;min-height:42px}
+.add{width:100%;border-style:dashed}
+.go{background:var(--g);border-color:var(--gd);color:#fff;font-weight:900}
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px;background:var(--bg);border-top:2px solid var(--line)}
+footer button{flex:1}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;padding:12px;border-radius:12px;background:#2e7d00;color:#fff}
+#toast.bad{background:#b3261e}
+#toast.busy{background:#333}
+#toast.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+</style>
+</head>
+<body>
+<h1>Lesson editor</h1>
+<details id="cfg">
+  <summary><span>⚙️ GitHub settings</span></summary>
+  <label>Repo owner<input id="owner" autocapitalize="off"></label>
+  <label>Repo name<input id="repo" autocapitalize="off"></label>
+  <label>Branch<input id="branch" autocapitalize="off"></label>
+  <label>Fine-grained access token<input id="token" type="password" autocomplete="off"></label>
+  <p>Saved only in this browser. Limit the token to this one repo, with Contents: Read and write.</p>
+  <button id="forget">Forget token</button>
+</details>
+<main id="ed">Loading…</main>
+<footer><button id="dl">Download / Copy JSON</button><button id="pub" class="go">Publish to GitHub</button></footer>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Math.random().toString(36).slice(2,8);
+
+/* ---------- data shapes ---------- */
+const NEW={
+  units:()=>({id:uid(),title:'New unit',lessons:[]}),
+  lessons:()=>({id:uid(),title:'New lesson',exercises:[]}),
+  exercises:()=>({type:'multiple_choice',prompt:'',options:[],answer:''}),
+  script:()=>({title:'New group',letters:[]}),
+  letters:()=>({char:'',ipa:'',roman:'',example:'',meaning:''})
+};
+const CHILD={units:'lessons',lessons:'exercises',script:'letters'};
+const NOUN={units:'unit',lessons:'lesson',exercises:'exercise',script:'letter group',letters:'letter'};
+const TYPES={multiple_choice:['prompt','options','answer'],word_bank:['prompt','tiles','answer'],type_answer:['prompt','answers','hint']};
+const FIELDS={units:['title'],lessons:['title'],script:['title'],letters:['char','ipa','roman','example','meaning','audio']};
+const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Romanization',example:'Example word',meaning:'Meaning',audio:'Audio file (optional, e.g. audio/ka.mp3)'};
+const LISTS=['options','tiles','answers'];
+let D,sha,refs=[],dirty=false;
+const opened=new WeakSet();
+
+/* ---------- form ---------- */
+function items(arr,kind){
+  return arr.map((o,i)=>{
+    const n=refs.push({arr,i,o,kind})-1;
+    const fields=kind==='exercises'?TYPES[o.type]||[]:FIELDS[kind];
+    let h=`<details data-n="${n}"${opened.has(o)?' open':''}><summary><span>${i+1}. ${esc(o.title??o.prompt??o.char)}</span><button data-n="${n}" data-a="up" aria-label="Move up">↑</button><button data-n="${n}" data-a="down" aria-label="Move down">↓</button><button data-n="${n}" data-a="del" aria-label="Delete">🗑</button></summary>`;
+    if(kind==='exercises')h+=`<label>Type<select data-n="${n}" data-k="type">${Object.keys(TYPES).map(t=>`<option${t===o.type?' selected':''}>${t}</option>`).join('')}</select></label>`;
+    for(const k of fields){
+      const at=`data-n="${n}" data-k="${k}"`;
+      h+=`<label>${LABEL[k]}${LISTS.includes(k)?`<textarea ${at}>${esc((o[k]||[]).join('\n'))}</textarea>`:`<input ${at} value="${esc(o[k])}">`}</label>`;
+    }
+    const c=CHILD[kind];
+    if(c)h+=items(o[c]||=[],c);
+    return h+'</details>';
+  }).join('')+`<button class="add" data-n="${refs.push({arr,kind})-1}" data-a="add">+ Add ${NOUN[kind]}</button>`;
+}
+function render(){
+  refs=[];
+  $('#ed').innerHTML='<h2>Skill tree</h2>'+items(D.units,'units')+'<h2>Script tab</h2>'+items(D.script,'script');
+}
+const ed=$('#ed');
+ed.addEventListener('toggle',e=>{const o=refs[e.target.dataset.n]?.o;if(o)e.target.open?opened.add(o):opened.delete(o)},true);
+ed.oninput=e=>{
+  const {n,k}=e.target.dataset;if(!k)return;
+  const {o,i}=refs[n],v=e.target.value;
+  o[k]=LISTS.includes(k)?v.split('\n').map(s=>s.trim()).filter(Boolean):v.trim();
+  dirty=true;
+  if(k==='type')render();
+  else if(['title','prompt','char'].includes(k))e.target.closest('details').querySelector('span').textContent=`${i+1}. ${v}`;
+};
+ed.onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  e.preventDefault();
+  const {arr,i,kind}=refs[b.dataset.n],a=b.dataset.a;
+  if(a==='add'){const o=NEW[kind]();arr.push(o);opened.add(o)}
+  else if(a==='del'){if(!confirm('Delete this and everything inside it?'))return;arr.splice(i,1)}
+  else{const j=i+(a==='up'?-1:1);if(!arr[j])return;[arr[i],arr[j]]=[arr[j],arr[i]]}
+  dirty=true;render();
+};
+
+/* ---------- settings and messages ---------- */
+const cfg={owner:'',repo:'',branch:'main',token:''};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('lingo-gh')))}catch{}
+const keep=()=>localStorage.setItem('lingo-gh',JSON.stringify(cfg));
+for(const k in cfg){const el=$('#'+k);el.value=cfg[k];el.oninput=()=>{cfg[k]=el.value.trim();keep()}}
+function toast(m,type='ok'){
+  const t=$('#toast');t.textContent=m;t.className=type;t.hidden=false;
+  clearTimeout(toast.id);
+  if(type==='ok')toast.id=setTimeout(()=>t.hidden=true,6000);
+}
+$('#toast').onclick=e=>e.target.hidden=true;
+$('#forget').onclick=()=>{cfg.token='';$('#token').value='';keep();toast('Token removed from this browser.')};
+
+/* ---------- GitHub ---------- */
+const HINT={401:'GitHub rejected the token. Check that it was pasted fully and has not expired.',403:'This token can’t write here. It needs Contents: Read and write on this repo.',404:'Repo or branch not found, or the token has no access to it.',409:'The file changed while saving. Press Publish again.',422:'GitHub refused the save. Check the branch name.'};
+async function gh(query='',opts={}){
+  const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/lessons.json${query}`,{
+    cache:'no-store',...opts,
+    headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','Content-Type':'application/json'}
+  });
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(Error(`${HINT[r.status]||'GitHub error '+r.status} (${j.message||r.statusText})`),{status:r.status});
+  return j;
+}
+const remote=()=>gh('?ref='+encodeURIComponent(cfg.branch||'main')).catch(e=>{if(e.status!==404)throw e});
+/* UTF-8 safe base64, needed for Burmese text */
+const enc=s=>btoa(Array.from(new TextEncoder().encode(s),c=>String.fromCharCode(c)).join(''));
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const json=()=>JSON.stringify(D,null,1);
+
+function problem(){
+  for(const [i,u] of D.units.entries())for(const [j,l] of u.lessons.entries())for(const [k,x] of l.exercises.entries()){
+    const at=`Unit ${i+1}, lesson ${j+1}, exercise ${k+1}: `;
+    if(!x.prompt)return at+'add a prompt.';
+    if(x.type==='multiple_choice'&&!(x.options?.length>1&&x.options.includes(x.answer)))return at+'needs 2 or more options, and the correct answer must match one exactly.';
+    if(x.type==='type_answer'&&!x.answers?.length)return at+'add an accepted answer.';
+    if(x.type==='word_bank'){
+      const t=[...x.tiles||[]];
+      if(!x.answer||t.length&&!x.answer.split(/\s+/).every(w=>t.includes(w)&&t.splice(t.indexOf(w),1)))return at+'the tiles must cover every word of the correct answer.';
+    }
+  }
+  if(D.script.some(g=>g.letters.some(c=>!c.char||!c.roman)))return 'Every script letter needs a letter and a romanization.';
+}
+
+/* ---------- save buttons ---------- */
+$('#dl').onclick=async()=>{
+  const s=json(),a=document.createElement('a'),bad=problem();
+  a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));
+  a.download='lessons.json';a.click();
+  try{
+    await navigator.clipboard.writeText(s);
+    toast(bad?'Copied and downloaded, but please fix: '+bad:'Copied and downloaded lessons.json.',bad?'bad':'ok');
+  }catch{toast('Downloaded lessons.json (copying was blocked).')}
+};
+$('#pub').onclick=async e=>{
+  const btn=e.currentTarget,bad=problem();
+  if(bad)return toast(bad,'bad');
+  if(!(cfg.owner&&cfg.repo&&cfg.token)){$('#cfg').open=true;scrollTo(0,0);return toast('Fill in the GitHub settings first.','bad')}
+  btn.disabled=true;toast('Publishing…','busy');
+  try{
+    const cur=await remote();
+    if(cur&&cur.sha!==sha&&!confirm('lessons.json on GitHub may differ from what you loaded here. Overwrite it?'))return toast('Publish cancelled.');
+    const res=await gh('',{method:'PUT',body:JSON.stringify({message:'Update lessons from editor',content:enc(json()),branch:cfg.branch||'main',sha:cur?.sha})});
+    sha=res.content.sha;dirty=false;
+    toast('Published! GitHub Pages usually updates within a few minutes.');
+  }catch(err){toast(err.message,'bad')}
+  finally{btn.disabled=false}
+};
+
+/* ---------- load ---------- */
+async function load(){
+  try{
+    const f=cfg.token&&await remote();
+    if(f){sha=f.sha;return JSON.parse(dec(f.content))}
+  }catch(e){toast(e.message,'bad')}
+  return (await fetch('./lessons.json?v='+Date.now(),{cache:'no-store'})).json();
+}
+load()
+  .catch(()=>(toast('Couldn’t load lessons.json, so the editor starts empty.','bad'),{}))
+  .then(d=>{D=d;D.units||=[];D.script||=[];render()});
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
+</script>
+</body>
+</html>

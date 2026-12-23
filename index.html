@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lingo Burmese</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
+<style>
+:root{--g:#58cc02;--gd:#46a302;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.6 Nunito,"Noto Sans Myanmar",sans-serif;text-align:center}
+header,nav{position:fixed;left:0;right:0;display:flex;justify-content:space-around;padding:8px;background:var(--bg);border:0 solid var(--line);z-index:1}
+header{top:0;border-bottom-width:2px}
+nav{bottom:0;border-top-width:2px}
+main{max-width:480px;margin:auto;padding:64px 16px 100px}
+button,input{font:inherit;color:inherit}
+button{background:var(--bg);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:8px 16px}
+button:active{transform:translateY(2px);border-bottom-width:3px}
+.go{width:100%;background:var(--g);border-color:var(--gd);color:#fff;font-weight:900}
+.on{border-color:#1cb0f6;background:#1cb0f633}
+.unit{background:var(--g);color:#fff;border-bottom:6px solid var(--gd);border-radius:16px;padding:10px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:32px;margin:24px 0}
+.node{display:block;width:90px;height:90px;margin:0 auto 6px;border:0;border-bottom:8px solid var(--gd);border-radius:50%;background:var(--g);font-size:36px}
+.gold{background:#ffc800;border-color:#cd9a00}
+.lock{background:var(--line);border-color:#999}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-bottom:8px}
+.let b{display:block;font-size:32px}
+.let small{display:block}
+.let i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#ffc800 var(--p),var(--line) 0)}
+#run,#sheet{position:fixed;inset:0;display:flex;flex-direction:column;overflow:auto;background:var(--bg);z-index:2}
+#top{display:flex;gap:12px;align-items:center;padding:10px}
+#track{flex:1;height:16px;border-radius:8px;overflow:hidden;background:var(--line)}
+#bar{height:100%;width:0;background:var(--g);transition:width .3s}
+#q{flex:1;width:100%;max-width:480px;margin:auto;padding:16px}
+.opt{display:block;width:100%;margin:10px 0;font-size:20px}
+#line{min-height:64px;margin-bottom:16px;border-bottom:2px solid var(--line)}
+.tile{margin:4px}
+.used{visibility:hidden}
+input{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+#foot{padding:4px 16px 16px}
+#foot.good{background:#d7ffb8;color:#316b00}
+#foot.bad{background:#ffdfe0;color:#b00020}
+#foot.bad .go{background:#ea2b2b;border-color:#b31f1f}
+#card{margin:auto;padding:16px}
+canvas{display:block;margin:auto;width:min(300px,80vw);aspect-ratio:1;touch-action:none;border:2px dashed var(--line);border-radius:16px}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;padding:12px;border-radius:12px;background:#333;color:#fff;z-index:3}
+.correct{animation:pop .3s}.wrong{animation:shake .3s}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><span>🔥 <span id="st">0</span></span><span>⭐ <span id="xp">0</span> XP</span><span>❤️ <span class="hp">5</span></span></header>
+<main id="m">Loading lessons…</main>
+<nav><button data-tab="learn">🏠 Learn</button><button data-tab="script">က Script</button></nav>
+
+<section id="run" hidden>
+  <div id="top"><button data-quit aria-label="Quit">✕</button><div id="track"><div id="bar"></div></div><span>❤️ <span class="hp">5</span></span></div>
+  <div id="q"></div>
+  <div id="foot"><p id="msg" aria-live="polite"></p><button class="go" id="btn">Check</button></div>
+</section>
+<section id="sheet" hidden></section>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const day=(ago=0)=>new Date(Date.now()-ago*864e5).toDateString();
+let D,L,X,pick,bank,tab='learn';
+
+/* ---------- saved progress ---------- */
+let P={xp:0,streak:0,day:'',hearts:5,heartDay:'',done:{},skill:{}};
+try{Object.assign(P,JSON.parse(localStorage.getItem('lingo')))}catch{}
+if(P.heartDay!==day()){P.hearts=5;P.heartDay=day()}
+const streak=()=>P.day===day()||P.day===day(1)?P.streak:0;
+function save(){
+  try{localStorage.setItem('lingo',JSON.stringify(P))}catch{}
+  $('#st').textContent=streak();$('#xp').textContent=P.xp;
+  document.querySelectorAll('.hp').forEach(e=>e.textContent=P.hearts);
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.id);toast.id=setTimeout(()=>e.hidden=true,3500)}
+
+/* HOOK: swap in your own sounds or animations here ('correct', 'wrong', 'complete') */
+function fx(name){
+  navigator.vibrate?.(name==='wrong'?150:30);
+  try{
+    const a=fx.ctx||=new AudioContext(),o=a.createOscillator(),g=a.createGain();
+    o.frequency.value={correct:880,wrong:180,complete:1320}[name];g.gain.value=.08;
+    o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.15);
+  }catch{}
+  $('#q').className=name;
+  document.dispatchEvent(new CustomEvent('fx',{detail:name}));
+}
+
+/* ---------- tabs ---------- */
+function render(){
+  if(!D)return;
+  let prev=true;
+  $('#m').innerHTML=tab==='learn'
+  ?D.units.map((u,i)=>`<h2 class="unit">Unit ${i+1}: ${esc(u.title)}</h2><div class="row">${u.lessons.map((l,j)=>{
+      const done=P.done[l.id],open=done||prev;prev=done;
+      return `<div><button class="node ${done?'gold':open?'':'lock'}" data-go="${open?i+','+j:''}" aria-label="${esc(l.title)}">${done?'👑':open?'⭐':'🔒'}</button>${esc(l.title)}</div>`;
+    }).join('')}</div>`).join('')+'<button data-reset>Reset my progress</button>'
+  :'<button class="go" data-practice="all">Practice letters</button>'+D.script.map((g,i)=>`<h2>${esc(g.title)}</h2><div class="grid">${g.letters.map((c,j)=>
+      `<button class="let" data-letter="${i},${j}"><b>${esc(c.char)}</b><small>${esc(c.roman)}</small><i style="--p:${(P.skill[c.char]||0)*20}%"></i></button>`
+    ).join('')}</div><button data-practice="${i}">Learn these ${g.letters.length}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  save();
+}
+
+/* ---------- lesson runner ---------- */
+function start(list,opts){
+  if(!list.length)return toast('No exercises here yet.');
+  L={q:[...list],n:list.length,ok:0,miss:0,...opts};
+  $('#run').hidden=false;next();
+}
+function foot(cls,msg,label,fn){
+  $('#foot').className=cls;$('#msg').textContent=msg;
+  const b=$('#btn');b.textContent=label;b.onclick=fn;
+}
+function next(){
+  if(!L.script&&P.hearts<1)return end('Out of hearts','Practice the script to earn one back, or come back tomorrow.');
+  if(!L.q.length)return finish();
+  X=L.q[0];pick=[];
+  $('#bar').style.width=100*L.ok/L.n+'%';
+  const q=$('#q');q.className='';q.inert=false;
+  let h=`<h2>${esc(X.prompt)}</h2>`;
+  if(X.type==='multiple_choice'){
+    h+=shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  }else if(X.type==='word_bank'){
+    bank=shuffle(X.tiles?.length?X.tiles:X.answer.split(/\s+/));
+    h+='<div id="line"></div>'+bank.map((w,i)=>`<button class="tile" data-t="${i}">${esc(w)}</button>`).join('');
+  }else{
+    h+='<input id="in" autocomplete="off" autocapitalize="off" placeholder="Type your answer">'+(X.hint?`<details><summary>Hint</summary>${esc(X.hint)}</details>`:'');
+  }
+  q.innerHTML=h;
+  foot('','','Check',check);
+}
+const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[.,!?'’"“”။၊]/g,'').replace(/\s+/g,' ').trim();
+function check(){
+  const t=X.type;
+  const a=t==='multiple_choice'?pick[0]||'':t==='word_bank'?pick.map(i=>bank[i]).join(' '):$('#in').value;
+  if(!a.trim())return;
+  const key=s=>t==='word_bank'?norm(s).replace(/ /g,''):norm(s);
+  const right=t==='type_answer'?X.answers:[X.answer];
+  const ok=right.some(r=>key(r)===key(a));
+  L.q.shift();
+  if(ok)L.ok++;
+  else{L.miss++;L.q.push(X);if(!L.script)P.hearts--}
+  if(X.key)P.skill[X.key]=Math.max(0,Math.min(5,(P.skill[X.key]||0)+(ok?1:-1)));
+  save();fx(ok?'correct':'wrong');
+  $('#q').inert=true;
+  $('#bar').style.width=100*L.ok/L.n+'%';
+  foot(ok?'good':'bad',ok?'Correct!':'Correct answer: '+right[0],'Continue',next);
+}
+function end(title,html){
+  $('#q').inert=false;
+  $('#q').innerHTML=`<h1>${title}</h1><p>${html}</p>`;
+  foot('','','Continue',quit);
+}
+function quit(){$('#run').hidden=true;render()}
+function finish(){
+  const xp=L.script?5:L.miss?10:15;
+  P.xp+=xp;
+  if(P.day!==day()){P.streak=streak()+1;P.day=day()}
+  if(L.id)P.done[L.id]=1;
+  if(L.script)P.hearts=Math.min(5,P.hearts+1);
+  save();
+  end('🎉 Lesson complete!',`+${xp} XP<br>Streak: ${P.streak}${L.script?'<br>+1 heart (max 5)':''}`);
+  fx('complete');
+}
+
+/* ---------- script practice, sound, tracing ---------- */
+function practice(letters){
+  const all=D.script.flatMap(g=>g.letters),level=c=>P.skill[c.char]||0;
+  const set=shuffle(letters).sort((a,b)=>level(a)-level(b)).slice(0,6);
+  start(set.map((c,i)=>{
+    const k=i%2?'char':'roman';
+    const wrong=[...new Set(shuffle(all.filter(o=>o.roman!==c.roman)).map(o=>o[k]))].slice(0,3);
+    return{type:'multiple_choice',key:c.char,answer:c[k],options:[c[k],...wrong],
+      prompt:k==='char'?`Which letter says “${c.roman}”?`:`How do you read ${c.char}?`};
+  }),{script:true});
+}
+function say(c){
+  if(c.audio)return new Audio(c.audio).play().catch(()=>toast('Couldn’t play '+c.audio));
+  const s=window.speechSynthesis,vs=s?.getVoices()||[],v=vs.find(v=>/^my/i.test(v.lang));
+  if(!s||vs.length&&!v)return toast('No Burmese voice on this phone. Add an audio file for this letter in the editor.');
+  const u=new SpeechSynthesisUtterance(c.char);u.lang='my-MM';if(v)u.voice=v;
+  s.cancel();s.speak(u);
+}
+function show(c){
+  const s=$('#sheet');
+  s.innerHTML=`<div id="card"><p>Trace the letter with your finger</p><canvas width="300" height="300"></canvas>
+  <h2>${esc(c.ipa)} <button id="hear" aria-label="Play sound">🔊</button></h2>
+  <p>${esc(c.roman)}<br>${esc(c.example)} = ${esc(c.meaning)}</p>
+  <button id="wipe">Clear</button> <button id="shut">Done</button></div>`;
+  s.hidden=false;
+  const cv=s.querySelector('canvas'),g=cv.getContext('2d'),font=px=>`${px}px "Noto Sans Myanmar",sans-serif`;
+  const paint=()=>{
+    g.clearRect(0,0,300,300);
+    g.font=font(180);g.font=font(Math.min(180,180*250/g.measureText(c.char).width));
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8885';g.fillText(c.char,150,150);
+    g.lineWidth=12;g.lineCap=g.lineJoin='round';g.strokeStyle='#58cc02';
+  };
+  paint();document.fonts?.load(font(180),c.char).then(paint);
+  const at=e=>[e.offsetX*300/cv.clientWidth,e.offsetY*300/cv.clientHeight];
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...at(e))};
+  cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){g.lineTo(...at(e));g.stroke()}};
+  $('#hear').onclick=()=>say(c);
+  $('#wipe').onclick=paint;
+  $('#shut').onclick=()=>s.hidden=true;
+}
+
+/* ---------- taps and keys ---------- */
+document.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.tab){tab=d.tab;render();scrollTo(0,0)}
+  else if('go' in d){
+    if(!d.go)return toast('Finish the lesson before this one first.');
+    if(P.hearts<1)return toast('Out of hearts. Practice the script to earn one back.');
+    const [i,j]=d.go.split(','),l=D.units[i].lessons[j];
+    start(l.exercises,{id:l.id});
+  }
+  else if(d.practice)practice(d.practice==='all'?D.script.flatMap(g=>g.letters):D.script[d.practice].letters);
+  else if(d.letter){const [i,j]=d.letter.split(',');show(D.script[i].letters[j])}
+  else if('o' in d){pick=[d.o];$('#q .on')?.classList.remove('on');b.classList.add('on')}
+  else if(d.t){
+    const i=+d.t,n=pick.indexOf(i);
+    n<0?pick.push(i):pick.splice(n,1);
+    $('#line').innerHTML=pick.map(i=>`<button class="tile" data-t="${i}">${esc(bank[i])}</button>`).join('');
+    document.querySelectorAll('#q>.tile').forEach(x=>x.classList.toggle('used',pick.includes(+x.dataset.t)));
+  }
+  else if('quit' in d)quit();
+  else if('reset' in d&&confirm('Erase XP, streak and unlocked lessons?')){localStorage.removeItem('lingo');location.reload()}
+};
+document.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='in'&&!$('#q').inert)check()};
+
+/* ---------- load ---------- */
+window.speechSynthesis?.getVoices();
+save();
+fetch('./lessons.json?v='+Date.now(),{cache:'no-store'})
+  .then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
+  .then(d=>{D=d;D.script||=[];render()})
+  .catch(e=>$('#m').textContent='Couldn’t load lessons.json ('+e.message+'). Open this page from GitHub Pages, not from your file manager.');
+</script>
+</body>
+</html>
