@@ -227,18 +227,19 @@
       },
       {
        "type": "word_bank",
-       "prompt": "Thank you very much",
+       "prompt": "Hello",
        "tiles": [
-        "တင်ပါတယ်",
-        "ကျေးဇူး",
-        "ရေ",
-        "အများကြီး"
+        "မင်္ဂလာပါ",
+        "ကျေးဇူးပါ",
+        "တောင်းပန်ပါတယ်",
+        "ဟုတ်ကဲ့"
        ],
-       "answer": "ကျေးဇူး အများကြီး တင်ပါတယ်",
-       "answerAudio": "audio/kyay-zu-amya-gyi.mp3",
+       "answer": "မင်္ဂလာပါ",
+       "answerAudio": "audio/standard-recording-185.mp3",
        "tileAudio": {
         "တင်ပါတယ်": "audio/tin-ba-de-slow.mp3"
-       }
+       },
+       "audio": "audio/standard-recording-185.mp3"
       },
       {
        "type": "type_answer",
