@@ -229,7 +229,11 @@
        "answer": "မင်္ဂလာပါ",
        "answerAudio": "audio/standard-recording-185.mp3",
        "tileAudio": {
-        "တင်ပါတယ်": "audio/tin-ba-de-slow.mp3"
+        "တင်ပါတယ်": "audio/tin-ba-de-slow.mp3",
+        "ကျေးဇူးပါ": "audio/standard-recording-186.mp3",
+        "တောင်းပန်ပါတယ်": "audio/standard-recording-192.mp3",
+        "ဟုတ်ကဲ့": "audio/standard-recording-194.mp3",
+        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3"
        },
        "audio": "audio/standard-recording-185.mp3"
       },
@@ -273,7 +277,14 @@
         "လဲ"
        ],
        "audio": "audio/standard-recording-191.mp3",
-       "answerAudio": "audio/standard-recording-191.mp3"
+       "answerAudio": "audio/standard-recording-191.mp3",
+       "tileAudio": {
+        "နေ": "audio/standard-recording-195.mp3",
+        "ကောင်း": "audio/standard-recording-196.mp3",
+        "လား": "audio/standard-recording-197.mp3",
+        "ဟုတ်": "audio/standard-recording-198.mp3",
+        "လဲ": "audio/standard-recording-199.mp3"
+       }
       }
      ]
     },
