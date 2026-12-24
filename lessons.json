@@ -221,7 +221,9 @@
         "မင်္ဂလာပါ",
         "ဟုတ်ကဲ့"
        ],
-       "answer": "ကျေးဇူးပါ"
+       "answer": "ကျေးဇူးပါ",
+       "audio": "audio/standard-recording-186.mp3",
+       "answerAudio": "audio/standard-recording-186.mp3"
       },
       {
        "type": "word_bank",
