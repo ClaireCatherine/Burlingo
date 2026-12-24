@@ -259,6 +259,21 @@
        ],
        "audio": "audio/standard-recording-190.mp3",
        "answerAudio": "audio/standard-recording-190.mp3"
+      },
+      {
+       "type": "word_bank",
+       "prompt": "How are you?",
+       "options": [],
+       "answer": "နေ ကောင်း လား",
+       "tiles": [
+        "နေ",
+        "ကောင်း",
+        "လား",
+        "ဟုတ်",
+        "လဲ"
+       ],
+       "audio": "audio/standard-recording-191.mp3",
+       "answerAudio": "audio/standard-recording-191.mp3"
       }
      ]
     },
