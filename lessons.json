@@ -38,15 +38,7 @@
    "text": "ကျေးဇူး",
    "roman": "kyay-zu",
    "gloss": "thanks",
-   "audio": "audio/kyay-zu.mp3"
-  },
-  {
-   "id": "m3",
-   "type": "word",
-   "text": "အများကြီး",
-   "roman": "a-mya-gyi",
-   "gloss": "a lot",
-   "audio": "audio/a-mya-gyi.mp3"
+   "audio": "audio/standard-recording-188.mp3"
   },
   {
    "id": "m4",
@@ -54,7 +46,7 @@
    "text": "တင်ပါတယ်",
    "roman": "tin-ba-de",
    "gloss": "completes “thank you”",
-   "audio": "audio/tin-ba-de.mp3"
+   "audio": "audio/standard-recording-189.mp3"
   },
   {
    "id": "m5",
@@ -138,7 +130,7 @@
     {
      "id": "u1a",
      "title": "Hello",
-     "icon": "chat",
+     "icon": "icons/1798105446927.png",
      "tips": [
       {
        "type": "text",
@@ -243,13 +235,15 @@
       },
       {
        "type": "type_answer",
-       "prompt": "In English: ဟုတ်ကဲ့",
+       "prompt": "In English: ကျေးဇူးတင်ပါတယ်",
        "answers": [
         "yes",
-        "ok",
-        "okay"
+        "bye bye",
+        "excuse me",
+        "thank you"
        ],
-       "hint": "A polite reply"
+       "hint": "Showing gratitude",
+       "audio": "audio/standard-recording-190.mp3"
       }
      ]
     },
