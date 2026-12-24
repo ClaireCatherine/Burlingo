@@ -3,7 +3,7 @@
  "settings": {
   "allowSkip": true,
   "allowJump": true,
-  "maxHearts": 5,
+  "maxHearts": 20,
   "xpPerLesson": 10,
   "perfectBonus": 5,
   "xpPerPractice": 5,
