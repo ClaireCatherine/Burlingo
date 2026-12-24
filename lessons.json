@@ -243,7 +243,22 @@
         "thank you"
        ],
        "hint": "Showing gratitude",
-       "audio": "audio/standard-recording-190.mp3"
+       "audio": "audio/standard-recording-190.mp3",
+       "answerAudio": "audio/standard-recording-190.mp3"
+      },
+      {
+       "type": "word_bank",
+       "prompt": "Thank you",
+       "options": [],
+       "answer": "ကျေးဇူး တင်ပါတယ်",
+       "tiles": [
+        "ကျေးဇူး",
+        "ပါ",
+        "တင်ပါတယ်",
+        "မင်္ဂလာပါ"
+       ],
+       "audio": "audio/standard-recording-190.mp3",
+       "answerAudio": "audio/standard-recording-190.mp3"
       }
      ]
     },
