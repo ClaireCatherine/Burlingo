@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lesson editor</title>
+<title>Burlingo editor</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Noto+Sans+Myanmar&display=swap">
 <style>
 :root{--g:#58cc02;--gd:#46a302;--bg:#fff;--ink:#3c3c3c;--line:#ddd}
@@ -30,10 +30,21 @@ footer button{flex:1}
 #toast.busy{background:#333}
 #toast.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+nav button{white-space:nowrap}
+.on{background:var(--g);border-color:var(--gd);color:#fff}
+.f{margin:10px 0}
+.au{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.grid button{display:grid;place-items:center;padding:4px;font-size:24px}
+svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+summary img,.grid img{width:28px;height:28px;object-fit:contain;vertical-align:middle}
+input[type=checkbox]{display:inline;flex:none;width:22px;height:22px;padding:0;margin:0 8px 0 0;vertical-align:middle}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
 </style>
 </head>
 <body>
-<h1>Lesson editor</h1>
+<h1>Burlingo editor</h1>
 <details id="cfg">
   <summary><span>⚙️ GitHub settings</span></summary>
   <label>Repo owner<input id="owner" autocapitalize="off"></label>
@@ -43,9 +54,170 @@ footer button{flex:1}
   <p>Saved only in this browser. Limit the token to this one repo, with Contents: Read and write.</p>
   <button id="forget">Forget token</button>
 </details>
+<nav id="tabs"><button data-tab="lessons">Lessons</button><button data-tab="bank">Word bank</button><button data-tab="script">Script</button><button data-tab="rules">Rules</button><button data-tab="board">Leaderboard</button></nav>
 <main id="ed">Loading…</main>
 <footer><button id="dl">Download / Copy JSON</button><button id="pub" class="go">Publish to GitHub</button></footer>
+<input type="file" id="pick" hidden>
 <div id="toast" role="status" hidden></div>
+<script type="text/plain" id="gs">
+/**
+ * Burlingo weekly leaderboard: Google Apps Script Web App
+ *
+ * SETUP (on a phone, turn on "Desktop site" in Chrome)
+ * 1. script.google.com > New project. Replace all the code with this file and Save.
+ * 2. Choose the function "setup", press Run and allow access.
+ *    The log shows your new Sheet's link and your ADMIN KEY. Keep the key private.
+ * 3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+ * 4. Copy the URL ending in /exec. It goes in admin.html > Leaderboard settings.
+ * After changing this code: Deploy > Manage deployments > Edit > New version
+ * (that keeps the same URL).
+ *
+ * SHEET "Scores": week | username | xp | uid | updated
+ *
+ * API
+ * GET  ?action=ping
+ * GET  ?week=2026-W52                  -> {ok, week, scores:[{username, xp}]}
+ * POST {username, week, xp, uid}       -> {ok, xp}   uid = random id kept on the phone
+ * POST {action, key, week, username}   admin: "list" | "reset" | "hide" | "unhide"
+ *                                      ("reset" with week "all" clears every week)
+ * Send POST bodies with no Content-Type header (Apps Script can't answer a preflight).
+ */
+const TOP = 50;          // most rows returned
+const MAX_XP = 5000;     // highest believable XP in one week
+const GAP_SECONDS = 10;  // minimum time between posts from one phone
+const PER_MINUTE = 60;   // posts per minute from everyone together
+const MAX_ROWS = 5000;   // safety cap for the sheet
+
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  const ss = id ? SpreadsheetApp.openById(id)
+    : SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.create('Burlingo Leaderboard');
+  props.setProperty('SHEET_ID', ss.getId());
+  const sheet = ss.getSheetByName('Scores') || ss.insertSheet('Scores');
+  sheet.getRange('A:B').setNumberFormat('@');
+  sheet.getRange('D:D').setNumberFormat('@');
+  if (!sheet.getLastRow()) sheet.appendRow(['week', 'username', 'xp', 'uid', 'updated']);
+  if (!props.getProperty('ADMIN_KEY')) props.setProperty('ADMIN_KEY', Utilities.getUuid());
+  Logger.log('Sheet: ' + ss.getUrl());
+  Logger.log('ADMIN KEY: ' + props.getProperty('ADMIN_KEY'));
+}
+
+function doGet(e) {
+  try {
+    const p = (e && e.parameter) || {};
+    const week = p.week || isoWeek_(Date.now());
+    if (p.action === 'ping') {
+      sheet_();
+      return json_({ ok: true, app: 'burlingo', week });
+    }
+    return json_({ ok: true, week, scores: top_(week) });
+  } catch (err) {
+    return json_(fail_(err.message));
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const data = JSON.parse(e.postData.contents);
+    lock.waitLock(5000);
+    return json_(data.action ? admin_(data) : submit_(data));
+  } catch (err) {
+    return json_(fail_(err.message));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function submit_(d) {
+  const name = String(d.username || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  const week = String(d.week || '');
+  const uid = String(d.uid || '');
+  const xp = d.xp;
+  // Leading = + - @ is refused so a nickname can never run as a sheet formula
+  if (name.length < 2 || name.length > 24 || /^[=+\-@']|[<>\u0000-\u001f]|https?:|www\./i.test(name))
+    return fail_('Use a nickname of 2 to 24 characters, with no links');
+  if (!/^[a-z0-9-]{6,40}$/i.test(uid)) return fail_('Missing device id');
+  if (![-1, 0, 1].some(n => isoWeek_(Date.now() + n * 864e5) === week)) return fail_('That week is closed');
+  if (!Number.isInteger(xp) || xp < 0 || xp > MAX_XP) return fail_('XP is out of range');
+  const key = name.toLowerCase();
+  if (hidden_().includes(key)) return fail_('This nickname is not allowed');
+
+  const cache = CacheService.getScriptCache();
+  const minute = 'min' + Math.floor(Date.now() / 60000);
+  const count = Number(cache.get(minute)) || 0;
+  if (cache.get(uid) || count >= PER_MINUTE) return fail_('Too many updates, try again shortly');
+  cache.put(uid, '1', GAP_SECONDS);
+  cache.put(minute, String(count + 1), 120);
+
+  const sheet = sheet_();
+  const rows = sheet.getDataRange().getValues();
+  let mine = 0; // one row per phone per week
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) !== week) continue;
+    if (String(rows[i][3]) === uid) mine = i;
+    else if (String(rows[i][1]).toLowerCase() === key) return fail_('That nickname is taken this week');
+  }
+  if (!mine && rows.length > MAX_ROWS) return fail_('The board is full');
+  const best = Math.max(xp, mine ? Number(rows[mine][2]) || 0 : 0);
+  const row = [week, name, best, uid, new Date()];
+  if (mine) sheet.getRange(mine + 1, 1, 1, 5).setValues([row]);
+  else sheet.appendRow(row);
+  return { ok: true, xp: best };
+}
+
+function admin_(d) {
+  const props = PropertiesService.getScriptProperties();
+  if (!d.key || d.key !== props.getProperty('ADMIN_KEY')) return fail_('Wrong admin key');
+  const week = String(d.week || isoWeek_(Date.now()));
+  const name = String(d.username || '').trim().toLowerCase();
+  let hidden = hidden_();
+  if (d.action === 'hide' && name && !hidden.includes(name)) hidden.push(name);
+  if (d.action === 'unhide') hidden = hidden.filter(n => n !== name);
+  props.setProperty('HIDDEN', JSON.stringify(hidden));
+  if (d.action === 'reset') {
+    const sheet = sheet_();
+    const rows = sheet.getDataRange().getValues();
+    for (let i = rows.length - 1; i > 0; i--)
+      if (week === 'all' || String(rows[i][0]) === week) sheet.deleteRow(i + 1);
+  }
+  return { ok: true, week, hidden, scores: top_(week) };
+}
+
+// uid is never sent back, so nobody can post as another player
+function top_(week) {
+  const hidden = hidden_();
+  return sheet_().getDataRange().getValues().slice(1)
+    .filter(r => String(r[0]) === week && !hidden.includes(String(r[1]).toLowerCase()))
+    .map(r => ({ username: String(r[1]), xp: Number(r[2]) || 0 }))
+    .sort((a, b) => b.xp - a.xp)
+    .slice(0, TOP);
+}
+
+function hidden_() {
+  return JSON.parse(PropertiesService.getScriptProperties().getProperty('HIDDEN') || '[]');
+}
+function sheet_() {
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id) throw new Error('Run setup() first');
+  return SpreadsheetApp.openById(id).getSheetByName('Scores');
+}
+function isoWeek_(ms) {
+  const d = new Date(ms);
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const year = t.getUTCFullYear();
+  const week = Math.ceil(((t - Date.UTC(year, 0, 1)) / 864e5 + 1) / 7);
+  return year + '-W' + String(week).padStart(2, '0');
+}
+function fail_(error) {
+  return { ok: false, error };
+}
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+</script>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -53,61 +225,211 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Math.random().toString(36).slice(2,8);
 
 /* ---------- data shapes ---------- */
+const ICONS={
+  book:'M4 5a3 3 0 013-2h13v15H7a3 3 0 00-3 3zM4 5v16h16',
+  chat:'M4 4h16v12H10l-5 4v-4H4zM8 10h8',
+  people:'M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6',
+  food:'M3 11h18a9 9 0 01-18 0zM9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4',
+  drink:'M5 8h12v7a6 6 0 01-12 0zM17 10h1a3 3 0 010 6h-1M9 2v3M13 2v3',
+  home:'M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6',
+  pen:'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',
+  bag:'M5 8h14l-1 13H6zM9 10V6a3 3 0 016 0v4',
+  heart:'M12 20S3 15 3 9a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 6-9 11-9 11z',
+  sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
+};
+const DEF=Object.keys(ICONS);
+function icon(v){
+  if(ICONS[v])return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[v]}"/></svg>`;
+  if(/^(https?:|data:image)|\.(png|jpe?g|gif|svg|webp)$/i.test(v))return `<img src="${esc(v)}" alt="" onerror="this.replaceWith('⭐')">`;
+  return esc(v);
+}
+const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[.,!?'’"“”။၊]/g,'').replace(/\s+/g,' ').trim();
+const akey=s=>norm(s).replace(/ /g,'');
+function isoWeek(){
+  const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+  const y=t.getUTCFullYear();
+  return y+'-W'+String(Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,'0');
+}
 const NEW={
-  units:()=>({id:uid(),title:'New unit',lessons:[]}),
-  lessons:()=>({id:uid(),title:'New lesson',exercises:[]}),
+  units:()=>({id:uid(),title:'New unit',icon:'',lessons:[]}),
+  lessons:()=>({id:uid(),title:'New lesson',icon:'',exercises:[]}),
   exercises:()=>({type:'multiple_choice',prompt:'',options:[],answer:''}),
   script:()=>({title:'New group',letters:[]}),
-  letters:()=>({char:'',ipa:'',roman:'',example:'',meaning:''})
+  letters:()=>({char:'',ipa:'',roman:'',example:'',meaning:''}),
+  media:()=>({id:uid(),type:'word',text:'',roman:'',gloss:'',audio:''})
 };
 const CHILD={units:'lessons',lessons:'exercises',script:'letters'};
-const NOUN={units:'unit',lessons:'lesson',exercises:'exercise',script:'letter group',letters:'letter'};
-const TYPES={multiple_choice:['prompt','options','answer'],word_bank:['prompt','tiles','answer'],type_answer:['prompt','answers','hint']};
-const FIELDS={units:['title'],lessons:['title'],script:['title'],letters:['char','ipa','roman','example','meaning','audio']};
-const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Romanization',example:'Example word',meaning:'Meaning',audio:'Audio file (optional, e.g. audio/ka.mp3)'};
+const NOUN={units:'unit',lessons:'lesson',exercises:'exercise',script:'letter group',letters:'letter',media:'entry'};
+const SOUND=['audio','answerAudio'];
+const TYPES={multiple_choice:['type','prompt','options','answer',...SOUND],word_bank:['type','prompt','tiles','answer',...SOUND],type_answer:['type','prompt','answers','hint',...SOUND]};
+const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','ipa','roman','example','meaning','audio'],media:['type','text','roman','gloss','audio']};
+const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Romanization',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)'};
 const LISTS=['options','tiles','answers'];
-let D,sha,refs=[],dirty=false;
+const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:5,xpPerLesson:10,perfectBonus:5,xpPerPractice:5,testOutXp:10,testOutQuestions:6,testOutMistakes:1};
+const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',xpPerLesson:'XP for a lesson',perfectBonus:'Bonus XP for no mistakes',xpPerPractice:'XP for script practice',testOutXp:'XP for passing a unit test',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test'};
+const EMOJI='👋 💬 🙏 🍚 🍜 🍵 🥤 🍎 🏠 🚌 🛒 💰 👪 🐘 🐶 🌞 🌙 ⏰ 📚 ✏️ 🔤 🔢 🎵 ❤️'.split(' ');
+const GS=$('#gs').textContent.trim();
+const local={}; // files uploaded this session, playable before Pages updates
+let D,sha,refs=[],dirty=false,view='lessons',ticked=new WeakSet(),players=null,upTo,lbKey='';
+try{lbKey=localStorage.getItem('lingo-lbkey')||''}catch{}
 const opened=new WeakSet();
 
 /* ---------- form ---------- */
+function audioUI(label,attrs,v,bank=''){
+  return `<div class="f">${label}<input ${attrs} value="${esc(v)}" data-bank="${esc(bank)}" placeholder="${bank?'uses '+esc(bank):'audio/name.mp3'}" autocapitalize="off"><div class="au"><button data-a="play">▶ Play</button><button data-a="upload">⬆ Upload MP3</button></div></div>`;
+}
+function iconUI(o,n){
+  const v=o.icon||'';
+  return `<div class="f">Icon (emoji or image path)<input data-n="${n}" data-k="icon" value="${esc(v)}" placeholder="icons/name.png" autocapitalize="off"><details><summary><span>Pick an icon ${local[v]?`<img src="${local[v]}" alt="">`:icon(v)}</span></summary><div class="grid">${[...Object.keys(ICONS),...EMOJI].map(x=>`<button data-a="icon" data-n="${n}" data-v="${x}" aria-label="${x}">${icon(x)}</button>`).join('')}</div></details><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`;
+}
+const tileRows=(o,n)=>[...new Set(o.tiles?.length?o.tiles:String(o.answer||'').split(/\s+/).filter(Boolean))].map(t=>
+  audioUI(esc(t),`data-n="${n}" data-tile="${esc(t)}"`,o.tileAudio?.[t],D.mediaBank.find(m=>akey(m.text)===akey(t))?.audio)).join('');
+function field(o,n,k,kind){
+  const at=`data-n="${n}" data-k="${k}"`,v=o[k]??'';
+  if(k==='icon')return iconUI(o,n);
+  if(k==='type')return `<label>Type<select ${at}>${(kind==='media'?['word','phrase','sentence']:Object.keys(TYPES)).map(t=>`<option${t===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
+  if(SOUND.includes(k))return audioUI(kind==='exercises'&&k==='audio'?'Prompt audio':LABEL[k],at,v);
+  return `<label>${LABEL[k]}${LISTS.includes(k)?`<textarea ${at}>${esc([].concat(v).join('\n'))}</textarea>`:`<input ${at} value="${esc(v)}">`}</label>`;
+}
 function items(arr,kind){
   return arr.map((o,i)=>{
     const n=refs.push({arr,i,o,kind})-1;
-    const fields=kind==='exercises'?TYPES[o.type]||[]:FIELDS[kind];
-    let h=`<details data-n="${n}"${opened.has(o)?' open':''}><summary><span>${i+1}. ${esc(o.title??o.prompt??o.char)}</span><button data-n="${n}" data-a="up" aria-label="Move up">↑</button><button data-n="${n}" data-a="down" aria-label="Move down">↓</button><button data-n="${n}" data-a="del" aria-label="Delete">🗑</button></summary>`;
-    if(kind==='exercises')h+=`<label>Type<select data-n="${n}" data-k="type">${Object.keys(TYPES).map(t=>`<option${t===o.type?' selected':''}>${t}</option>`).join('')}</select></label>`;
-    for(const k of fields){
-      const at=`data-n="${n}" data-k="${k}"`;
-      h+=`<label>${LABEL[k]}${LISTS.includes(k)?`<textarea ${at}>${esc((o[k]||[]).join('\n'))}</textarea>`:`<input ${at} value="${esc(o[k])}">`}</label>`;
-    }
+    const tick=kind==='media'?`<input type="checkbox" data-tick="${n}"${ticked.has(o)?' checked':''} aria-label="Tick">`:'';
+    let h=`<details data-n="${n}"${opened.has(o)?' open':''}><summary>${tick}<span>${i+1}. ${esc(o.title??o.prompt??o.text??o.char)}</span><button data-n="${n}" data-a="up" aria-label="Move up">↑</button><button data-n="${n}" data-a="down" aria-label="Move down">↓</button><button data-n="${n}" data-a="del" aria-label="Delete">🗑</button></summary>`;
+    h+=(kind==='exercises'?TYPES[o.type]||TYPES.multiple_choice:FIELDS[kind]).map(k=>field(o,n,k,kind)).join('');
+    if(kind==='exercises'&&o.type==='word_bank')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
     return h+'</details>';
   }).join('')+`<button class="add" data-n="${refs.push({arr,kind})-1}" data-a="add">+ Add ${NOUN[kind]}</button>`;
 }
+const wbList=()=>D.units.flatMap((u,i)=>u.lessons.flatMap((l,j)=>l.exercises.flatMap((x,k)=>x.type==='word_bank'?[{x,label:`U${i+1} L${j+1} #${k+1} ${x.prompt}`}]:[])));
+function bankView(){
+  return `<h2>Word and audio bank</h2><p>A tile, option or prompt with the same text plays this audio. To add tiles, tick entries and choose an exercise.</p><select id="target" aria-label="Word bank exercise">${wbList().map((t,i)=>`<option value="${i}">${esc(t.label)}</option>`).join('')}</select><div class="au"><button data-a="ins">Add ticked as tiles</button><button data-a="ans">Use ticked as answer</button></div>`+items(D.mediaBank,'media');
+}
+function rulesView(){
+  return '<h2>Skip, jump and XP rules</h2>'+Object.entries(RULES).map(([k,label])=>typeof DEFAULTS[k]==='boolean'
+    ?`<label><input type="checkbox" data-set="${k}"${D.settings[k]?' checked':''}>${label}</label>`
+    :`<label>${label}<input type="number" min="0" data-set="${k}" value="${esc(D.settings[k])}"></label>`).join('');
+}
+function boardView(){
+  const c=D.leaderboard;
+  return `<h2>Weekly leaderboard</h2>
+<label><input type="checkbox" data-lb="enabled"${c.enabled?' checked':''}>Show the shared board to learners</label>
+<label>Web App URL<input data-lb="url" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off"></label>
+<label>Players shown (up to 50)<input type="number" min="1" max="50" data-lb="top" value="${esc(c.top)}"></label>
+<button data-a="ping">Test connection</button><p>Learners see changes after you publish.</p>
+<h3>Reset and hide</h3>
+<label>Admin key (stays on this phone)<input type="password" id="lbkey" value="${esc(lbKey)}" autocomplete="off"></label>
+<div class="au"><button data-a="list">Show players</button><button data-a="reset">Reset this week</button><button data-a="wipe">Reset all weeks</button></div>
+${players?players.scores.map(p=>`<div class="line"><span>${esc(p.username)} (${+p.xp} XP)</span><button data-a="hide" data-u="${esc(p.username)}">Hide</button></div>`).join('')+players.hidden.map(u=>`<div class="line"><span>${esc(u)} (hidden)</span><button data-a="unhide" data-u="${esc(u)}">Unhide</button></div>`).join('')||'<p>No players this week.</p>':''}
+<details><summary><span>Setup steps and Code.gs</span></summary>
+<ol><li>Turn on “Desktop site” in Chrome, open script.google.com, start a new project and paste in Code.gs.</li>
+<li>Run <b>setup</b> once and allow access. The log shows your Sheet link and admin key.</li>
+<li>Choose Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone.</li>
+<li>Paste the /exec URL above, test it, tick the box and publish.</li></ol>
+<button data-a="gs">Copy Code.gs</button><textarea readonly>${esc(GS)}</textarea></details>`;
+}
 function render(){
   refs=[];
-  $('#ed').innerHTML='<h2>Skill tree</h2>'+items(D.units,'units')+'<h2>Script tab</h2>'+items(D.script,'script');
+  const views={lessons:()=>'<h2>Skill tree</h2>'+items(D.units,'units'),bank:bankView,script:()=>'<h2>Script letters</h2>'+items(D.script,'script'),rules:rulesView,board:boardView};
+  $('#ed').innerHTML=views[view]();
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===view));
 }
+
+/* ---------- editing ---------- */
 const ed=$('#ed');
 ed.addEventListener('toggle',e=>{const o=refs[e.target.dataset.n]?.o;if(o)e.target.open?opened.add(o):opened.delete(o)},true);
-ed.oninput=e=>{
-  const {n,k}=e.target.dataset;if(!k)return;
-  const {o,i}=refs[n],v=e.target.value;
-  o[k]=LISTS.includes(k)?v.split('\n').map(s=>s.trim()).filter(Boolean):v.trim();
+function assign(r,ds,v){
+  if(ds.tile!=null){r.o.tileAudio||={};v.trim()?r.o.tileAudio[ds.tile]=v.trim():delete r.o.tileAudio[ds.tile]}
+  else r.o[ds.k]=LISTS.includes(ds.k)?v.split('\n').map(x=>x.trim()).filter(Boolean):v.trim();
   dirty=true;
-  if(k==='type')render();
-  else if(['title','prompt','char'].includes(k))e.target.closest('details').querySelector('span').textContent=`${i+1}. ${v}`;
+}
+ed.oninput=e=>{
+  const t=e.target,ds=t.dataset;
+  if(ds.set){D.settings[ds.set]=t.type==='checkbox'?t.checked:+t.value;dirty=true}
+  else if(ds.lb){D.leaderboard[ds.lb]=t.type==='checkbox'?t.checked:ds.lb==='top'?+t.value:t.value.trim();dirty=true}
+  else if(t.id==='lbkey'){lbKey=t.value.trim();localStorage.setItem('lingo-lbkey',lbKey)}
+  else if(ds.tick){t.checked?ticked.add(refs[ds.tick].o):ticked.delete(refs[ds.tick].o)}
+  else if(ds.n){
+    const r=refs[ds.n];assign(r,ds,t.value);
+    if(ds.k==='type')render();
+    else if(['title','prompt','char','text'].includes(ds.k))t.closest('details').querySelector('span').textContent=`${r.i+1}. ${t.value}`;
+    else if((ds.k==='tiles'||ds.k==='answer')&&r.o.type==='word_bank')t.closest('details').querySelector('.tiles>div').innerHTML=tileRows(r.o,ds.n);
+  }
 };
 ed.onclick=e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   e.preventDefault();
-  const {arr,i,kind}=refs[b.dataset.n],a=b.dataset.a;
-  if(a==='add'){const o=NEW[kind]();arr.push(o);opened.add(o)}
-  else if(a==='del'){if(!confirm('Delete this and everything inside it?'))return;arr.splice(i,1)}
-  else{const j=i+(a==='up'?-1:1);if(!arr[j])return;[arr[i],arr[j]]=[arr[j],arr[i]]}
-  dirty=true;render();
+  const a=b.dataset.a,inp=b.closest('.f')?.querySelector('input');
+  if(a==='play')play(inp.value||inp.dataset.bank);
+  else if(a==='upload'){upTo=inp;$('#pick').accept=inp.dataset.k==='icon'?'image/*':'audio/*';$('#pick').click()}
+  else if(a==='icon'){refs[b.dataset.n].o.icon=b.dataset.v;dirty=true;render()}
+  else if(a==='ins'||a==='ans')insert(a==='ans');
+  else if(a==='ping')lb();
+  else if(a==='list')lb('list');
+  else if(a==='hide'||a==='unhide')lb(a,{username:b.dataset.u});
+  else if(a==='reset'){if(confirm('Delete every score for this week?'))lb('reset')}
+  else if(a==='wipe'){if(confirm('Delete every score from every week?')&&confirm('This can’t be undone. Delete them all?'))lb('reset',{week:'all'})}
+  else if(a==='gs')(navigator.clipboard?.writeText(GS)||Promise.reject()).then(()=>toast('Code.gs copied.'),()=>toast('Copy blocked. Long-press in the box to copy.','bad'));
+  else{
+    const {arr,i,kind}=refs[b.dataset.n];
+    if(a==='add'){const o=NEW[kind]();arr.push(o);opened.add(o)}
+    else if(a==='del'){if(!confirm('Delete this and everything inside it?'))return;arr.splice(i,1)}
+    else{const j=i+(a==='up'?-1:1);if(!arr[j])return;[arr[i],arr[j]]=[arr[j],arr[i]]}
+    dirty=true;render();
+  }
 };
+$('#tabs').onclick=e=>{const v=e.target.dataset.tab;if(v&&D){view=v;render();scrollTo(0,0)}};
+
+/* ---------- word bank, audio, uploads, leaderboard ---------- */
+function insert(asAnswer){
+  const t=wbList()[$('#target').value],picked=D.mediaBank.filter(m=>ticked.has(m));
+  if(!t||!picked.length)return toast('Tick some entries and choose a word bank exercise.','bad');
+  const x=t.x,words=picked.flatMap(m=>String(m.text).split(/\s+/)).filter(Boolean);
+  x.tiles=x.tiles?.length?x.tiles:String(x.answer||'').split(/\s+/).filter(Boolean);
+  if(asAnswer)x.answer=words.join(' ');
+  const have=[...x.tiles];
+  for(const w of words){const k=have.indexOf(w);k<0?x.tiles.push(w):have.splice(k,1)}
+  ticked=new WeakSet();dirty=true;render();
+  toast('Added to '+t.label);
+}
+function play(p){
+  if(!p)return toast('No audio file set yet.','bad');
+  new Audio(local[p]||p).play().catch(()=>toast('Couldn’t play '+p+'. Upload it, or wait for GitHub Pages to update.','bad'));
+}
+$('#pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)upload(f,upTo)};
+async function upload(f,inp){
+  if(!(cfg.owner&&cfg.repo&&cfg.token)){$('#cfg').open=true;scrollTo(0,0);return toast('Fill in the GitHub settings first, then upload.','bad')}
+  const ref=refs[inp.dataset.n],ds={...inp.dataset},m=f.name.match(/\.\w+$/),ext=m?m[0].toLowerCase():'';
+  const base=f.name.slice(0,m?m.index:undefined).toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||uid();
+  const cur=inp.value.trim(),branch=cfg.branch||'main';
+  // a path already in the field is kept, so the recording lands where lessons expect it
+  const path=/^(audio|icons)\/[\w.-]+$/.test(cur)&&cur.endsWith(ext)?cur:(ds.k==='icon'?'icons/':'audio/')+base+ext;
+  toast('Uploading '+path+'…','busy');
+  try{
+    const content=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(f)});
+    const old=await gh('?ref='+encodeURIComponent(branch),{},path).catch(err=>{if(err.status!==404)throw err});
+    if(old&&!confirm(path+' is already in your repo. Replace it?'))return toast('Upload cancelled.');
+    await gh('',{method:'PUT',body:JSON.stringify({message:'Upload '+path,content,branch,sha:old?.sha})},path);
+    local[path]=URL.createObjectURL(f);
+    assign(ref,ds,path);inp.value=path;
+    if(ds.k==='icon')render();
+    toast('Uploaded '+path+'. Publish to save the link.');
+  }catch(err){toast(err.message,'bad')}
+}
+async function lb(action,extra){
+  const url=D.leaderboard.url;
+  if(!url)return toast('Add the Web App URL first.','bad');
+  toast('Contacting the leaderboard…','busy');
+  try{
+    const r=await(await fetch(action?url:url+'?action=ping',action?{method:'POST',body:JSON.stringify({action,key:lbKey,week:isoWeek(),...extra})}:{cache:'no-store'})).json();
+    if(!r.ok)throw Error(r.error);
+    if(action){players={scores:r.scores,hidden:r.hidden};if(view==='board')render()}
+    toast(action?'Done.':'Connected to your leaderboard.');
+  }catch(e){toast(e.name==='Error'?e.message:'Couldn’t reach the Web App. Check the URL and that access is set to Anyone.','bad')}
+}
 
 /* ---------- settings and messages ---------- */
 const cfg={owner:'',repo:'',branch:'main',token:''};
@@ -124,8 +446,8 @@ $('#forget').onclick=()=>{cfg.token='';$('#token').value='';keep();toast('Token 
 
 /* ---------- GitHub ---------- */
 const HINT={401:'GitHub rejected the token. Check that it was pasted fully and has not expired.',403:'This token can’t write here. It needs Contents: Read and write on this repo.',404:'Repo or branch not found, or the token has no access to it.',409:'The file changed while saving. Press Publish again.',422:'GitHub refused the save. Check the branch name.'};
-async function gh(query='',opts={}){
-  const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/lessons.json${query}`,{
+async function gh(query='',opts={},file='lessons.json'){
+  const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURI(file)}${query}`,{
     cache:'no-store',...opts,
     headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','Content-Type':'application/json'}
   });
@@ -151,6 +473,9 @@ function problem(){
     }
   }
   if(D.script.some(g=>g.letters.some(c=>!c.char||!c.roman)))return 'Every script letter needs a letter and a romanization.';
+  if(D.mediaBank.some(m=>!m.text))return 'Every word bank entry needs Burmese text.';
+  if(D.settings.maxHearts<1||D.settings.testOutQuestions<1)return 'Rules: hearts and test questions must be at least 1.';
+  if(D.leaderboard.enabled&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(D.leaderboard.url))return 'The leaderboard is on, so add its Web App URL (it ends in /exec).';
 }
 
 /* ---------- save buttons ---------- */
@@ -188,7 +513,13 @@ async function load(){
 }
 load()
   .catch(()=>(toast('Couldn’t load lessons.json, so the editor starts empty.','bad'),{}))
-  .then(d=>{D=d;D.units||=[];D.script||=[];render()});
+  .then(d=>{
+    D=d;D.units||=[];D.script||=[];D.mediaBank||=[];
+    D.settings={...DEFAULTS,...D.settings};
+    D.leaderboard={enabled:false,url:'',top:20,...D.leaderboard};
+    D.units.forEach(u=>{u.id||=uid();u.lessons.forEach(l=>l.id||=uid())});
+    render();
+  });
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
 </script>
 </body>
