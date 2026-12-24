@@ -125,7 +125,7 @@
   {
    "id": "u1",
    "title": "Greetings",
-   "icon": "👋",
+   "icon": "🙏",
    "lessons": [
     {
      "id": "u1a",
@@ -321,6 +321,59 @@
         "လဲ": "audio/standard-recording-199.mp3",
         "လား": "audio/standard-recording-197.mp3",
         "တယ်": "audio/standard-recording-205.mp3"
+       }
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "Which one means “ I’m not fine ” ?",
+       "options": [
+        "နေကောင်းပါတယ်",
+        "ကျေးဇူးတင်ပါတယ်",
+        "နေမကောင်းဘူး",
+        "ရပါတယ်"
+       ],
+       "answer": "နေမကောင်းဘူး",
+       "audio": "audio/standard-recording-206.mp3",
+       "answerAudio": "audio/standard-recording-206.mp3"
+      },
+      {
+       "type": "word_bank",
+       "prompt": "I'm fine. Thanks.",
+       "options": [],
+       "answer": "နေကောင်းပါတယ် ကျေးဇူးပါ",
+       "tiles": [
+        "နေကောင်းပါတယ်",
+        "ကျေးဇူးပါ",
+        "ရပါတယ်",
+        "မင်္ဂလာပါ"
+       ],
+       "audio": "audio/standard-recording-207.mp3",
+       "answerAudio": "audio/standard-recording-207.mp3",
+       "tileAudio": {
+        "နေကောင်းပါတယ်": "audio/standard-recording-202.mp3",
+        "ကျေးဇူးပါ": "audio/standard-recording-186.mp3",
+        "ရပါတယ်": "audio/standard-recording-209.mp3",
+        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3"
+       }
+      },
+      {
+       "type": "word_bank",
+       "prompt": "Hello! How are you?",
+       "options": [],
+       "answer": "မင်္ဂလာပါ နေကောင်းလား",
+       "tiles": [
+        "မင်္ဂလာပါ",
+        "နေမကောင်းဘူး",
+        "ကျေးဇူးပါ",
+        "နေကောင်းလား"
+       ],
+       "audio": "audio/standard-recording-210.mp3",
+       "answerAudio": "audio/standard-recording-210.mp3",
+       "tileAudio": {
+        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3",
+        "နေမကောင်းဘူး": "audio/standard-recording-206.mp3",
+        "ကျေးဇူးပါ": "audio/standard-recording-186.mp3",
+        "နေကောင်းလား": "audio/standard-recording-191.mp3"
        }
       }
      ]
