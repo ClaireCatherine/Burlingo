@@ -280,10 +280,47 @@
        "answerAudio": "audio/standard-recording-191.mp3",
        "tileAudio": {
         "နေ": "audio/standard-recording-195.mp3",
-        "ကောင်း": "audio/standard-recording-196.mp3",
         "လား": "audio/standard-recording-197.mp3",
         "ဟုတ်": "audio/standard-recording-198.mp3",
-        "လဲ": "audio/standard-recording-199.mp3"
+        "လဲ": "audio/standard-recording-199.mp3",
+        "ကောင်း": "audio/standard-recording-203.mp3"
+       }
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "Which one means “ I'm fine ” ?",
+       "options": [
+        "နေမကောင်းဘူး",
+        "ဗိုက်ဆာတယ်",
+        "နေကောင်းပါတယ်",
+        "ကျေးဇူးပဲ"
+       ],
+       "answer": "နေကောင်းပါတယ်",
+       "audio": "audio/standard-recording-202.mp3",
+       "answerAudio": "audio/standard-recording-202.mp3"
+      },
+      {
+       "type": "word_bank",
+       "prompt": "I'm good",
+       "options": [],
+       "answer": "နေ ကောင်း ပါ တယ်",
+       "tiles": [
+        "နေ",
+        "ကောင်း",
+        "ပါ",
+        "လဲ",
+        "လား",
+        "တယ်"
+       ],
+       "audio": "audio/standard-recording-202.mp3",
+       "answerAudio": "audio/standard-recording-202.mp3",
+       "tileAudio": {
+        "နေ": "audio/standard-recording-195.mp3",
+        "ကောင်း": "audio/standard-recording-203.mp3",
+        "ပါ": "audio/standard-recording-204.mp3",
+        "လဲ": "audio/standard-recording-199.mp3",
+        "လား": "audio/standard-recording-197.mp3",
+        "တယ်": "audio/standard-recording-205.mp3"
        }
       }
      ]
