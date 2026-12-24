@@ -1,327 +1,70 @@
 {
- "units": [
-  {
-   "id": "u1",
-   "title": "Greetings",
-   "lessons": [
-    {
-     "id": "u1a",
-     "title": "Hello",
-     "exercises": [
-      {
-       "type": "multiple_choice",
-       "prompt": "What does မင်္ဂလာပါ mean?",
-       "options": [
-        "Hello",
-        "Thank you",
-        "Goodbye"
-       ],
-       "answer": "Hello"
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "Which one means “thanks”?",
-       "options": [
-        "ကျေးဇူးပါ",
-        "မင်္ဂလာပါ",
-        "ဟုတ်ကဲ့"
-       ],
-       "answer": "ကျေးဇူးပါ"
-      },
-      {
-       "type": "word_bank",
-       "prompt": "Thank you very much",
-       "tiles": [
-        "တင်ပါတယ်",
-        "ကျေးဇူး",
-        "ရေ",
-        "အများကြီး"
-       ],
-       "answer": "ကျေးဇူး အများကြီး တင်ပါတယ်"
-      },
-      {
-       "type": "type_answer",
-       "prompt": "In English: ဟုတ်ကဲ့",
-       "answers": [
-        "yes",
-        "ok",
-        "okay"
-       ],
-       "hint": "A polite reply"
-      }
-     ]
-    },
-    {
-     "id": "u1b",
-     "title": "How are you?",
-     "exercises": [
-      {
-       "type": "multiple_choice",
-       "prompt": "What does နာမည် mean?",
-       "options": [
-        "name",
-        "house",
-        "water"
-       ],
-       "answer": "name"
-      },
-      {
-       "type": "word_bank",
-       "prompt": "How are you?",
-       "tiles": [
-        "လား",
-        "နေ",
-        "တယ်",
-        "ကောင်း"
-       ],
-       "answer": "နေ ကောင်း လား"
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "Reply “I’m fine”",
-       "options": [
-        "နေကောင်းပါတယ်",
-        "ကျေးဇူးပါ",
-        "မဟုတ်ဘူး"
-       ],
-       "answer": "နေကောင်းပါတယ်"
-      },
-      {
-       "type": "type_answer",
-       "prompt": "In English: မဟုတ်ဘူး",
-       "answers": [
-        "no",
-        "it is not",
-        "it's not",
-        "not so"
-       ],
-       "hint": "The opposite of yes"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "u2",
-   "title": "Food and drink",
-   "lessons": [
-    {
-     "id": "u2a",
-     "title": "Basics",
-     "exercises": [
-      {
-       "type": "multiple_choice",
-       "prompt": "What is ရေ?",
-       "options": [
-        "water",
-        "rice",
-        "tea"
-       ],
-       "answer": "water"
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "Which one is cooked rice?",
-       "options": [
-        "ထမင်း",
-        "လက်ဖက်ရည်",
-        "ငါး"
-       ],
-       "answer": "ထမင်း"
-      },
-      {
-       "type": "word_bank",
-       "prompt": "I eat rice",
-       "tiles": [
-        "စား",
-        "ထမင်း",
-        "ရေ",
-        "တယ်"
-       ],
-       "answer": "ထမင်း စား တယ်"
-      },
-      {
-       "type": "type_answer",
-       "prompt": "In English: ငါး",
-       "answers": [
-        "fish",
-        "five"
-       ],
-       "hint": "It swims, or it’s a number"
-      }
-     ]
-    },
-    {
-     "id": "u2b",
-     "title": "Ordering",
-     "exercises": [
-      {
-       "type": "multiple_choice",
-       "prompt": "What does သောက် mean?",
-       "options": [
-        "drink",
-        "eat",
-        "buy"
-       ],
-       "answer": "drink"
-      },
-      {
-       "type": "word_bank",
-       "prompt": "I want to drink water",
-       "tiles": [
-        "ချင်",
-        "ရေ",
-        "စား",
-        "သောက်",
-        "တယ်"
-       ],
-       "answer": "ရေ သောက် ချင် တယ်"
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "Ask “How much?”",
-       "options": [
-        "ဘယ်လောက်လဲ",
-        "ဘယ်မှာလဲ",
-        "နေကောင်းလား"
-       ],
-       "answer": "ဘယ်လောက်လဲ"
-      },
-      {
-       "type": "type_answer",
-       "prompt": "In English: ကောင်းတယ်",
-       "answers": [
-        "good",
-        "it's good",
-        "it is good"
-       ],
-       "hint": "A compliment"
-      }
-     ]
-    }
-   ]
-  }
- ],
- "script": [
-  {
-   "title": "Consonants: row 1",
-   "letters": [
-    {
-     "char": "က",
-     "ipa": "/ka̰/",
-     "roman": "ka",
-     "example": "ကား",
-     "meaning": "car"
-    },
-    {
-     "char": "ခ",
-     "ipa": "/kʰa̰/",
-     "roman": "kha",
-     "example": "ခွေး",
-     "meaning": "dog"
-    },
-    {
-     "char": "ဂ",
-     "ipa": "/ɡa̰/",
-     "roman": "ga",
-     "example": "ဂီတ",
-     "meaning": "music"
-    },
-    {
-     "char": "ဃ",
-     "ipa": "/ɡa̰/",
-     "roman": "ga",
-     "example": "ဃကြီး",
-     "meaning": "the letter’s name, ga gyi"
-    },
-    {
-     "char": "င",
-     "ipa": "/ŋa̰/",
-     "roman": "nga",
-     "example": "ငါး",
-     "meaning": "fish"
-    }
-   ]
-  },
-  {
-   "title": "Consonants: row 2",
-   "letters": [
-    {
-     "char": "စ",
-     "ipa": "/sa̰/",
-     "roman": "sa",
-     "example": "စား",
-     "meaning": "to eat"
-    },
-    {
-     "char": "ဆ",
-     "ipa": "/sʰa̰/",
-     "roman": "hsa",
-     "example": "ဆား",
-     "meaning": "salt"
-    },
-    {
-     "char": "ဇ",
-     "ipa": "/za̰/",
-     "roman": "za",
-     "example": "ဇွန်း",
-     "meaning": "spoon"
-    },
-    {
-     "char": "ဈ",
-     "ipa": "/za̰/",
-     "roman": "za",
-     "example": "ဈေး",
-     "meaning": "market"
-    },
-    {
-     "char": "ည",
-     "ipa": "/ɲa̰/",
-     "roman": "nya",
-     "example": "ည",
-     "meaning": "night"
-    }
-   ]
-  },
-  {
-   "title": "First vowels",
-   "letters": [
-    {
-     "char": "အာ",
-     "ipa": "/ʔà/",
-     "roman": "a",
-     "example": "စာ",
-     "meaning": "writing"
-    },
-    {
-     "char": "အီ",
-     "ipa": "/ʔì/",
-     "roman": "i",
-     "example": "ဆီ",
-     "meaning": "oil"
-    },
-    {
-     "char": "အူ",
-     "ipa": "/ʔù/",
-     "roman": "u",
-     "example": "လူ",
-     "meaning": "person"
-    },
-    {
-     "char": "အေ",
-     "ipa": "/ʔè/",
-     "roman": "ei",
-     "example": "နေ",
-     "meaning": "sun"
-    },
-    {
-     "char": "အဲ",
-     "ipa": "/ʔɛ́/",
-     "roman": "e:",
-     "example": "ပဲ",
-     "meaning": "bean"
-    }
-   ]
-  }
- ]
+"version":2,
+"settings":{"allowSkip":true,"allowJump":true,"maxHearts":5,"xpPerLesson":10,"perfectBonus":5,"xpPerPractice":5,"testOutXp":10,"testOutQuestions":6,"testOutMistakes":1},
+"leaderboard":{"enabled":false,"url":"","top":20},
+"mediaBank":[
+{"id":"m1","type":"word","text":"မင်္ဂလာပါ","roman":"min-ga-la-ba","gloss":"hello","audio":"audio/mingalaba.mp3"},
+{"id":"m2","type":"word","text":"ကျေးဇူး","roman":"kyay-zu","gloss":"thanks","audio":"audio/kyay-zu.mp3"},
+{"id":"m3","type":"word","text":"အများကြီး","roman":"a-mya-gyi","gloss":"a lot","audio":"audio/a-mya-gyi.mp3"},
+{"id":"m4","type":"word","text":"တင်ပါတယ်","roman":"tin-ba-de","gloss":"completes “thank you”","audio":"audio/tin-ba-de.mp3"},
+{"id":"m5","type":"word","text":"ထမင်း","roman":"hta-min","gloss":"cooked rice","audio":"audio/hta-min.mp3"},
+{"id":"m6","type":"word","text":"စား","roman":"sa","gloss":"eat","audio":"audio/sa.mp3"},
+{"id":"m7","type":"word","text":"ရေ","roman":"ye","gloss":"water","audio":"audio/ye.mp3"},
+{"id":"m8","type":"word","text":"သောက်","roman":"thauk","gloss":"drink","audio":"audio/thauk.mp3"},
+{"id":"m9","type":"phrase","text":"နေ ကောင်း လား","roman":"nei-kaun-la","gloss":"how are you?","audio":"audio/nei-kaun-la.mp3"},
+{"id":"m10","type":"sentence","text":"ရေ သောက် ချင် တယ်","roman":"ye thauk chin de","gloss":"I want to drink water","audio":"audio/ye-thauk-chin-de.mp3"}
+],
+"units":[
+{"id":"u1","title":"Greetings","icon":"👋","lessons":[
+{"id":"u1a","title":"Hello","icon":"chat","exercises":[
+{"type":"multiple_choice","prompt":"What does မင်္ဂလာပါ mean?","audio":"audio/mingalaba.mp3","options":["Hello","Thank you","Goodbye"],"answer":"Hello"},
+{"type":"multiple_choice","prompt":"Which one means “thanks”?","options":["ကျေးဇူးပါ","မင်္ဂလာပါ","ဟုတ်ကဲ့"],"answer":"ကျေးဇူးပါ"},
+{"type":"word_bank","prompt":"Thank you very much","tiles":["တင်ပါတယ်","ကျေးဇူး","ရေ","အများကြီး"],"answer":"ကျေးဇူး အများကြီး တင်ပါတယ်","answerAudio":"audio/kyay-zu-amya-gyi.mp3","tileAudio":{"တင်ပါတယ်":"audio/tin-ba-de-slow.mp3"}},
+{"type":"type_answer","prompt":"In English: ဟုတ်ကဲ့","answers":["yes","ok","okay"],"hint":"A polite reply"}
+]},
+{"id":"u1b","title":"How are you?","icon":"people","exercises":[
+{"type":"multiple_choice","prompt":"What does နာမည် mean?","options":["name","house","water"],"answer":"name"},
+{"type":"word_bank","prompt":"How are you?","tiles":["လား","နေ","တယ်","ကောင်း"],"answer":"နေ ကောင်း လား"},
+{"type":"multiple_choice","prompt":"Reply “I’m fine”","options":["နေကောင်းပါတယ်","ကျေးဇူးပါ","မဟုတ်ဘူး"],"answer":"နေကောင်းပါတယ်"},
+{"type":"type_answer","prompt":"In English: မဟုတ်ဘူး","answers":["no","it is not","it's not","not so"],"hint":"The opposite of yes"}
+]}
+]},
+{"id":"u2","title":"Food and drink","icon":"🍜","lessons":[
+{"id":"u2a","title":"Basics","icon":"food","exercises":[
+{"type":"multiple_choice","prompt":"What is ရေ?","options":["water","rice","tea"],"answer":"water"},
+{"type":"multiple_choice","prompt":"Which one is cooked rice?","options":["ထမင်း","လက်ဖက်ရည်","ငါး"],"answer":"ထမင်း"},
+{"type":"word_bank","prompt":"I eat rice","tiles":["စား","ထမင်း","ရေ","တယ်"],"answer":"ထမင်း စား တယ်"},
+{"type":"type_answer","prompt":"In English: ငါး","answers":["fish","five"],"hint":"It swims, or it’s a number"}
+]},
+{"id":"u2b","title":"Ordering","icon":"drink","exercises":[
+{"type":"multiple_choice","prompt":"What does သောက် mean?","options":["drink","eat","buy"],"answer":"drink"},
+{"type":"word_bank","prompt":"I want to drink water","tiles":["ချင်","ရေ","စား","သောက်","တယ်"],"answer":"ရေ သောက် ချင် တယ်"},
+{"type":"multiple_choice","prompt":"Ask “How much?”","options":["ဘယ်လောက်လဲ","ဘယ်မှာလဲ","နေကောင်းလား"],"answer":"ဘယ်လောက်လဲ"},
+{"type":"type_answer","prompt":"In English: ကောင်းတယ်","answers":["good","it's good","it is good"],"hint":"A compliment"}
+]}
+]}
+],
+"script":[
+{"title":"Consonants: row 1","letters":[
+{"char":"က","ipa":"/ka̰/","roman":"ka","example":"ကား","meaning":"car"},
+{"char":"ခ","ipa":"/kʰa̰/","roman":"kha","example":"ခွေး","meaning":"dog"},
+{"char":"ဂ","ipa":"/ɡa̰/","roman":"ga","example":"ဂီတ","meaning":"music"},
+{"char":"ဃ","ipa":"/ɡa̰/","roman":"ga","example":"ဃကြီး","meaning":"the letter’s name, ga gyi"},
+{"char":"င","ipa":"/ŋa̰/","roman":"nga","example":"ငါး","meaning":"fish"}
+]},
+{"title":"Consonants: row 2","letters":[
+{"char":"စ","ipa":"/sa̰/","roman":"sa","example":"စာ","meaning":"writing"},
+{"char":"ဆ","ipa":"/sʰa̰/","roman":"hsa","example":"ဆား","meaning":"salt"},
+{"char":"ဇ","ipa":"/za̰/","roman":"za","example":"ဇွန်း","meaning":"spoon"},
+{"char":"ဈ","ipa":"/za̰/","roman":"za","example":"ဈေး","meaning":"market"},
+{"char":"ည","ipa":"/ɲa̰/","roman":"nya","example":"ည","meaning":"night"}
+]},
+{"title":"First vowels","letters":[
+{"char":"အာ","ipa":"/ʔà/","roman":"a","example":"စာ","meaning":"writing"},
+{"char":"အီ","ipa":"/ʔì/","roman":"i","example":"ဆီ","meaning":"oil"},
+{"char":"အူ","ipa":"/ʔù/","roman":"u","example":"လူ","meaning":"person"},
+{"char":"အေ","ipa":"/ʔè/","roman":"ei","example":"နေ","meaning":"sun"},
+{"char":"အဲ","ipa":"/ʔɛ́/","roman":"e:","example":"ပဲ","meaning":"bean"}
+]}
+]
 }
