@@ -16,7 +16,8 @@
   "reviewWordBank": true,
   "reviewListening": true,
   "reviewMatch": true,
-  "reviewMixed": true
+  "reviewMixed": true,
+  "sections": 5
  },
  "leaderboard": {
   "enabled": false,
@@ -192,6 +193,30 @@
        ]
       }
      ],
+     "dialogues": [
+      {
+       "id": "u1a-d1",
+       "title": "Saying hello",
+       "lines": [
+        {
+         "speaker": "Akari",
+         "side": "left",
+         "my": "မင်္ဂလာပါ နေကောင်းလား",
+         "roman": "min-ga-la-ba nei-kaun-la",
+         "meaning": "Hello! How are you?",
+         "audio": "audio/standard-recording-210.mp3"
+        },
+        {
+         "speaker": "Aung",
+         "side": "right",
+         "my": "နေကောင်းပါတယ် ကျေးဇူးပါ",
+         "roman": "nei-kaun-ba-de kyay-zu-ba",
+         "meaning": "I'm fine. Thanks.",
+         "audio": "audio/standard-recording-207.mp3"
+        }
+       ]
+      }
+     ],
      "exercises": [
       {
        "type": "multiple_choice",
@@ -241,10 +266,9 @@
        "type": "type_answer",
        "prompt": "In English: ကျေးဇူးတင်ပါတယ်",
        "answers": [
-        "yes",
-        "bye bye",
-        "excuse me",
-        "thank you"
+        "thank you",
+        "thanks",
+        "thank you very much"
        ],
        "hint": "Showing gratitude",
        "audio": "audio/standard-recording-190.mp3",
@@ -382,6 +406,30 @@
      "id": "u1b",
      "title": "Nice to meet you",
      "icon": "icons/1798109199511.png",
+     "dialogues": [
+      {
+       "id": "u1b-d1",
+       "title": "Checking in",
+       "lines": [
+        {
+         "speaker": "Aung",
+         "side": "left",
+         "my": "နေ ကောင်း လား",
+         "roman": "nei-kaun-la",
+         "meaning": "How are you?",
+         "audio": "audio/nei-kaun-la.mp3"
+        },
+        {
+         "speaker": "Akari",
+         "side": "right",
+         "my": "နေကောင်းပါတယ် ကျေးဇူးပါ",
+         "roman": "nei-kaun-ba-de kyay-zu-ba",
+         "meaning": "I'm fine. Thanks.",
+         "audio": "audio/standard-recording-207.mp3"
+        }
+       ]
+      }
+     ],
      "exercises": [
       {
        "type": "multiple_choice",
@@ -496,6 +544,30 @@
        "text": "Everyday Burmese writing has no spaces between words. They are added here to help you read."
       }
      ],
+     "dialogues": [
+      {
+       "id": "u2a-d1",
+       "title": "Have you eaten?",
+       "lines": [
+        {
+         "speaker": "Aung",
+         "side": "left",
+         "my": "ထမင်း စား ပြီး ပြီ လား",
+         "roman": "hta-min sa pyi-bi la",
+         "meaning": "Have you eaten?",
+         "audio": "audio/hta-min-sa-pyi-bi-la.mp3"
+        },
+        {
+         "speaker": "Akari",
+         "side": "right",
+         "my": "ထမင်း စား တယ်",
+         "roman": "hta-min sa de",
+         "meaning": "I eat rice.",
+         "audio": ""
+        }
+       ]
+      }
+     ],
      "exercises": [
       {
        "type": "multiple_choice",
@@ -543,6 +615,30 @@
      "id": "u2b",
      "title": "Ordering",
      "icon": "drink",
+     "dialogues": [
+      {
+       "id": "u2b-d1",
+       "title": "Asking for water",
+       "lines": [
+        {
+         "speaker": "Akari",
+         "side": "left",
+         "my": "ရေ သောက် ချင် တယ်",
+         "roman": "ye thauk chin de",
+         "meaning": "I want to drink water.",
+         "audio": "audio/ye-thauk-chin-de.mp3"
+        },
+        {
+         "speaker": "Waiter",
+         "side": "right",
+         "my": "ဟုတ်ကဲ့ ခင်ဗျာ",
+         "roman": "houk-keh khin-bya",
+         "meaning": "Yes, right away.",
+         "audio": "audio/khin-bya.mp3"
+        }
+       ]
+      }
+     ],
      "exercises": [
       {
        "type": "multiple_choice",
