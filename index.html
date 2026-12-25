@@ -113,7 +113,7 @@ mark.p{background:#ffd0e6}
 .rv label+label{padding-left:16px}
 .ru{font-weight:900}
 .rv input{flex:none;width:22px;height:22px;padding:0}
-.lsn{display:block;margin:0 auto 12px;padding:10px 28px;font-size:44px}
+.lsn{display:inline-flex;align-items:center;justify-content:center;margin:0 auto 12px;padding:10px 28px;font-size:44px}
 :root[data-theme=dark]{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}
 :root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5}
 ruby{ruby-align:center}
@@ -140,6 +140,10 @@ rt{display:block;font-size:.56em;font-weight:700;line-height:1.25;margin-bottom:
 .about a{display:block;margin-top:10px;padding:10px;border-bottom:5px solid #0004;border-radius:16px;color:#fff;text-decoration:none;font-weight:900}
 .yt{background:#e62117}
 .dc{background:#5865f2}
+.spk{display:block;width:26px;height:26px;object-fit:contain}
+.lsn .spk{width:44px;height:44px}
+#msg .spk{width:20px;height:20px}
+button:has(> .spk){display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -160,7 +164,7 @@ rt{display:block;font-size:.56em;font-weight:700;line-height:1.25;margin-bottom:
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
-const day=(ago=0)=>new Date(Date.now()-ago*864e5).toDateString();
+const day=(ago=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-ago);return d.toDateString()};
 let D,L,X,pick,bank,tab='learn';
 
 /* ---------- saved progress ---------- */
@@ -183,8 +187,9 @@ function roll(){
   if(P.heartAt&&got>0){P.hearts+=got;P.heartAt+=got*step}
   if(P.hearts>=max||!P.heartAt){P.hearts=Math.min(P.hearts,max);P.heartAt=now}
   if(P.week!==isoWeek()){P.week=isoWeek();P.wxp=0}
+  if(P.day&&P.day!==day()&&P.day!==day(1))P.streak=0;
 }
-const streak=()=>P.day===day()||P.day===day(1)?P.streak:0;
+const streak=()=>P.day===day()||P.day===day(1)?Math.max(0,+P.streak||0):0;
 function save(){
   roll();
   try{localStorage.setItem('lingo',JSON.stringify(P))}catch{}
@@ -224,6 +229,7 @@ const ICONS={
   sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
 };
 const DEF=Object.keys(ICONS);
+const spk=()=>'<img class="spk" src="sound.png" alt="" onerror="this.replaceWith(\'🔊\')">';
 function icon(v){
   if(ICONS[v])return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[v]}"/></svg>`;
   if(/^(https?:|data:image)|\.(png|jpe?g|gif|svg|webp)$/i.test(v))return `<img src="${esc(v)}" alt="" onerror="this.replaceWith('⭐')">`;
@@ -327,9 +333,9 @@ function next(){
   progress();
   const q=$('#q');q.className='';q.inert=false;
   const t=mm(X.prompt),sound=L.script?'':X.audio||clipFor(t,X),txt=L.script?esc:ruby;
-  let h=`<div class="ask"><span class="bear">🐻</span><div class="bubble">${!L.script&&(t||X.audio)?'<button data-prompt aria-label="Play">🔊</button> ':''}${txt(X.prompt||'Tap the matching pairs')}</div></div>`;
+  let h=`<div class="ask"><span class="bear">🐻</span><div class="bubble">${!L.script&&(t||X.audio)?`<button data-prompt aria-label="Play">${spk()}</button> `:''}${txt(X.prompt||'Tap the matching pairs')}</div></div>`;
   if(X.type==='multiple_choice'){
-    if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">🔊</button><details><summary>Can’t hear it?</summary>${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
+    if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">${spk()}</button><details><summary>Can’t hear it?</summary>${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
     h+=shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${txt(o)}</button>`).join('');
   }else if(X.type==='picture'){
     h+=`<div class="pics">${shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${icon(imgOf(o)||'🖼️')}<span>${ruby(o)}</span></button>`).join('')}</div>`;
@@ -377,7 +383,7 @@ function grade(ok,answer,skipped){
   const path=X.key?X.clip||clipFor(text):X.answerAudio||(mm(answer)?'':X.audio)||clipFor(text,X);
   if(X.type!=='match'&&(text||path)){
     const b=document.createElement('button');
-    b.textContent='🔊';b.onclick=()=>say(text,path,true);
+    b.innerHTML=spk();b.setAttribute('aria-label','Play');b.onclick=()=>say(text,path,true);
     $('#msg').append(' ',b);
     setTimeout(()=>say(text,path),200);
   }
@@ -395,7 +401,7 @@ function finish(){
   if(testing){skipBefore(L.test);D.units[L.test].lessons.forEach(l=>{P.done[l.id]=1;delete P.skip[l.id]})}
   if(sec!=null){
     P.sec[L.id]=Math.max(P.sec[L.id]||0,sec+1);
-    if(P.sec[L.id]>=secCount()){P.done[L.id]=1;delete P.skip[l.id]}
+    if(P.sec[L.id]>=secCount()){P.done[l.id]=1;delete P.skip[l.id]}
   }
   L.seen.forEach(id=>{if(!L.bad.has(id))delete P.weak[id]});
   if(L.script)P.hearts=Math.min(maxHearts(),P.hearts+1);
@@ -434,7 +440,7 @@ function say(text,path,asked){
 function show(c){
   const s=$('#sheet');
   s.innerHTML=`<div id="card"><p>Trace the letter with your finger</p><canvas width="300" height="300"></canvas>
-  <h2>${esc(c.ipa)} <button id="hear" aria-label="Play sound">🔊</button></h2>
+  <h2>${esc(c.ipa)} <button id="hear" aria-label="Play sound">${spk()}</button></h2>
   <p>${esc(c[P.prefs.read]||c.roman)}<br>${esc(c.example)} = ${esc(c.meaning)}</p>
   <button id="wipe">Clear</button> <button id="shut">Done</button></div>`;
   s.hidden=false;
@@ -542,7 +548,7 @@ function rich(text,hl){
 }
 function block(b){
   if(b.type==='table')return `<div class="tw"><table>${(b.rows||[]).map((r,i)=>{const c=b.header&&!i?'th':'td';return `<tr>${r.map(x=>`<${c}>${rich(x,b.highlight)}</${c}>`).join('')}</tr>`}).join('')}</table></div>`;
-  if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">🔊</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
+  if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">${spk()}</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
   return `<p class="${esc(b.size)}${b.bold?' bold':''}${b.italic?' ital':''}${b.box?' callout':''}">${rich(b.text??'',b.highlight)}</p>`;
 }
 function showTips(l){
