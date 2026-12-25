@@ -34,7 +34,7 @@ button:active{transform:translateY(2px);border-bottom-width:3px}
 #track{flex:1;height:16px;border-radius:8px;overflow:hidden;background:var(--line)}
 #bar{height:100%;width:0;background:var(--g);transition:width .3s}
 #q{flex:1;width:100%;max-width:480px;margin:auto;padding:16px}
-.opt{display:block;width:100%;margin:10px 0;font-size:20px}
+.opt{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:6px 10px;width:100%;margin:10px 0;padding:14px 12px;font-size:20px;line-height:1.5}
 #line{min-height:64px;margin-bottom:16px;border-bottom:2px solid var(--line)}
 .tile{margin:4px}
 .used{visibility:hidden}
@@ -113,11 +113,11 @@ mark.p{background:#ffd0e6}
 .rv label+label{padding-left:16px}
 .ru{font-weight:900}
 .rv input{flex:none;width:22px;height:22px;padding:0}
-.lsn{display:inline-flex;align-items:center;justify-content:center;margin:0 auto 12px;padding:10px 28px;font-size:44px}
+.lsn{display:inline-flex;align-items:center;justify-content:center;margin:4px auto 10px;padding:10px 14px;min-width:0}
 :root[data-theme=dark]{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}
 :root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5}
-ruby{ruby-align:center}
-rt{display:block;font-size:.56em;font-weight:700;line-height:1.25;margin-bottom:4px;color:#8a9aa5}
+ruby{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 5px;ruby-align:center}
+rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin-bottom:3px;padding:0 2px;color:#8a9aa5;white-space:nowrap}
 .ring{display:block;width:104px;height:104px;margin:0 auto 6px;padding:7px;border-radius:50%;background:conic-gradient(#ffc800 var(--p),var(--line) 0)}
 .ring .node{margin:0}
 .ask{display:flex;align-items:flex-end;gap:8px;margin-bottom:16px;text-align:left}
@@ -140,8 +140,8 @@ rt{display:block;font-size:.56em;font-weight:700;line-height:1.25;margin-bottom:
 .about a{display:block;margin-top:10px;padding:10px;border-bottom:5px solid #0004;border-radius:16px;color:#fff;text-decoration:none;font-weight:900}
 .yt{background:#e62117}
 .dc{background:#5865f2}
-.spk{display:block;width:26px;height:26px;object-fit:contain}
-.lsn .spk{width:44px;height:44px}
+.spk{display:block;width:24px;height:24px;object-fit:contain}
+.lsn .spk{width:46px;height:46px}
 #msg .spk{width:20px;height:20px}
 button:has(> .spk){display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
 </style>
@@ -168,7 +168,7 @@ const day=(ago=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()
 let D,L,X,pick,bank,tab='learn';
 
 /* ---------- saved progress ---------- */
-let S={allowSkip:true,allowJump:true,maxHearts:10,xpPerLesson:10,perfectBonus:5,xpPerPractice:5,testOutXp:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,xpPerReview:5,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:5,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
+let S={allowSkip:true,allowJump:true,maxHearts:10,xpPerLesson:10,perfectBonus:5,xpPerPractice:5,testOutXp:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,xpPerReview:5,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
 const fresh=()=>({xp:0,wxp:0,week:'',streak:0,day:'',hearts:S.maxHearts,heartDay:'',done:{},skip:{},skill:{},weak:{},sec:{},heartAt:0,prefs:{theme:'auto',size:'17',read:''},name:'',sent:'',uid:Math.random().toString(36).slice(2,8)+Date.now().toString(36)});
 let P=fresh();
 try{Object.assign(P,JSON.parse(localStorage.getItem('lingo')))}catch{}
@@ -333,7 +333,7 @@ function next(){
   progress();
   const q=$('#q');q.className='';q.inert=false;
   const t=mm(X.prompt),sound=L.script?'':X.audio||clipFor(t,X),txt=L.script?esc:ruby;
-  let h=`<div class="ask"><span class="bear">🐻</span><div class="bubble">${!L.script&&(t||X.audio)?`<button data-prompt aria-label="Play">${spk()}</button> `:''}${txt(X.prompt||'Tap the matching pairs')}</div></div>`;
+  let h=`<div class="ask"><span class="bear">🐰</span><div class="bubble">${!L.script&&(t||X.audio)?`<button data-prompt aria-label="Play">${spk()}</button> `:''}${txt(X.prompt||'Tap the matching pairs')}</div></div>`;
   if(X.type==='multiple_choice'){
     if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">${spk()}</button><details><summary>Can’t hear it?</summary>${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
     h+=shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${txt(o)}</button>`).join('');
@@ -641,7 +641,7 @@ function ruby(text){
   }
   return out;
 }
-const secCount=()=>Math.max(5,S.sections);
+const secCount=()=>3;
 const EMO={'ထမင်း':'🍚','ရေ':'💧','ငါး':'🐟','သောက်':'🥤','စား':'🍽️','ကျေးဇူး':'🙏','မင်္ဂလာပါ':'👋','ခင်ဗျာ':'👨','ရှင်':'👩','လက်ဖက်ရည်':'🍵'};
 const imgOf=t=>(D.mediaBank||[]).find(m=>akey(m.text)===akey(t))?.img||EMO[akey(t)]||'';
 function extras(l,k){
@@ -744,6 +744,7 @@ fetch('./lessons.json?v='+Date.now(),{cache:'no-store'})
   .then(d=>{
     D=d;D.units||=[];D.script||=[];
     for(const k in S)if(d.settings?.[k]!=null)S[k]=typeof S[k]==='number'?+d.settings[k]:typeof S[k]==='string'?String(d.settings[k]):!!d.settings[k];
+    S.sections=3;
     D.units.forEach((u,i)=>u.lessons.forEach((l,j)=>l.id||=i+'.'+j));
     (d.mediaBank||[]).forEach(m=>{if(m.audio)audioBank[akey(m.text)]=m.audio});
     readKeys=(d.mediaBank||[]).flatMap(m=>m.text?[[m.text,m],[m.text.replace(/\s/g,''),m]]:[]).sort((a,b)=>b[0].length-a[0].length);
