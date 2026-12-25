@@ -357,6 +357,83 @@
    "ipa": "/ʃḭ/",
    "akari": "shḭ",
    "mlish": "shi"
+  },
+  {
+   "id": "ed6u0g",
+   "type": "word",
+   "text": "တာ့တာ",
+   "roman": "ta’ ta",
+   "gloss": "bye bye",
+   "audio": "",
+   "ipa": "/tɛʔ tà/",
+   "mlish": "tat ta",
+   "akari": "tat ta"
+  },
+  {
+   "id": "rn5od5",
+   "type": "word",
+   "text": "ဘိုင့်ဘိုင်",
+   "roman": "bain. bain",
+   "gloss": "bye bye (English loanword)",
+   "audio": "",
+   "ipa": "/ba̰ɪɰ̃ bàɪɰ̃/",
+   "mlish": "bye bye",
+   "akari": "ba̰in bain"
+  },
+  {
+   "id": "cibl5x",
+   "type": "word",
+   "text": "နောက်မှ",
+   "roman": "nau’ hma.",
+   "gloss": "later",
+   "audio": "",
+   "ipa": "/naʊʔ m̥a̰/",
+   "mlish": "nout mha",
+   "akari": "naut mha̰"
+  },
+  {
+   "id": "vkx1xk",
+   "type": "word",
+   "text": "ကြ",
+   "roman": "kja. / gja.",
+   "gloss": "plural verb suffix",
+   "audio": "",
+   "ipa": "/tɕa̰/ , /dʑa̰/",
+   "akari": "kya̰ / gya̰",
+   "mlish": "kya / gya"
+  },
+  {
+   "id": "7fwbr6",
+   "type": "word",
+   "text": "မယ်",
+   "roman": "me",
+   "gloss": "future tense sentence ending",
+   "audio": "",
+   "ipa": "/mɛ̀/",
+   "mlish": "mal",
+   "akari": "me"
+  },
+  {
+   "id": "ivw3uc",
+   "type": "word",
+   "text": "သွား",
+   "roman": "thwa:",
+   "gloss": "to go, tooth",
+   "audio": "",
+   "ipa": "/t̪θwá/",
+   "mlish": "thwar",
+   "akari": "thwá"
+  },
+  {
+   "id": "c8xweg",
+   "type": "word",
+   "text": "တော့",
+   "roman": "to.",
+   "gloss": "about to , going to",
+   "audio": "",
+   "ipa": "/tɔ̰/",
+   "mlish": "taw",
+   "akari": "ta̰w"
   }
  ],
  "units": [
