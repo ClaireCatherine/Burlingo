@@ -513,9 +513,44 @@
        "section": 1,
        "audio": "audio/standard-recording-265.mp3",
        "answerAudio": "audio/standard-recording-265.mp3"
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "I’m not well",
+       "options": [
+        "နေမကောင်းဘူး",
+        "နေကောင်းလား",
+        "နေကောင်းပါတယ်",
+        "တာ့တာ"
+       ],
+       "answer": "နေမကောင်းဘူး",
+       "section": 1,
+       "tiles": [
+        "နေ‌မကောင်းဘူး",
+        "နေကောင်းလား",
+        "နေကောင်းပါတယ်",
+        "တာ့တာ"
+       ],
+       "audio": "audio/standard-recording-266.mp3",
+       "answerAudio": "audio/standard-recording-266.mp3",
+       "tileAudio": {
+        "နေ‌မကောင်းဘူး": "audio/standard-recording-266.mp3",
+        "နေကောင်းလား": "audio/standard-recording-263.mp3",
+        "နေကောင်းပါတယ်": "audio/standard-recording-265.mp3",
+        "တာ့တာ": "audio/standard-recording-264.mp3"
+       }
       }
      ],
-     "notes": [],
+     "notes": [
+      {
+       "title": "Making Negative Sentences",
+       "body": "မ + verb + ဘူး \nnot + verb + negative sentence ending\n\nကောင်း means good, we wanna say “ not good ” so we add မ infront of it.\n\nနေမကောင်းဘူး",
+       "my": "",
+       "roman": "",
+       "meaning": "",
+       "audio": ""
+      }
+     ],
      "dialogue": {
       "title": "",
       "intro": "",
