@@ -6,13 +6,14 @@
 <title>Burlingo editor</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Noto+Sans+Myanmar&display=swap">
 <style>
-:root{--g:#58cc02;--gd:#46a302;--bg:#fff;--ink:#3c3c3c;--line:#ddd;--bg-img:url("./bg-editor.jpg");--card:rgba(255,255,255,.88);--bar:rgba(255,255,255,.94);--scrim:rgba(244,248,252,.55)}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f;--card:rgba(19,31,36,.88);--bar:rgba(19,31,36,.95);--scrim:rgba(10,17,21,.68)}}
+:root{--g:#58cc02;--gd:#46a302;--bg:#f4f8fc;--ink:#24343d;--line:#cad6e0;--bg-img:url("./bg-editor.jpg");--card:rgba(244,248,252,.92);--bar:rgba(244,248,252,.96);--scrim:rgba(255,255,255,.18)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111d24;--ink:#eef5f9;--line:#2d424e;--bg-img:url("./bg-editor-dark.jpg");--card:rgba(17,29,36,.92);--bar:rgba(17,29,36,.96);--scrim:rgba(10,17,21,.22)}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;padding:12px 12px 120px;background:var(--bg) var(--bg-img) center/cover fixed no-repeat;color:var(--ink);font:700 15px/1.8 Nunito,"Noto Sans Myanmar",sans-serif}
 body::before{content:"";position:fixed;inset:0;background:var(--scrim);pointer-events:none;z-index:0}
 body>*{position:relative;z-index:1;max-width:600px;margin-inline:auto}
+h1,h2,h3{text-shadow:0 1px 10px var(--scrim)}
 details{background:var(--card);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
 summary{display:flex;align-items:center;gap:4px}
 summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -21,7 +22,7 @@ details[open]>summary span::before{content:"▾ "}
 label{display:block;margin:8px 0}
 input,textarea,select{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px}
 textarea{min-height:96px}
-button{font:inherit;color:inherit;background:var(--bar);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:6px 12px;min-height:42px}
+button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:6px 12px;min-height:42px}
 .add{width:100%;border-style:dashed}
 .go{background:var(--g);border-color:var(--gd);color:#fff;font-weight:900}
 footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;gap:8px;padding:10px;background:var(--bar);backdrop-filter:blur(8px);border-top:2px solid var(--line)}
@@ -80,7 +81,11 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
   <label>Branch<input id="branch" autocapitalize="off"></label>
   <label>Fine-grained access token<input id="token" type="password" autocomplete="off"></label>
   <p>Saved only in this browser. Limit the token to this one repo, with Contents: Read and write.</p>
-  <div class="au"><button id="bgpick">⬆ Upload editor background</button><button id="forget">Forget token</button></div>
+  <div class="au">
+    <button id="bg-light">⬆ Light BG</button>
+    <button id="bg-dark">⬆ Dark BG</button>
+    <button id="forget">Forget token</button>
+  </div>
 </details>
 <nav id="tabs"><button data-tab="lessons">Lessons</button><button data-tab="bank">Word bank</button><button data-tab="script">Script</button><button data-tab="rules">Rules</button><button data-tab="board">Leaderboard</button></nav>
 <main id="ed">Loading…</main>
@@ -510,20 +515,26 @@ function play(p){
   if(!p)return toast('No audio file set yet.','bad');
   new Audio(local[p]||p).play().catch(()=>toast('Couldn’t play '+p+'. Upload it, or wait for GitHub Pages to update.','bad'));
 }
-$('#bgpick').onclick=()=>{upTo='__bg__';$('#pick').accept='image/*';$('#pick').click()};
-$('#pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;upTo==='__bg__'?uploadBg(f):upload(f,upTo)};
-async function uploadBg(f){
+$('#bg-light').onclick=()=>{upTo='__bg_light__';$('#pick').accept='image/*';$('#pick').click()};
+$('#bg-dark').onclick=()=>{upTo='__bg_dark__';$('#pick').accept='image/*';$('#pick').click()};
+$('#pick').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(upTo==='__bg_light__')uploadBg(f,'bg-editor.jpg');
+  else if(upTo==='__bg_dark__')uploadBg(f,'bg-editor-dark.jpg');
+  else upload(f,upTo);
+};
+async function uploadBg(f,path){
   const url=URL.createObjectURL(f);
+  local[path]=url;
   document.documentElement.style.setProperty('--bg-img',`url("${url}")`);
-  if(!(cfg.owner&&cfg.repo&&cfg.token))return toast('Previewing background locally. Add GitHub settings to upload bg-editor.jpg.');
-  const path='bg-editor.jpg';
+  if(!(cfg.owner&&cfg.repo&&cfg.token))return toast(`Previewing ${path} locally. Add GitHub settings to upload it.`);
   toast('Uploading '+path+'…','busy');
   try{
     const content=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(f)});
     const branch=cfg.branch||'main';
     const old=await gh('?ref='+encodeURIComponent(branch),{},path).catch(err=>{if(err.status!==404)throw err});
-    await gh('',{method:'PUT',body:JSON.stringify({message:'Upload editor background',content,branch,sha:old?.sha})},path);
-    toast('Uploaded '+path+' for the editor background.');
+    await gh('',{method:'PUT',body:JSON.stringify({message:'Upload '+path,content,branch,sha:old?.sha})},path);
+    toast('Uploaded '+path+'.');
   }catch(err){toast(err.message,'bad')}
 }
 async function upload(f,inp){
