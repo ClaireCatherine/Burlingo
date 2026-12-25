@@ -445,6 +445,61 @@
    "ipa": "/hə lò/",
    "mlish": "hello",
    "akari": "hâ lo"
+  },
+  {
+   "id": "ovswmb",
+   "type": "word",
+   "text": "နေကောင်းလား",
+   "gloss": "How are you?",
+   "audio": "",
+   "roman": "nei kaun: la:",
+   "mlish": "nay kaung lar",
+   "ipa": "/nè káʊɰ̃ lá/",
+   "akari": "nay káun lá"
+  },
+  {
+   "id": "5zypeq",
+   "type": "word",
+   "text": "စားပြီးပြီလား",
+   "gloss": "Have you eaten?",
+   "audio": "",
+   "roman": "sa: pji: bji la:",
+   "mlish": "sar pp lar",
+   "ipa": "/sá pjí bjì lá/",
+   "akari": "sá pyí byi lá"
+  },
+  {
+   "id": "gxuct4",
+   "type": "word",
+   "text": "နေကောင်းပါတယ်",
+   "gloss": "I'm well",
+   "audio": "",
+   "roman": "nei kaun: ba de",
+   "mlish": "nay kaung par tal",
+   "ipa": "/nè káun bà dɛ̀/",
+   "akari": "nay káun ba de"
+  },
+  {
+   "id": "nw5nu5",
+   "type": "word",
+   "text": "နေမကောင်းဘူး",
+   "gloss": "I'm not well",
+   "audio": "",
+   "roman": "nei ma̱ kaun: bu:",
+   "mlish": "nay ma kaung buu",
+   "ipa": "/nè mə káʊɰ̃ bú/",
+   "akari": "nay mâ káun bú"
+  },
+  {
+   "id": "6fofqh",
+   "type": "word",
+   "text": "မကောင်းဘူး",
+   "gloss": "not good",
+   "audio": "",
+   "roman": "ma̱ kaun: bu:",
+   "mlish": "ma kaung buu",
+   "ipa": "/mə káʊɰ̃ bú/",
+   "akari": "mâ káun bú"
   }
  ],
  "units": [
@@ -560,7 +615,7 @@
     {
      "id": "u1b",
      "title": "Nice to meet you",
-     "icon": "icons/1798109199511.png",
+     "icon": "icons/handshake.png",
      "dialogues": [
       {
        "id": "u1b-d1",
