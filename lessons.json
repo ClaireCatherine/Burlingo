@@ -101,18 +101,6 @@
    "akari": "te / de"
   },
   {
-   "id": "3yk57p",
-   "type": "word",
-   "text": "ကျေးဇူးတင်ပါတယ်",
-   "roman": "kjei: zu: tin ba de",
-   "gloss": "thank you",
-   "audio": "",
-   "ipa": "/tɕé zú tɪ̀ɰ̃ bà dɛ̀/",
-   "mlish": "kyay zuu tin par tal",
-   "akari": "kyáy zú tin ba de",
-   "img": "icons/1798201853337.png"
-  },
-  {
    "id": "eajr8j",
    "type": "word",
    "text": "ကျေးဇူးပါ",
@@ -123,18 +111,6 @@
    "mlish": "kyay zuu par",
    "akari": "kyáy zú ba",
    "img": "icons/1798201853337.png"
-  },
-  {
-   "id": "pec9e5",
-   "type": "word",
-   "text": "နေကောင်းလား",
-   "roman": "nei kaun: la:",
-   "gloss": "how are you? (lit. Are you well?)",
-   "audio": "",
-   "ipa": "/nè káʊɰ̃ lá/",
-   "mlish": "nay kaung lar",
-   "akari": "nay káun lá",
-   "img": "icons/1798105446927.png"
   },
   {
    "id": "8uuwu2",
@@ -160,27 +136,15 @@
    "akari": "lá"
   },
   {
-   "id": "68s9ha",
-   "type": "word",
-   "text": "နေမကောင်းဘူး",
-   "roman": "nei ma̱ kaun: bu:",
-   "gloss": "I'm not well",
-   "audio": "",
-   "ipa": "/nè mə káʊɰ̃ bú/",
-   "mlish": "nay ma kaung buu",
-   "akari": "nay mâ káun bú",
-   "img": "icons/1798203721138.png"
-  },
-  {
    "id": "kn762p",
    "type": "word",
-   "text": "မ...ဘူး",
-   "roman": "ma̱ bú",
-   "gloss": "မ + verb + ဘူး = negative sentence",
+   "text": "မ",
+   "roman": "ma̱",
+   "gloss": "negative prefix “ not ”",
    "audio": "",
-   "ipa": "/mə bú/",
-   "mlish": "ma buu",
-   "akari": "mâ bú"
+   "ipa": "/mə/",
+   "mlish": "ma",
+   "akari": "mâ"
   },
   {
    "id": "xztcs7",
@@ -193,18 +157,6 @@
    "mlish": "di lo par pal",
    "akari": "di lo ba bé",
    "img": "icons/1798203828869.png"
-  },
-  {
-   "id": "voffbh",
-   "type": "sentence",
-   "text": "တွေ့ရတာဝမ်းသာပါတယ်",
-   "roman": "twei. ja. da wan: tha ba de",
-   "gloss": "Nice to meet you",
-   "audio": "",
-   "ipa": "/twḛ ja̰ dà wɛ́ɰ̃ t̪θà bà dɛ̀/",
-   "mlish": "tway ya tar wann thar par tal",
-   "akari": "twa̰y ya̰ da wán tha ba de",
-   "img": "icons/1798109199511.png"
   },
   {
    "id": "fseqhf",
@@ -264,18 +216,6 @@
    "img": "icons/cooked-rice.png"
   },
   {
-   "id": "ggw2c6",
-   "type": "word",
-   "text": "စားပြီးပြီလား",
-   "roman": "sa: pji: bji la:",
-   "gloss": "have you eaten?",
-   "audio": "",
-   "ipa": "/sá pjí bjì lá/",
-   "mlish": "sar pp lar",
-   "akari": "sá pjí bji lá",
-   "img": "icons/question.png"
-  },
-  {
    "id": "31uwro",
    "type": "word",
    "text": "စား",
@@ -308,42 +248,6 @@
    "ipa": "/pjì/ , /bjì/",
    "mlish": "p / b",
    "akari": "pyì / byì"
-  },
-  {
-   "id": "9q43wc",
-   "type": "word",
-   "text": "ထမင်းစားပြီးပြီလား",
-   "roman": "hta̱ min: sa: pji: bji la:",
-   "gloss": "Have you eaten rice?",
-   "audio": "",
-   "ipa": "/tʰə mɪ́ɰ̃ sá pjí bjì lá/",
-   "mlish": "htamin sar p p lar",
-   "akari": "htâ mín sá pyí byi lá",
-   "img": "icons/cooked-rice.png"
-  },
-  {
-   "id": "7t5zth",
-   "type": "word",
-   "text": "စားပြီးပါပြီ",
-   "roman": "sa: pji: ba bji",
-   "gloss": "I have eaten",
-   "audio": "",
-   "ipa": "/sá pjí bà bjì/",
-   "mlish": "sar p par b",
-   "akari": "sá pyí ba byi",
-   "img": "icons/eat.png"
-  },
-  {
-   "id": "zbfng3",
-   "type": "word",
-   "text": "မစားရသေးဘူး",
-   "roman": "ma̱ sa: ja. thei: bu:",
-   "gloss": "I haven't eaten yet",
-   "audio": "",
-   "ipa": "/mə sá ja̰ t̪θé bú/",
-   "mlish": "ma sar ya thay buu",
-   "akari": "mâ sá ya̰ tháy bú",
-   "img": "icons/hungry-cat.png"
   },
   {
    "id": "bsavok",
@@ -401,17 +305,6 @@
    "akari": "hḭn in"
   },
   {
-   "id": "66mtqg",
-   "type": "word",
-   "text": "တောင်းပန်ပါတယ်",
-   "roman": "taun: pan ba de",
-   "gloss": "I apologize",
-   "audio": "",
-   "ipa": "/táʊɰ̃ pɛ̀ɰ̃ bà dɛ̀/",
-   "mlish": "taung pan par tal",
-   "akari": "táun pan ba de"
-  },
-  {
    "id": "ff6w7b",
    "type": "word",
    "text": "တောင်းပန်",
@@ -421,6 +314,17 @@
    "ipa": "/táʊɰ̃ pɛ̀ɰ̃/",
    "mlish": "taung pan",
    "akari": "táun pan"
+  },
+  {
+   "id": "mz817o",
+   "type": "word",
+   "text": "ဘူး",
+   "roman": "bu:",
+   "gloss": "negative sentence ending",
+   "audio": "",
+   "ipa": "/bú/",
+   "mlish": "buu",
+   "akari": "bú"
   }
  ],
  "units": [
@@ -701,7 +605,13 @@
         "နေကောင်းလား": "audio/standard-recording-191.mp3"
        }
       }
-     ]
+     ],
+     "notes": [],
+     "dialogue": {
+      "title": "",
+      "intro": "",
+      "lines": []
+     }
     },
     {
      "id": "u1b",
@@ -774,7 +684,13 @@
        ],
        "hint": "The opposite of yes"
       }
-     ]
+     ],
+     "notes": [],
+     "dialogue": {
+      "title": "",
+      "intro": "",
+      "lines": []
+     }
     }
    ]
   },
@@ -910,7 +826,13 @@
        ],
        "hint": "It swims, or it’s a number"
       }
-     ]
+     ],
+     "notes": [],
+     "dialogue": {
+      "title": "",
+      "intro": "",
+      "lines": []
+     }
     },
     {
      "id": "u2b",
@@ -983,7 +905,13 @@
        ],
        "hint": "A compliment"
       }
-     ]
+     ],
+     "notes": [],
+     "dialogue": {
+      "title": "",
+      "intro": "",
+      "lines": []
+     }
     }
    ]
   }
