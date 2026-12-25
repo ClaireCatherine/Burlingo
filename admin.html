@@ -6,13 +6,14 @@
 <title>Burlingo editor</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Noto+Sans+Myanmar&display=swap">
 <style>
-:root{--g:#58cc02;--gd:#46a302;--bg:#fff;--ink:#3c3c3c;--line:#ddd}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}}
+:root{--g:#58cc02;--gd:#46a302;--bg:#fff;--ink:#3c3c3c;--line:#ddd;--bg-img:url("./bg-editor.jpg");--card:rgba(255,255,255,.88);--bar:rgba(255,255,255,.94);--scrim:rgba(244,248,252,.55)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f;--card:rgba(19,31,36,.88);--bar:rgba(19,31,36,.95);--scrim:rgba(10,17,21,.68)}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;padding:12px 12px 120px;background:var(--bg);color:var(--ink);font:700 15px/1.6 Nunito,"Noto Sans Myanmar",sans-serif}
-body>*{max-width:600px;margin-inline:auto}
-details{border:2px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
+body{margin:0;padding:12px 12px 120px;background:var(--bg) var(--bg-img) center/cover fixed no-repeat;color:var(--ink);font:700 15px/1.8 Nunito,"Noto Sans Myanmar",sans-serif}
+body::before{content:"";position:fixed;inset:0;background:var(--scrim);pointer-events:none;z-index:0}
+body>*{position:relative;z-index:1;max-width:600px;margin-inline:auto}
+details{background:var(--card);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
 summary{display:flex;align-items:center;gap:4px}
 summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 summary span::before{content:"▸ "}
@@ -20,12 +21,12 @@ details[open]>summary span::before{content:"▾ "}
 label{display:block;margin:8px 0}
 input,textarea,select{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px}
 textarea{min-height:96px}
-button{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:6px 12px;min-height:42px}
+button{font:inherit;color:inherit;background:var(--bar);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:6px 12px;min-height:42px}
 .add{width:100%;border-style:dashed}
 .go{background:var(--g);border-color:var(--gd);color:#fff;font-weight:900}
-footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px;background:var(--bg);border-top:2px solid var(--line)}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;gap:8px;padding:10px;background:var(--bar);backdrop-filter:blur(8px);border-top:2px solid var(--line)}
 footer button{flex:1}
-#toast{position:fixed;left:12px;right:12px;bottom:84px;padding:12px;border-radius:12px;background:#2e7d00;color:#fff}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;z-index:3;padding:12px;border-radius:12px;background:#2e7d00;color:#fff}
 #toast.bad{background:#b3261e}
 #toast.busy{background:#333}
 #toast.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
@@ -44,7 +45,7 @@ input[type=checkbox]{display:inline;flex:none;width:22px;height:22px;padding:0;m
 .tips{width:100%;max-width:480px;text-align:left;font-weight:500}
 .tips .x{float:right}
 .tips .small{font-size:14px}
-.tips .big{font-size:23px;line-height:1.4}
+.tips .big{font-size:23px;line-height:1.75}
 .tips .bold{font-weight:900}
 .callout{padding:12px;border:2px solid #1cb0f6;border-radius:14px;background:#1cb0f61a}
 mark{padding:0 3px;border-radius:5px;background:#ffe58a;color:#3c3c3c}
@@ -52,19 +53,19 @@ mark{padding:0 3px;border-radius:5px;background:#ffe58a;color:#3c3c3c}
 table{width:100%;border-collapse:collapse}
 th,td{padding:6px 8px;border:2px solid var(--line)}
 th{background:#58cc0222}
-.ex{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;border:2px solid var(--line);border-radius:14px}
+.ex{display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
 mark.g{background:#c8f7a8}
 mark.bl{background:#bfe4ff}
 mark.p{background:#ffd0e6}
 .r{color:#ea2b2b}
 .tips .ital{font-style:italic}
-rt{font-size:.58em;font-weight:700;color:#8a9aa5}
-.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0;background:var(--bg)}
-.tb{margin:10px 0;padding:8px;border:2px dashed var(--line);border-radius:12px}
+rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:3px;color:#8a9aa5}
+.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0;background:var(--bar)}
+.tb{margin:10px 0;padding:8px;border:2px dashed var(--line);border-radius:12px;background:var(--card)}
 .tb label{display:inline-block;margin:6px 10px 6px 0}
 .tg{display:grid;gap:4px}
 .tg input{min-width:0;padding:6px}
-.pv{padding:8px;border:2px solid var(--line);border-radius:12px}
+.pv{padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
 .rw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0;padding-bottom:8px;border-bottom:2px solid var(--line)}
 .rw b{grid-column:1/-1;font-size:18px}
 .rw input{padding:6px}
@@ -79,7 +80,7 @@ rt{font-size:.58em;font-weight:700;color:#8a9aa5}
   <label>Branch<input id="branch" autocapitalize="off"></label>
   <label>Fine-grained access token<input id="token" type="password" autocomplete="off"></label>
   <p>Saved only in this browser. Limit the token to this one repo, with Contents: Read and write.</p>
-  <button id="forget">Forget token</button>
+  <div class="au"><button id="bgpick">⬆ Upload editor background</button><button id="forget">Forget token</button></div>
 </details>
 <nav id="tabs"><button data-tab="lessons">Lessons</button><button data-tab="bank">Word bank</button><button data-tab="script">Script</button><button data-tab="rules">Rules</button><button data-tab="board">Leaderboard</button></nav>
 <main id="ed">Loading…</main>
@@ -162,7 +163,6 @@ function submit_(d) {
   const week = String(d.week || '');
   const uid = String(d.uid || '');
   const xp = d.xp;
-  // Leading = + - @ is refused so a nickname can never run as a sheet formula
   if (name.length < 2 || name.length > 24 || /^[=+\-@']|[<>\u0000-\u001f]|https?:|www\./i.test(name))
     return fail_('Use a nickname of 2 to 24 characters, with no links');
   if (!/^[a-z0-9-]{6,40}$/i.test(uid)) return fail_('Missing device id');
@@ -180,7 +180,7 @@ function submit_(d) {
 
   const sheet = sheet_();
   const rows = sheet.getDataRange().getValues();
-  let mine = 0; // one row per phone per week
+  let mine = 0;
   for (let i = 1; i < rows.length; i++) {
     if (String(rows[i][0]) !== week) continue;
     if (String(rows[i][3]) === uid) mine = i;
@@ -212,7 +212,6 @@ function admin_(d) {
   return { ok: true, week, hidden, scores: top_(week) };
 }
 
-// uid is never sent back, so nobody can post as another player
 function top_(week) {
   const hidden = hidden_();
   return sheet_().getDataRange().getValues().slice(1)
@@ -297,7 +296,7 @@ const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,xpPerLesson:10,perfec
 const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',xpPerLesson:'XP for a lesson',perfectBonus:'Bonus XP for no mistakes',xpPerPractice:'XP for script practice',testOutXp:'XP for passing a unit test',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',sections:'Sections in each lesson (5 or more)',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',xpPerReview:'XP for a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
 const EMOJI='👋 💬 🙏 🍚 🍜 🍵 🥤 🍎 🏠 🚌 🛒 💰 👪 🐘 🐶 🌞 🌙 ⏰ 📚 ✏️ 🔤 🔢 🎵 ❤️'.split(' ');
 const GS=$('#gs').textContent.trim();
-const local={}; // files uploaded this session, playable before Pages updates
+const local={};
 let D,sha,refs=[],dirty=false,view='lessons',ticked=new WeakSet(),players=null,upTo,lbKey='';
 try{lbKey=localStorage.getItem('lingo-lbkey')||''}catch{}
 const opened=new WeakSet();
@@ -373,7 +372,6 @@ const P={prefs:{}},ruby=esc;
 const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
 function rich(text,hl){
   const w=(hl||[]).filter(Boolean).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  // a highlight may not end in the middle of a Burmese syllable
   const parts=w.length?String(text).split(RegExp('('+w.join('|')+')(?![\\u102B-\\u103E])')):[String(text)];
   return parts.map((t,i)=>i%2?`<mark data-say="${esc(t)}">${esc(t)}</mark>`:esc(t)).join('')
     .replace(/\[(\/?)(bl|b|i|u|r|y|g|p)\]/g,(m,c,t)=>TAGS[t][c?1:0]).replace(/\n/g,'<br>');
@@ -512,13 +510,27 @@ function play(p){
   if(!p)return toast('No audio file set yet.','bad');
   new Audio(local[p]||p).play().catch(()=>toast('Couldn’t play '+p+'. Upload it, or wait for GitHub Pages to update.','bad'));
 }
-$('#pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)upload(f,upTo)};
+$('#bgpick').onclick=()=>{upTo='__bg__';$('#pick').accept='image/*';$('#pick').click()};
+$('#pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;upTo==='__bg__'?uploadBg(f):upload(f,upTo)};
+async function uploadBg(f){
+  const url=URL.createObjectURL(f);
+  document.documentElement.style.setProperty('--bg-img',`url("${url}")`);
+  if(!(cfg.owner&&cfg.repo&&cfg.token))return toast('Previewing background locally. Add GitHub settings to upload bg-editor.jpg.');
+  const path='bg-editor.jpg';
+  toast('Uploading '+path+'…','busy');
+  try{
+    const content=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(f)});
+    const branch=cfg.branch||'main';
+    const old=await gh('?ref='+encodeURIComponent(branch),{},path).catch(err=>{if(err.status!==404)throw err});
+    await gh('',{method:'PUT',body:JSON.stringify({message:'Upload editor background',content,branch,sha:old?.sha})},path);
+    toast('Uploaded '+path+' for the editor background.');
+  }catch(err){toast(err.message,'bad')}
+}
 async function upload(f,inp){
   if(!(cfg.owner&&cfg.repo&&cfg.token)){$('#cfg').open=true;scrollTo(0,0);return toast('Fill in the GitHub settings first, then upload.','bad')}
   const tipL=refs[inp.dataset.tn]?.o,ref=refs[inp.dataset.n],ds={...inp.dataset},m=f.name.match(/\.\w+$/),ext=m?m[0].toLowerCase():'';
   const base=f.name.slice(0,m?m.index:undefined).toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||uid();
   const cur=inp.value.trim(),branch=cfg.branch||'main';
-  // a path already in the field is kept, so the recording lands where lessons expect it
   const path=/^(audio|icons)\/[\w.-]+$/.test(cur)&&cur.endsWith(ext)?cur:(/icon|img/.test(ds.k)?'icons/':'audio/')+base+ext;
   toast('Uploading '+path+'…','busy');
   try{
@@ -569,7 +581,6 @@ async function gh(query='',opts={},file='lessons.json'){
   return j;
 }
 const remote=()=>gh('?ref='+encodeURIComponent(cfg.branch||'main')).catch(e=>{if(e.status!==404)throw e});
-/* UTF-8 safe base64, needed for Burmese text */
 const enc=s=>btoa(Array.from(new TextEncoder().encode(s),c=>String.fromCharCode(c)).join(''));
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const json=()=>JSON.stringify(D,null,1);
