@@ -35,97 +35,93 @@
    "id": "m1",
    "type": "word",
    "text": "မင်္ဂလာပါ",
-   "roman": "min-ga-la-ba",
+   "roman": "min ga. la pa",
    "gloss": "hello",
-   "audio": "audio/standard-recording-185.mp3"
+   "audio": "audio/standard-recording-185.mp3",
+   "ipa": "/mɪɰ̃ ɡə là bà/",
+   "mlish": "min ga lar bar",
+   "akari": "min gâ là bà",
+   "img": "icons/1798201482480.png"
   },
   {
    "id": "m2",
    "type": "word",
    "text": "ကျေးဇူး",
-   "roman": "kyay-zu",
-   "gloss": "thanks",
-   "audio": "audio/standard-recording-188.mp3"
+   "roman": "kyei: zu:",
+   "gloss": "gratitude",
+   "audio": "audio/standard-recording-188.mp3",
+   "ipa": "/tɕé zú/",
+   "mlish": "kyay zuu",
+   "akari": "kyáy zú",
+   "img": "icons/1798201853337.png"
   },
   {
    "id": "m4",
    "type": "word",
    "text": "တင်ပါတယ်",
-   "roman": "tin-ba-de",
-   "gloss": "completes “thank you”",
-   "audio": "audio/standard-recording-189.mp3"
+   "roman": "tin ba de",
+   "gloss": "completes “ thank you ”",
+   "audio": "audio/standard-recording-189.mp3",
+   "ipa": "/tɪ̀ɰ̃ bà dɛ̀/",
+   "mlish": "tin bar del",
+   "akari": "tìn bà dè",
+   "img": "icons/1798201853337.png"
   },
   {
-   "id": "m5",
+   "id": "k6fxng",
    "type": "word",
-   "text": "ထမင်း",
-   "roman": "hta-min",
-   "gloss": "cooked rice",
-   "audio": "audio/hta-min.mp3"
+   "text": "တင်",
+   "roman": "tin",
+   "gloss": "to owe",
+   "audio": "",
+   "ipa": "/tɪ̀ɰ̃/",
+   "mlish": "tin",
+   "akari": "tin"
   },
   {
-   "id": "m6",
+   "id": "rebkg2",
    "type": "word",
-   "text": "စား",
-   "roman": "sa",
-   "gloss": "eat",
-   "audio": "audio/sa.mp3"
+   "text": "ပါ",
+   "roman": "pa / ba",
+   "gloss": "verb suffix to indicate politeness, to contain, that is",
+   "audio": "",
+   "ipa": "/pà/ , /bà/",
+   "mlish": "par / bar",
+   "akari": "pa / ba"
   },
   {
-   "id": "m7",
+   "id": "wggb2c",
    "type": "word",
-   "text": "ရေ",
-   "roman": "ye",
-   "gloss": "water",
-   "audio": "audio/ye.mp3"
+   "text": "တယ်",
+   "roman": "te / de",
+   "gloss": "present or past tense verb ending",
+   "audio": "",
+   "ipa": "/tɛ̀/ , /dɛ̀/",
+   "mlish": "tel / del",
+   "akari": "te / de"
   },
   {
-   "id": "m8",
+   "id": "pec9e5",
    "type": "word",
-   "text": "သောက်",
-   "roman": "thauk",
-   "gloss": "drink",
-   "audio": "audio/thauk.mp3"
+   "text": "နေကောင်းလား",
+   "roman": "nei kaun: la:",
+   "gloss": "how are you? (lit. Are you fine?)",
+   "audio": "",
+   "ipa": "/nè káʊɰ̃ lá/",
+   "mlish": "nay kaung lar",
+   "akari": "nay káun lá",
+   "img": "icons/1798105446927.png"
   },
   {
-   "id": "m9",
-   "type": "phrase",
-   "text": "နေ ကောင်း လား",
-   "roman": "nei-kaun-la",
-   "gloss": "how are you?",
-   "audio": "audio/nei-kaun-la.mp3"
-  },
-  {
-   "id": "m10",
-   "type": "sentence",
-   "text": "ရေ သောက် ချင် တယ်",
-   "roman": "ye thauk chin de",
-   "gloss": "I want to drink water",
-   "audio": "audio/ye-thauk-chin-de.mp3"
-  },
-  {
-   "id": "m11",
+   "id": "8uuwu2",
    "type": "word",
-   "text": "ခင်ဗျာ",
-   "roman": "khin-bya",
-   "gloss": "polite ending (man speaking)",
-   "audio": "audio/khin-bya.mp3"
-  },
-  {
-   "id": "m12",
-   "type": "word",
-   "text": "ရှင်",
-   "roman": "shin",
-   "gloss": "polite ending (woman speaking)",
-   "audio": "audio/shin.mp3"
-  },
-  {
-   "id": "m13",
-   "type": "sentence",
-   "text": "ထမင်း စား ပြီး ပြီ လား",
-   "roman": "hta-min sa pyi-bi la",
-   "gloss": "have you eaten?",
-   "audio": "audio/hta-min-sa-pyi-bi-la.mp3"
+   "text": "နေကောင်း",
+   "roman": "nei kaun:",
+   "gloss": "good in health",
+   "audio": "",
+   "ipa": "/nè káʊɰ̃/",
+   "mlish": "nay kaung",
+   "akari": "nay káun"
   }
  ],
  "units": [
