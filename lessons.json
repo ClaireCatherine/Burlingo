@@ -460,7 +460,7 @@
      "exercises": [
       {
        "type": "word_bank",
-       "prompt": "how to say “ hello ” ?",
+       "prompt": "Hello",
        "options": [],
        "answer": "မင်္ဂလာပါ",
        "section": 1,
@@ -473,8 +473,46 @@
        "audio": "audio/standard-recording-185.mp3",
        "answerAudio": "audio/standard-recording-185.mp3",
        "tileAudio": {
+        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3",
+        "နေကောင်းလား": "audio/standard-recording-258.mp3",
+        "စားပြီးပြီလား": "audio/standard-recording-261.mp3",
+        "ကျေးဇူးပါ": "audio/standard-recording-215.mp3"
+       }
+      },
+      {
+       "type": "word_bank",
+       "prompt": "How are you?",
+       "options": [],
+       "answer": "နေကောင်းလား",
+       "section": 1,
+       "tiles": [
+        "နေကောင်းလား",
+        "စားပြီးပြီလား",
+        "တာ့တာ",
+        "မင်္ဂလာပါ"
+       ],
+       "audio": "audio/standard-recording-263.mp3",
+       "answerAudio": "audio/standard-recording-263.mp3",
+       "tileAudio": {
+        "နေကောင်းလား": "audio/standard-recording-263.mp3",
+        "စားပြီးပြီလား": "audio/standard-recording-261.mp3",
+        "တာ့တာ": "audio/standard-recording-264.mp3",
         "မင်္ဂလာပါ": "audio/standard-recording-185.mp3"
        }
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "How to say “ I'm well ”",
+       "options": [
+        "နေကောင်းလား",
+        "နေကောင်းပါတယ်",
+        "နေမကောင်းဘူး",
+        "ကျေးဇူးပါ"
+       ],
+       "answer": "နေကောင်းပါတယ်",
+       "section": 1,
+       "audio": "audio/standard-recording-265.mp3",
+       "answerAudio": "audio/standard-recording-265.mp3"
       }
      ],
      "notes": [],
