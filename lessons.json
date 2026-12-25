@@ -355,6 +355,72 @@
    "ipa": "/t̪θé/",
    "mlish": "thay",
    "akari": "tháy"
+  },
+  {
+   "id": "3r6vws",
+   "type": "word",
+   "text": "ဟုတ်ကဲ့",
+   "roman": "hou’ ke.",
+   "gloss": "Yes (affirmative)",
+   "audio": "",
+   "ipa": "/hoʊʔ kɛ̰/",
+   "mlish": "hoke kae",
+   "akari": "hout kḛ"
+  },
+  {
+   "id": "8n0tu3",
+   "type": "word",
+   "text": "ဟုတ်",
+   "roman": "hou’",
+   "gloss": "yes",
+   "audio": "",
+   "ipa": "/hoʊʔ/",
+   "mlish": "hoke",
+   "akari": "hout"
+  },
+  {
+   "id": "mjiux2",
+   "type": "word",
+   "text": "အင်း",
+   "roman": "in:",
+   "gloss": "yes (informal)",
+   "audio": "",
+   "ipa": "/ɪ́ɰ̃/",
+   "mlish": "inn",
+   "akari": "ín"
+  },
+  {
+   "id": "a8pmpt",
+   "type": "word",
+   "text": "ဟင့်အင်း",
+   "roman": "hin. in",
+   "gloss": "no (informal)",
+   "audio": "",
+   "ipa": "/hɪ̰ɰ̃ ɪ̀ɰ̃/",
+   "mlish": "hint inn",
+   "akari": "hḭn in"
+  },
+  {
+   "id": "66mtqg",
+   "type": "word",
+   "text": "တောင်းပန်ပါတယ်",
+   "roman": "taun: pan ba de",
+   "gloss": "I apologize",
+   "audio": "",
+   "ipa": "/táʊɰ̃ pɛ̀ɰ̃ bà dɛ̀/",
+   "mlish": "taung pan par tal",
+   "akari": "táun pan ba de"
+  },
+  {
+   "id": "ff6w7b",
+   "type": "word",
+   "text": "တောင်းပန်",
+   "roman": "taun: pan",
+   "gloss": "to apologize",
+   "audio": "",
+   "ipa": "/táʊɰ̃ pɛ̀ɰ̃/",
+   "mlish": "taung pan",
+   "akari": "táun pan"
   }
  ],
  "units": [
