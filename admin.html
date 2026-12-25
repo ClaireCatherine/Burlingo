@@ -41,6 +41,33 @@ svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 summary img,.grid img{width:28px;height:28px;object-fit:contain;vertical-align:middle}
 input[type=checkbox]{display:inline;flex:none;width:22px;height:22px;padding:0;margin:0 8px 0 0;vertical-align:middle}
 .line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.tips{width:100%;max-width:480px;text-align:left;font-weight:500}
+.tips .x{float:right}
+.tips .small{font-size:14px}
+.tips .big{font-size:23px;line-height:1.4}
+.tips .bold{font-weight:900}
+.callout{padding:12px;border:2px solid #1cb0f6;border-radius:14px;background:#1cb0f61a}
+mark{padding:0 3px;border-radius:5px;background:#ffe58a;color:#3c3c3c}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px 8px;border:2px solid var(--line)}
+th{background:#58cc0222}
+.ex{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;border:2px solid var(--line);border-radius:14px}
+mark.g{background:#c8f7a8}
+mark.bl{background:#bfe4ff}
+mark.p{background:#ffd0e6}
+.r{color:#ea2b2b}
+.tips .ital{font-style:italic}
+rt{font-size:.58em;font-weight:700;color:#8a9aa5}
+.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0;background:var(--bg)}
+.tb{margin:10px 0;padding:8px;border:2px dashed var(--line);border-radius:12px}
+.tb label{display:inline-block;margin:6px 10px 6px 0}
+.tg{display:grid;gap:4px}
+.tg input{min-width:0;padding:6px}
+.pv{padding:8px;border:2px solid var(--line);border-radius:12px}
+.rw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.rw b{grid-column:1/-1;font-size:18px}
+.rw input{padding:6px}
 </style>
 </head>
 <body>
@@ -262,12 +289,12 @@ const NEW={
 const CHILD={units:'lessons',lessons:'exercises',script:'letters'};
 const NOUN={units:'unit',lessons:'lesson',exercises:'exercise',script:'letter group',letters:'letter',media:'entry'};
 const SOUND=['audio','answerAudio'];
-const TYPES={multiple_choice:['type','prompt','options','answer',...SOUND],word_bank:['type','prompt','tiles','answer',...SOUND],type_answer:['type','prompt','answers','hint',...SOUND]};
-const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','ipa','roman','example','meaning','audio'],media:['type','text','roman','gloss','audio']};
-const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Romanization',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)'};
+const TYPES={multiple_choice:['type','section','prompt','options','answer',...SOUND],word_bank:['type','section','prompt','tiles','answer',...SOUND],type_answer:['type','section','prompt','answers','hint',...SOUND],match:['type','section','prompt','pairs'],picture:['type','section','prompt','options','answer']};
+const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','ipa','roman','mlish','akari','example','meaning','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
+const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Romanization',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',roman:'Transliteration',mlish:'Myanglish',akari:'Akari’s romanization',section:'Section (1 to 5, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
 const LISTS=['options','tiles','answers'];
-const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:5,xpPerLesson:10,perfectBonus:5,xpPerPractice:5,testOutXp:10,testOutQuestions:6,testOutMistakes:1};
-const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',xpPerLesson:'XP for a lesson',perfectBonus:'Bonus XP for no mistakes',xpPerPractice:'XP for script practice',testOutXp:'XP for passing a unit test',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test'};
+const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,xpPerLesson:10,perfectBonus:5,xpPerPractice:5,testOutXp:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,xpPerReview:5,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:5,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
+const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',xpPerLesson:'XP for a lesson',perfectBonus:'Bonus XP for no mistakes',xpPerPractice:'XP for script practice',testOutXp:'XP for passing a unit test',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',sections:'Sections in each lesson (5 or more)',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',xpPerReview:'XP for a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
 const EMOJI='👋 💬 🙏 🍚 🍜 🍵 🥤 🍎 🏠 🚌 🛒 💰 👪 🐘 🐶 🌞 🌙 ⏰ 📚 ✏️ 🔤 🔢 🎵 ❤️'.split(' ');
 const GS=$('#gs').textContent.trim();
 const local={}; // files uploaded this session, playable before Pages updates
@@ -288,6 +315,8 @@ const tileRows=(o,n)=>[...new Set(o.tiles?.length?o.tiles:String(o.answer||'').s
 function field(o,n,k,kind){
   const at=`data-n="${n}" data-k="${k}"`,v=o[k]??'';
   if(k==='icon')return iconUI(o,n);
+  if(k==='pairs')return `<label>${LABEL.pairs}<textarea ${at}>${esc((o.pairs||[]).map(x=>x.join(' = ')).join('\n'))}</textarea></label>`;
+  if(k==='img')return `<div class="f">${LABEL.img}<input ${at} value="${esc(v)}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`;
   if(k==='type')return `<label>Type<select ${at}>${(kind==='media'?['word','phrase','sentence']:Object.keys(TYPES)).map(t=>`<option${t===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
   if(SOUND.includes(k))return audioUI(kind==='exercises'&&k==='audio'?'Prompt audio':LABEL[k],at,v);
   return `<label>${LABEL[k]}${LISTS.includes(k)?`<textarea ${at}>${esc([].concat(v).join('\n'))}</textarea>`:`<input ${at} value="${esc(v)}">`}</label>`;
@@ -298,6 +327,7 @@ function items(arr,kind){
     const tick=kind==='media'?`<input type="checkbox" data-tick="${n}"${ticked.has(o)?' checked':''} aria-label="Tick">`:'';
     let h=`<details data-n="${n}"${opened.has(o)?' open':''}><summary>${tick}<span>${i+1}. ${esc(o.title??o.prompt??o.text??o.char)}</span><button data-n="${n}" data-a="up" aria-label="Move up">↑</button><button data-n="${n}" data-a="down" aria-label="Move down">↓</button><button data-n="${n}" data-a="del" aria-label="Delete">🗑</button></summary>`;
     h+=(kind==='exercises'?TYPES[o.type]||TYPES.multiple_choice:FIELDS[kind]).map(k=>field(o,n,k,kind)).join('');
+    if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n);
     if(kind==='exercises'&&o.type==='word_bank')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
@@ -311,7 +341,7 @@ function bankView(){
 function rulesView(){
   return '<h2>Skip, jump and XP rules</h2>'+Object.entries(RULES).map(([k,label])=>typeof DEFAULTS[k]==='boolean'
     ?`<label><input type="checkbox" data-set="${k}"${D.settings[k]?' checked':''}>${label}</label>`
-    :`<label>${label}<input type="number" min="0" data-set="${k}" value="${esc(D.settings[k])}"></label>`).join('');
+    :`<label>${label}<input type="${typeof DEFAULTS[k]==='string'?'text':'number'}" data-set="${k}" value="${esc(D.settings[k])}"></label>`).join('');
 }
 function boardView(){
   const c=D.leaderboard;
@@ -338,17 +368,94 @@ function render(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===view));
 }
 
+/* ---------- tips builder and lesson readings ---------- */
+const P={prefs:{}},ruby=esc;
+const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
+function rich(text,hl){
+  const w=(hl||[]).filter(Boolean).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  // a highlight may not end in the middle of a Burmese syllable
+  const parts=w.length?String(text).split(RegExp('('+w.join('|')+')(?![\\u102B-\\u103E])')):[String(text)];
+  return parts.map((t,i)=>i%2?`<mark data-say="${esc(t)}">${esc(t)}</mark>`:esc(t)).join('')
+    .replace(/\[(\/?)(bl|b|i|u|r|y|g|p)\]/g,(m,c,t)=>TAGS[t][c?1:0]).replace(/\n/g,'<br>');
+}
+function block(b){
+  if(b.type==='table')return `<div class="tw"><table>${(b.rows||[]).map((r,i)=>{const c=b.header&&!i?'th':'td';return `<tr>${r.map(x=>`<${c}>${rich(x,b.highlight)}</${c}>`).join('')}</tr>`}).join('')}</table></div>`;
+  if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">🔊</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
+  return `<p class="${esc(b.size)}${b.bold?' bold':''}${b.italic?' ital':''}${b.box?' callout':''}">${rich(b.text??'',b.highlight)}</p>`;
+}
+const tipsOpen=new WeakSet(),readsOpen=new WeakSet();
+const TIP_NEW={text:()=>({type:'text',size:'normal',text:''}),table:()=>({type:'table',header:true,rows:[['',''],['','']]}),example:()=>({type:'example',my:'',roman:'',meaning:'',audio:''})};
+const MARKS=[['b','<b>B</b>'],['i','<i>I</i>'],['u','<u>U</u>'],['r','<span class="r">Red</span>'],['y','🟨'],['g','🟩'],['bl','🟦'],['p','🟪']];
+function tipField(b,n,k){
+  const at=f=>`data-tn="${n}" data-bk="${k}" data-tf="${f}"`;
+  const chk=(f,label)=>`<label><input type="checkbox" ${at(f)}${b[f]?' checked':''}>${label}</label>`;
+  const act=(a,label)=>`<button data-a="${a}" data-n="${n}" data-bk="${k}">${label}</button>`;
+  let h=`<div class="tb"><div class="au"><b>${b.type}</b>${act('tup','↑')}${act('tdown','↓')}${act('tdel','🗑')}</div>`;
+  if(b.type==='text')h+=`<select ${at('size')} aria-label="Text size">${['small','normal','big'].map(v=>`<option${(b.size||'normal')===v?' selected':''}>${v}</option>`).join('')}</select>${chk('bold','Bold')}${chk('italic','Italic')}${chk('box','In a box')}<textarea ${at('text')} placeholder="Write here">${esc(b.text)}</textarea>`;
+  else if(b.type==='table')h+=chk('header','First row is a header')+`<div class="tg" style="grid-template-columns:repeat(${b.rows[0]?.length||1},1fr)">${b.rows.map((r,i)=>r.map((c,j)=>`<input type="text" ${at(i+','+j)} value="${esc(c)}">`).join('')).join('')}</div><div class="au">${act('radd','+ Row')}${act('cadd','+ Column')}${act('rdel','− Row')}${act('cdel','− Column')}</div>`;
+  else h+=[['my','Burmese'],['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s romanization'],['meaning','Meaning']].map(([f,label])=>`<input type="text" ${at(f)} value="${esc(b[f])}" placeholder="${label}">`).join('')+audioUI('Audio',at('audio'),b.audio);
+  return h+'</div>';
+}
+function tipsUI(l,n){
+  const list=Array.isArray(l.tips)?l.tips:[];
+  return `<details data-tp="${n}"${tipsOpen.has(l)?' open':''}><summary><span>📝 Tips (${list.length})</span></summary>
+<div class="bar">${MARKS.map(([k,label])=>`<button data-mk="${k}">${label}</button>`).join('')}</div>
+${list.map((b,k)=>tipField(b,n,k)).join('')}
+<div class="au">${Object.keys(TIP_NEW).map(kind=>`<button data-a="tadd" data-n="${n}" data-bk="${kind}">+ ${kind}</button>`).join('')}</div>
+<p>Preview</p><div class="tips pv">${list.map(block).join('')}</div></details>`;
+}
+function tipSet(l,ds,v){
+  const b=l.tips[ds.bk],f=ds.tf;
+  if(f.includes(',')){const [i,j]=f.split(',');b.rows[i][j]=v}else b[f]=v;
+  dirty=true;
+}
+function tipAct(a,l,k){
+  const list=l.tips=Array.isArray(l.tips)?l.tips:[],i=+k,b=list[i];
+  if(a==='tadd')list.push(TIP_NEW[k]());
+  else if(a==='tdel'){if(!confirm('Delete this tip block?'))return;list.splice(i,1)}
+  else if(a==='tup'||a==='tdown'){const j=i+(a==='tup'?-1:1);if(!list[j])return;[list[i],list[j]]=[list[j],list[i]]}
+  else if(a==='radd')b.rows.push(b.rows[0].map(()=>''));
+  else if(a==='cadd')b.rows.forEach(r=>r.push(''));
+  else if(a==='rdel'&&b.rows.length>1)b.rows.pop();
+  else if(a==='cdel'&&b.rows[0].length>1)b.rows.forEach(r=>r.pop());
+  dirty=true;render();
+}
+let lastBox;
+function mark(k){
+  const f=lastBox;
+  if(!f?.isConnected)return toast('Tap inside a tip text box first.','bad');
+  const a=f.selectionStart,z=f.selectionEnd;
+  f.setRangeText(`[${k}]${f.value.slice(a,z)}[/${k}]`,a,z);
+  f.focus();f.setSelectionRange(a+k.length+2,z+k.length+2);
+  f.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function readsUI(l,n){
+  const words=[...new Set(JSON.stringify([l.exercises,l.tips||[]]).match(/[\u1000-\u109F]+/g)||[])].filter(w=>/[\u1000-\u1021]/.test(w));
+  const F=[['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s'],['gloss','Meaning']];
+  return `<details data-rd="${n}"${readsOpen.has(l)?' open':''}><summary><span>🔤 Readings for this lesson (${words.length} words)</span></summary>${words.map(w=>{
+    const m=D.mediaBank.find(x=>akey(x.text)===akey(w));
+    return `<div class="rw"><b>${esc(w)}</b>${F.map(([f,label])=>`<input data-w="${esc(w)}" data-f="${f}" value="${esc(m?.[f])}" placeholder="${label}" aria-label="${label}">`).join('')}</div>`;
+  }).join('')}</details>`;
+}
+
 /* ---------- editing ---------- */
 const ed=$('#ed');
 ed.addEventListener('toggle',e=>{const o=refs[e.target.dataset.n]?.o;if(o)e.target.open?opened.add(o):opened.delete(o)},true);
 function assign(r,ds,v){
   if(ds.tile!=null){r.o.tileAudio||={};v.trim()?r.o.tileAudio[ds.tile]=v.trim():delete r.o.tileAudio[ds.tile]}
+  else if(ds.k==='pairs')r.o.pairs=v.split('\n').map(x=>x.split('=').map(y=>y.trim())).filter(x=>x[0]&&x[1]);
   else r.o[ds.k]=LISTS.includes(ds.k)?v.split('\n').map(x=>x.trim()).filter(Boolean):v.trim();
   dirty=true;
 }
 ed.oninput=e=>{
   const t=e.target,ds=t.dataset;
-  if(ds.set){D.settings[ds.set]=t.type==='checkbox'?t.checked:+t.value;dirty=true}
+  if(ds.tn!=null){const l=refs[ds.tn].o;tipSet(l,ds,t.type==='checkbox'?t.checked:t.value);t.closest('details').querySelector('.pv').innerHTML=l.tips.map(block).join('')}
+  else if(ds.w){
+    let m=D.mediaBank.find(x=>akey(x.text)===akey(ds.w));
+    if(!m)D.mediaBank.push(m={id:uid(),type:'word',text:ds.w,gloss:'',audio:''});
+    m[ds.f]=t.value.trim();dirty=true;
+  }
+  else if(ds.set){D.settings[ds.set]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;dirty=true}
   else if(ds.lb){D.leaderboard[ds.lb]=t.type==='checkbox'?t.checked:ds.lb==='top'?+t.value:t.value.trim();dirty=true}
   else if(t.id==='lbkey'){lbKey=t.value.trim();localStorage.setItem('lingo-lbkey',lbKey)}
   else if(ds.tick){t.checked?ticked.add(refs[ds.tick].o):ticked.delete(refs[ds.tick].o)}
@@ -360,11 +467,14 @@ ed.oninput=e=>{
   }
 };
 ed.onclick=e=>{
+  const mk=e.target.closest('[data-mk]');
+  if(mk){e.preventDefault();return mark(mk.dataset.mk)}
   const b=e.target.closest('[data-a]');if(!b)return;
   e.preventDefault();
   const a=b.dataset.a,inp=b.closest('.f')?.querySelector('input');
   if(a==='play')play(inp.value||inp.dataset.bank);
-  else if(a==='upload'){upTo=inp;$('#pick').accept=inp.dataset.k==='icon'?'image/*':'audio/*';$('#pick').click()}
+  else if(a==='upload'){upTo=inp;$('#pick').accept=/icon|img/.test(inp.dataset.k)?'image/*':'audio/*';$('#pick').click()}
+  else if(/^(t(add|up|down|del)|[rc](add|del))$/.test(a))tipAct(a,refs[b.dataset.n].o,b.dataset.bk);
   else if(a==='icon'){refs[b.dataset.n].o.icon=b.dataset.v;dirty=true;render()}
   else if(a==='ins'||a==='ans')insert(a==='ans');
   else if(a==='ping')lb();
@@ -381,6 +491,9 @@ ed.onclick=e=>{
     dirty=true;render();
   }
 };
+ed.addEventListener('toggle',e=>{for(const [attr,open] of [['tp',tipsOpen],['rd',readsOpen]]){const o=refs[e.target.dataset[attr]]?.o;if(o)e.target.open?open.add(o):open.delete(o)}},true);
+ed.addEventListener('focusin',e=>{const t=e.target;if(t.dataset.tn!=null&&(t.tagName==='TEXTAREA'||t.type==='text'))lastBox=t});
+ed.addEventListener('mousedown',e=>{if(e.target.closest('[data-mk]'))e.preventDefault()});
 $('#tabs').onclick=e=>{const v=e.target.dataset.tab;if(v&&D){view=v;render();scrollTo(0,0)}};
 
 /* ---------- word bank, audio, uploads, leaderboard ---------- */
@@ -402,11 +515,11 @@ function play(p){
 $('#pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)upload(f,upTo)};
 async function upload(f,inp){
   if(!(cfg.owner&&cfg.repo&&cfg.token)){$('#cfg').open=true;scrollTo(0,0);return toast('Fill in the GitHub settings first, then upload.','bad')}
-  const ref=refs[inp.dataset.n],ds={...inp.dataset},m=f.name.match(/\.\w+$/),ext=m?m[0].toLowerCase():'';
+  const tipL=refs[inp.dataset.tn]?.o,ref=refs[inp.dataset.n],ds={...inp.dataset},m=f.name.match(/\.\w+$/),ext=m?m[0].toLowerCase():'';
   const base=f.name.slice(0,m?m.index:undefined).toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||uid();
   const cur=inp.value.trim(),branch=cfg.branch||'main';
   // a path already in the field is kept, so the recording lands where lessons expect it
-  const path=/^(audio|icons)\/[\w.-]+$/.test(cur)&&cur.endsWith(ext)?cur:(ds.k==='icon'?'icons/':'audio/')+base+ext;
+  const path=/^(audio|icons)\/[\w.-]+$/.test(cur)&&cur.endsWith(ext)?cur:(/icon|img/.test(ds.k)?'icons/':'audio/')+base+ext;
   toast('Uploading '+path+'…','busy');
   try{
     const content=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(f)});
@@ -414,7 +527,7 @@ async function upload(f,inp){
     if(old&&!confirm(path+' is already in your repo. Replace it?'))return toast('Upload cancelled.');
     await gh('',{method:'PUT',body:JSON.stringify({message:'Upload '+path,content,branch,sha:old?.sha})},path);
     local[path]=URL.createObjectURL(f);
-    assign(ref,ds,path);inp.value=path;
+    ds.tn!=null?tipSet(tipL,ds,path):assign(ref,ds,path);inp.value=path;
     if(ds.k==='icon')render();
     toast('Uploaded '+path+'. Publish to save the link.');
   }catch(err){toast(err.message,'bad')}
@@ -464,8 +577,9 @@ const json=()=>JSON.stringify(D,null,1);
 function problem(){
   for(const [i,u] of D.units.entries())for(const [j,l] of u.lessons.entries())for(const [k,x] of l.exercises.entries()){
     const at=`Unit ${i+1}, lesson ${j+1}, exercise ${k+1}: `;
-    if(!x.prompt)return at+'add a prompt.';
-    if(x.type==='multiple_choice'&&!(x.options?.length>1&&x.options.includes(x.answer)))return at+'needs 2 or more options, and the correct answer must match one exactly.';
+    if(!x.prompt&&x.type!=='match')return at+'add a prompt.';
+    if(x.type==='match'&&!(x.pairs?.length>1))return at+'add at least 2 pairs.';
+    if(/multiple_choice|picture/.test(x.type)&&!(x.options?.length>1&&x.options.includes(x.answer)))return at+'needs 2 or more options, and the correct answer must match one exactly.';
     if(x.type==='type_answer'&&!x.answers?.length)return at+'add an accepted answer.';
     if(x.type==='word_bank'){
       const t=[...x.tiles||[]];
