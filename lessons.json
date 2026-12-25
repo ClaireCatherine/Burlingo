@@ -232,7 +232,7 @@
    "text": "ပြီ",
    "roman": "pji / bji",
    "gloss": "completion/realis marker (has happened / already)",
-   "audio": "",
+   "audio": "audio/standard-recording-243.mp3",
    "ipa": "/pjì/ , /bjì/",
    "mlish": "p / b",
    "akari": "pyì / byì"
@@ -243,7 +243,7 @@
    "text": "သေး",
    "roman": "thei:",
    "gloss": "yet, to be small, urine",
-   "audio": "",
+   "audio": "audio/standard-recording-245.mp3",
    "ipa": "/t̪θé/",
    "mlish": "thay",
    "akari": "tháy"
@@ -254,7 +254,7 @@
    "text": "ဟုတ်ကဲ့",
    "roman": "hou’ ke.",
    "gloss": "Yes (affirmative)",
-   "audio": "",
+   "audio": "audio/standard-recording-246.mp3",
    "ipa": "/hoʊʔ kɛ̰/",
    "mlish": "hoke kae",
    "akari": "hout kḛ"
@@ -265,7 +265,7 @@
    "text": "ဟုတ်",
    "roman": "hou’",
    "gloss": "yes",
-   "audio": "",
+   "audio": "audio/standard-recording-247.mp3",
    "ipa": "/hoʊʔ/",
    "mlish": "hoke",
    "akari": "hout"
@@ -276,7 +276,7 @@
    "text": "အင်း",
    "roman": "in:",
    "gloss": "yes (informal)",
-   "audio": "",
+   "audio": "audio/standard-recording-249.mp3",
    "ipa": "/ɪ́ɰ̃/",
    "mlish": "inn",
    "akari": "ín"
@@ -287,7 +287,7 @@
    "text": "ဟင့်အင်း",
    "roman": "hin. in",
    "gloss": "no (informal)",
-   "audio": "",
+   "audio": "audio/standard-recording-250.mp3",
    "ipa": "/hɪ̰ɰ̃ ɪ̀ɰ̃/",
    "mlish": "hint inn",
    "akari": "hḭn in"
@@ -335,6 +335,28 @@
    "ipa": "/káʊɰ̃/",
    "mlish": "kaung",
    "akari": "káun"
+  },
+  {
+   "id": "7zbwl8",
+   "type": "word",
+   "text": "ကိစ္စ",
+   "roman": "kei’ sa̰",
+   "gloss": "work to be done",
+   "audio": "audio/standard-recording-240.mp3",
+   "ipa": "/keɪʔ sa̰/",
+   "mlish": "kate sa",
+   "akari": "keit sa̰"
+  },
+  {
+   "id": "8ibss6",
+   "type": "word",
+   "text": "ရှိ",
+   "roman": "shi.",
+   "gloss": "to have",
+   "audio": "audio/standard-recording-241.mp3",
+   "ipa": "/ʃḭ/",
+   "akari": "shḭ",
+   "mlish": "shi"
   }
  ],
  "units": [
