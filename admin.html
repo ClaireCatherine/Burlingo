@@ -70,6 +70,9 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
 .rw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0;padding-bottom:8px;border-bottom:2px solid var(--line)}
 .rw b{grid-column:1/-1;font-size:18px}
 .rw input{padding:6px}
+.mnote{margin:10px 0;padding:12px;border-left:5px solid #1cb0f6;border-radius:12px;background:#1cb0f616;text-align:left}
+.dlg-line{margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+.dlg-line b{color:#46a302}
 </style>
 </head>
 <body>
@@ -284,7 +287,7 @@ function isoWeek(){
 }
 const NEW={
   units:()=>({id:uid(),title:'New unit',icon:'',lessons:[]}),
-  lessons:()=>({id:uid(),title:'New lesson',icon:'',exercises:[]}),
+  lessons:()=>({id:uid(),title:'New lesson',icon:'',exercises:[],notes:[],dialogue:{title:'',intro:'',lines:[]}}),
   exercises:()=>({type:'multiple_choice',prompt:'',options:[],answer:''}),
   script:()=>({title:'New group',letters:[]}),
   letters:()=>({char:'',ipa:'',roman:'',example:'',meaning:''}),
@@ -295,10 +298,10 @@ const NOUN={units:'unit',lessons:'lesson',exercises:'exercise',script:'letter gr
 const SOUND=['audio','answerAudio'];
 const TYPES={multiple_choice:['type','section','prompt','options','answer',...SOUND],word_bank:['type','section','prompt','tiles','answer',...SOUND],type_answer:['type','section','prompt','answers','hint',...SOUND],match:['type','section','prompt','pairs'],picture:['type','section','prompt','options','answer']};
 const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','ipa','roman','mlish','akari','example','meaning','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
-const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Romanization',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',roman:'Transliteration',mlish:'Myanglish',akari:'Akari’s romanization',section:'Section (1 to 5, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
+const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Romanization',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
 const LISTS=['options','tiles','answers'];
-const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,xpPerLesson:10,perfectBonus:5,xpPerPractice:5,testOutXp:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,xpPerReview:5,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:5,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
-const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',xpPerLesson:'XP for a lesson',perfectBonus:'Bonus XP for no mistakes',xpPerPractice:'XP for script practice',testOutXp:'XP for passing a unit test',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',sections:'Sections in each lesson (5 or more)',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',xpPerReview:'XP for a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
+const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,xpPerLesson:10,perfectBonus:5,xpPerPractice:5,testOutXp:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,xpPerReview:5,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
+const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',xpPerLesson:'XP for a lesson',perfectBonus:'Bonus XP for no mistakes',xpPerPractice:'XP for script practice',testOutXp:'XP for passing a unit test',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',sections:'Sections in each lesson (fixed to 3)',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',xpPerReview:'XP for a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
 const EMOJI='👋 💬 🙏 🍚 🍜 🍵 🥤 🍎 🏠 🚌 🛒 💰 👪 🐘 🐶 🌞 🌙 ⏰ 📚 ✏️ 🔤 🔢 🎵 ❤️'.split(' ');
 const GS=$('#gs').textContent.trim();
 const local={};
@@ -331,7 +334,7 @@ function items(arr,kind){
     const tick=kind==='media'?`<input type="checkbox" data-tick="${n}"${ticked.has(o)?' checked':''} aria-label="Tick">`:'';
     let h=`<details data-n="${n}"${opened.has(o)?' open':''}><summary>${tick}<span>${i+1}. ${esc(o.title??o.prompt??o.text??o.char)}</span><button data-n="${n}" data-a="up" aria-label="Move up">↑</button><button data-n="${n}" data-a="down" aria-label="Move down">↓</button><button data-n="${n}" data-a="del" aria-label="Delete">🗑</button></summary>`;
     h+=(kind==='exercises'?TYPES[o.type]||TYPES.multiple_choice:FIELDS[kind]).map(k=>field(o,n,k,kind)).join('');
-    if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n);
+    if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n)+notesUI(o,n)+dialogueUI(o,n);
     if(kind==='exercises'&&o.type==='word_bank')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
@@ -343,9 +346,12 @@ function bankView(){
   return `<h2>Word and audio bank</h2><p>A tile, option or prompt with the same text plays this audio. To add tiles, tick entries and choose an exercise.</p><select id="target" aria-label="Word bank exercise">${wbList().map((t,i)=>`<option value="${i}">${esc(t.label)}</option>`).join('')}</select><div class="au"><button data-a="ins">Add ticked as tiles</button><button data-a="ans">Use ticked as answer</button></div>`+items(D.mediaBank,'media');
 }
 function rulesView(){
-  return '<h2>Skip, jump and XP rules</h2>'+Object.entries(RULES).map(([k,label])=>typeof DEFAULTS[k]==='boolean'
-    ?`<label><input type="checkbox" data-set="${k}"${D.settings[k]?' checked':''}>${label}</label>`
-    :`<label>${label}<input type="${typeof DEFAULTS[k]==='string'?'text':'number'}" data-set="${k}" value="${esc(D.settings[k])}"></label>`).join('');
+  return '<h2>Skip, jump and XP rules</h2>'+Object.entries(RULES).map(([k,label])=>{
+    if(k==='sections')return `<label>${label}<input type="number" min="3" max="3" data-set="sections" value="3" readonly></label>`;
+    return typeof DEFAULTS[k]==='boolean'
+      ?`<label><input type="checkbox" data-set="${k}"${D.settings[k]?' checked':''}>${label}</label>`
+      :`<label>${label}<input type="${typeof DEFAULTS[k]==='string'?'text':'number'}" data-set="${k}" value="${esc(D.settings[k])}"></label>`;
+  }).join('');
 }
 function boardView(){
   const c=D.leaderboard;
@@ -372,7 +378,7 @@ function render(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===view));
 }
 
-/* ---------- tips builder and lesson readings ---------- */
+/* ---------- tips builder, Mango-style notes, end-of-lesson dialogue, readings ---------- */
 const P={prefs:{}},ruby=esc;
 const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
 function rich(text,hl){
@@ -386,7 +392,7 @@ function block(b){
   if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">🔊</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
   return `<p class="${esc(b.size)}${b.bold?' bold':''}${b.italic?' ital':''}${b.box?' callout':''}">${rich(b.text??'',b.highlight)}</p>`;
 }
-const tipsOpen=new WeakSet(),readsOpen=new WeakSet();
+const tipsOpen=new WeakSet(),notesOpen=new WeakSet(),dlgOpen=new WeakSet(),readsOpen=new WeakSet();
 const TIP_NEW={text:()=>({type:'text',size:'normal',text:''}),table:()=>({type:'table',header:true,rows:[['',''],['','']]}),example:()=>({type:'example',my:'',roman:'',meaning:'',audio:''})};
 const MARKS=[['b','<b>B</b>'],['i','<i>I</i>'],['u','<u>U</u>'],['r','<span class="r">Red</span>'],['y','🟨'],['g','🟩'],['bl','🟦'],['p','🟪']];
 function tipField(b,n,k){
@@ -407,6 +413,41 @@ ${list.map((b,k)=>tipField(b,n,k)).join('')}
 <div class="au">${Object.keys(TIP_NEW).map(kind=>`<button data-a="tadd" data-n="${n}" data-bk="${kind}">+ ${kind}</button>`).join('')}</div>
 <p>Preview</p><div class="tips pv">${list.map(block).join('')}</div></details>`;
 }
+function noteCard(nt){
+  return `<div class="mnote"><b>${esc(nt.title||'Cultural / Grammar Note')}</b><p>${rich(nt.body||'')}</p>${nt.my?`<div><b>${esc(nt.my)}</b>${nt.roman?` — <i>${esc(nt.roman)}</i>`:''}${nt.meaning?`<br>${esc(nt.meaning)}`:''}</div>`:''}</div>`;
+}
+function notesUI(l,n){
+  const list=Array.isArray(l.notes)?l.notes:[];
+  return `<details data-nt="${n}"${notesOpen.has(l)?' open':''}><summary><span>📌 Mango-style Notes (${list.length})</span></summary>
+${list.map((nt,k)=>`<div class="tb">
+  <div class="au"><b>Note ${k+1}</b><button data-a="ntup" data-n="${n}" data-nk="${k}">↑</button><button data-a="ntdown" data-n="${n}" data-nk="${k}">↓</button><button data-a="ntdel" data-n="${n}" data-nk="${k}">🗑</button></div>
+  <label>Note title<input data-nn="${n}" data-nk="${k}" data-nf="title" value="${esc(nt.title)}" placeholder="e.g. Politeness particle (ရှင် / ခင်ဗျာ)"></label>
+  <label>Explanation<textarea data-nn="${n}" data-nk="${k}" data-nf="body" placeholder="Why speakers say it this way…">${esc(nt.body)}</textarea></label>
+  <label>Example (Burmese)<input data-nn="${n}" data-nk="${k}" data-nf="my" value="${esc(nt.my)}"></label>
+  <label>Romanization<input data-nn="${n}" data-nk="${k}" data-nf="roman" value="${esc(nt.roman)}"></label>
+  <label>Meaning<input data-nn="${n}" data-nk="${k}" data-nf="meaning" value="${esc(nt.meaning)}"></label>
+  ${audioUI('Note audio',`data-nn="${n}" data-nk="${k}" data-nf="audio"`,nt.audio)}
+</div>`).join('')}
+<button class="add" data-a="ntadd" data-n="${n}">+ Add note</button>
+<p>Preview</p><div class="pv">${list.map(noteCard).join('')||'<small>No notes yet.</small>'}</div></details>`;
+}
+function dialogueUI(l,n){
+  const dlg=l.dialogue||={title:'',intro:'',lines:[]};
+  const lines=Array.isArray(dlg.lines)?dlg.lines:[];
+  return `<details data-dg="${n}"${dlgOpen.has(l)?' open':''}><summary><span>💬 End-of-lesson Dialogue (${lines.length} lines)</span></summary>
+  <label>Dialogue title<input data-dn="${n}" data-df="title" value="${esc(dlg.title)}" placeholder="e.g. At the tea shop"></label>
+  <label>Context / intro<textarea data-dn="${n}" data-df="intro" placeholder="Short scene description…">${esc(dlg.intro)}</textarea></label>
+  ${lines.map((ln,k)=>`<div class="tb">
+    <div class="au"><b>Line ${k+1}</b><button data-a="dlup" data-n="${n}" data-dk="${k}">↑</button><button data-a="dldown" data-n="${n}" data-dk="${k}">↓</button><button data-a="dldel" data-n="${n}" data-dk="${k}">🗑</button></div>
+    <label>Speaker<input data-dn="${n}" data-dk="${k}" data-df="speaker" value="${esc(ln.speaker)}" placeholder="e.g. Aung / Mya"></label>
+    <label>Burmese<input data-dn="${n}" data-dk="${k}" data-df="my" value="${esc(ln.my)}"></label>
+    <label>Romanization<input data-dn="${n}" data-dk="${k}" data-df="roman" value="${esc(ln.roman)}"></label>
+    <label>Meaning<input data-dn="${n}" data-dk="${k}" data-df="meaning" value="${esc(ln.meaning)}"></label>
+    ${audioUI('Line audio',`data-dn="${n}" data-dk="${k}" data-df="audio"`,ln.audio)}
+  </div>`).join('')}
+  <button class="add" data-a="dladd" data-n="${n}">+ Add dialogue line</button>
+  <p>Preview</p><div class="pv">${dlg.title?`<h3>${esc(dlg.title)}</h3>`:''}${dlg.intro?`<p>${esc(dlg.intro)}</p>`:''}${lines.map(ln=>`<div class="dlg-line"><b>${esc(ln.speaker||'Speaker')}:</b> ${esc(ln.my)}<br><small>${esc(ln.roman)} — ${esc(ln.meaning)}</small></div>`).join('')||'<small>No dialogue lines yet.</small>'}</div></details>`;
+}
 function tipSet(l,ds,v){
   const b=l.tips[ds.bk],f=ds.tf;
   if(f.includes(',')){const [i,j]=f.split(',');b.rows[i][j]=v}else b[f]=v;
@@ -423,6 +464,21 @@ function tipAct(a,l,k){
   else if(a==='cdel'&&b.rows[0].length>1)b.rows.forEach(r=>r.pop());
   dirty=true;render();
 }
+function noteAct(a,l,k){
+  const list=l.notes=Array.isArray(l.notes)?l.notes:[],i=+k;
+  if(a==='ntadd')list.push({title:'',body:'',my:'',roman:'',meaning:'',audio:''});
+  else if(a==='ntdel'){if(!confirm('Delete this note?'))return;list.splice(i,1)}
+  else if(a==='ntup'||a==='ntdown'){const j=i+(a==='ntup'?-1:1);if(!list[j])return;[list[i],list[j]]=[list[j],list[i]]}
+  dirty=true;render();
+}
+function dlgAct(a,l,k){
+  const dlg=l.dialogue||(l.dialogue={title:'',intro:'',lines:[]});
+  const list=dlg.lines=Array.isArray(dlg.lines)?dlg.lines:[],i=+k;
+  if(a==='dladd')list.push({speaker:'',my:'',roman:'',meaning:'',audio:''});
+  else if(a==='dldel'){if(!confirm('Delete this dialogue line?'))return;list.splice(i,1)}
+  else if(a==='dlup'||a==='dldown'){const j=i+(a==='dlup'?-1:1);if(!list[j])return;[list[i],list[j]]=[list[j],list[i]]}
+  dirty=true;render();
+}
 let lastBox;
 function mark(k){
   const f=lastBox;
@@ -433,7 +489,7 @@ function mark(k){
   f.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function readsUI(l,n){
-  const words=[...new Set(JSON.stringify([l.exercises,l.tips||[]]).match(/[\u1000-\u109F]+/g)||[])].filter(w=>/[\u1000-\u1021]/.test(w));
+  const words=[...new Set(JSON.stringify([l.exercises,l.tips||[],l.notes||[],l.dialogue||{}]).match(/[\u1000-\u109F]+/g)||[])].filter(w=>/[\u1000-\u1021]/.test(w));
   const F=[['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s'],['gloss','Meaning']];
   return `<details data-rd="${n}"${readsOpen.has(l)?' open':''}><summary><span>🔤 Readings for this lesson (${words.length} words)</span></summary>${words.map(w=>{
     const m=D.mediaBank.find(x=>akey(x.text)===akey(w));
@@ -447,18 +503,39 @@ ed.addEventListener('toggle',e=>{const o=refs[e.target.dataset.n]?.o;if(o)e.targ
 function assign(r,ds,v){
   if(ds.tile!=null){r.o.tileAudio||={};v.trim()?r.o.tileAudio[ds.tile]=v.trim():delete r.o.tileAudio[ds.tile]}
   else if(ds.k==='pairs')r.o.pairs=v.split('\n').map(x=>x.split('=').map(y=>y.trim())).filter(x=>x[0]&&x[1]);
+  else if(ds.k==='section'){const n=parseInt(v,10);r.o.section=Number.isFinite(n)?Math.min(3,Math.max(1,n)):undefined}
   else r.o[ds.k]=LISTS.includes(ds.k)?v.split('\n').map(x=>x.trim()).filter(Boolean):v.trim();
   dirty=true;
 }
 ed.oninput=e=>{
   const t=e.target,ds=t.dataset;
   if(ds.tn!=null){const l=refs[ds.tn].o;tipSet(l,ds,t.type==='checkbox'?t.checked:t.value);t.closest('details').querySelector('.pv').innerHTML=l.tips.map(block).join('')}
+  else if(ds.nn!=null){
+    const l=refs[ds.nn].o;l.notes||=[];
+    const nt=l.notes[ds.nk]||(l.notes[ds.nk]={title:'',body:'',my:'',roman:'',meaning:'',audio:''});
+    nt[ds.nf]=t.value;dirty=true;
+    t.closest('details').querySelector('.pv').innerHTML=l.notes.map(noteCard).join('');
+  }
+  else if(ds.dn!=null){
+    const l=refs[ds.dn].o;const dlg=l.dialogue||(l.dialogue={title:'',intro:'',lines:[]});
+    if(ds.dk!=null){
+      dlg.lines||=[];
+      const ln=dlg.lines[ds.dk]||(dlg.lines[ds.dk]={speaker:'',my:'',roman:'',meaning:'',audio:''});
+      ln[ds.df]=t.value;
+    }else dlg[ds.df]=t.value;
+    dirty=true;
+    const lines=dlg.lines||[];
+    t.closest('details').querySelector('.pv').innerHTML=(dlg.title?`<h3>${esc(dlg.title)}</h3>`:'')+(dlg.intro?`<p>${esc(dlg.intro)}</p>`:'')+(lines.map(ln=>`<div class="dlg-line"><b>${esc(ln.speaker||'Speaker')}:</b> ${esc(ln.my)}<br><small>${esc(ln.roman)} — ${esc(ln.meaning)}</small></div>`).join('')||'<small>No dialogue lines yet.</small>');
+  }
   else if(ds.w){
     let m=D.mediaBank.find(x=>akey(x.text)===akey(ds.w));
     if(!m)D.mediaBank.push(m={id:uid(),type:'word',text:ds.w,gloss:'',audio:''});
     m[ds.f]=t.value.trim();dirty=true;
   }
-  else if(ds.set){D.settings[ds.set]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;dirty=true}
+  else if(ds.set){
+    if(ds.set==='sections'){D.settings.sections=3;t.value='3';return}
+    D.settings[ds.set]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;dirty=true;
+  }
   else if(ds.lb){D.leaderboard[ds.lb]=t.type==='checkbox'?t.checked:ds.lb==='top'?+t.value:t.value.trim();dirty=true}
   else if(t.id==='lbkey'){lbKey=t.value.trim();localStorage.setItem('lingo-lbkey',lbKey)}
   else if(ds.tick){t.checked?ticked.add(refs[ds.tick].o):ticked.delete(refs[ds.tick].o)}
@@ -478,6 +555,8 @@ ed.onclick=e=>{
   if(a==='play')play(inp.value||inp.dataset.bank);
   else if(a==='upload'){upTo=inp;$('#pick').accept=/icon|img/.test(inp.dataset.k)?'image/*':'audio/*';$('#pick').click()}
   else if(/^(t(add|up|down|del)|[rc](add|del))$/.test(a))tipAct(a,refs[b.dataset.n].o,b.dataset.bk);
+  else if(/^nt(add|up|down|del)$/.test(a))noteAct(a,refs[b.dataset.n].o,b.dataset.nk);
+  else if(/^dl(add|up|down|del)$/.test(a))dlgAct(a,refs[b.dataset.n].o,b.dataset.dk);
   else if(a==='icon'){refs[b.dataset.n].o.icon=b.dataset.v;dirty=true;render()}
   else if(a==='ins'||a==='ans')insert(a==='ans');
   else if(a==='ping')lb();
@@ -494,7 +573,7 @@ ed.onclick=e=>{
     dirty=true;render();
   }
 };
-ed.addEventListener('toggle',e=>{for(const [attr,open] of [['tp',tipsOpen],['rd',readsOpen]]){const o=refs[e.target.dataset[attr]]?.o;if(o)e.target.open?open.add(o):open.delete(o)}},true);
+ed.addEventListener('toggle',e=>{for(const [attr,open] of [['tp',tipsOpen],['nt',notesOpen],['dg',dlgOpen],['rd',readsOpen]]){const o=refs[e.target.dataset[attr]]?.o;if(o)e.target.open?open.add(o):open.delete(o)}},true);
 ed.addEventListener('focusin',e=>{const t=e.target;if(t.dataset.tn!=null&&(t.tagName==='TEXTAREA'||t.type==='text'))lastBox=t});
 ed.addEventListener('mousedown',e=>{if(e.target.closest('[data-mk]'))e.preventDefault()});
 $('#tabs').onclick=e=>{const v=e.target.dataset.tab;if(v&&D){view=v;render();scrollTo(0,0)}};
@@ -539,7 +618,8 @@ async function uploadBg(f,path){
 }
 async function upload(f,inp){
   if(!(cfg.owner&&cfg.repo&&cfg.token)){$('#cfg').open=true;scrollTo(0,0);return toast('Fill in the GitHub settings first, then upload.','bad')}
-  const tipL=refs[inp.dataset.tn]?.o,ref=refs[inp.dataset.n],ds={...inp.dataset},m=f.name.match(/\.\w+$/),ext=m?m[0].toLowerCase():'';
+  const ds={...inp.dataset},tipL=refs[ds.tn]?.o,noteL=refs[ds.nn]?.o,dlgL=refs[ds.dn]?.o,ref=refs[ds.n];
+  const m=f.name.match(/\.\w+$/),ext=m?m[0].toLowerCase():'';
   const base=f.name.slice(0,m?m.index:undefined).toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||uid();
   const cur=inp.value.trim(),branch=cfg.branch||'main';
   const path=/^(audio|icons)\/[\w.-]+$/.test(cur)&&cur.endsWith(ext)?cur:(/icon|img/.test(ds.k)?'icons/':'audio/')+base+ext;
@@ -550,7 +630,11 @@ async function upload(f,inp){
     if(old&&!confirm(path+' is already in your repo. Replace it?'))return toast('Upload cancelled.');
     await gh('',{method:'PUT',body:JSON.stringify({message:'Upload '+path,content,branch,sha:old?.sha})},path);
     local[path]=URL.createObjectURL(f);
-    ds.tn!=null?tipSet(tipL,ds,path):assign(ref,ds,path);inp.value=path;
+    if(ds.tn!=null)tipSet(tipL,ds,path);
+    else if(ds.nn!=null){noteL.notes[ds.nk][ds.nf]=path;dirty=true}
+    else if(ds.dn!=null){noteL=dlgL;noteL.dialogue.lines[ds.dk][ds.df]=path;dirty=true}
+    else assign(ref,ds,path);
+    inp.value=path;
     if(ds.k==='icon')render();
     toast('Uploaded '+path+'. Publish to save the link.');
   }catch(err){toast(err.message,'bad')}
@@ -616,6 +700,7 @@ function problem(){
 
 /* ---------- save buttons ---------- */
 $('#dl').onclick=async()=>{
+  D.settings.sections=3;
   const s=json(),a=document.createElement('a'),bad=problem();
   a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));
   a.download='lessons.json';a.click();
@@ -625,6 +710,7 @@ $('#dl').onclick=async()=>{
   }catch{toast('Downloaded lessons.json (copying was blocked).')}
 };
 $('#pub').onclick=async e=>{
+  D.settings.sections=3;
   const btn=e.currentTarget,bad=problem();
   if(bad)return toast(bad,'bad');
   if(!(cfg.owner&&cfg.repo&&cfg.token)){$('#cfg').open=true;scrollTo(0,0);return toast('Fill in the GitHub settings first.','bad')}
@@ -651,9 +737,16 @@ load()
   .catch(()=>(toast('Couldn’t load lessons.json, so the editor starts empty.','bad'),{}))
   .then(d=>{
     D=d;D.units||=[];D.script||=[];D.mediaBank||=[];
-    D.settings={...DEFAULTS,...D.settings};
+    D.settings={...DEFAULTS,...D.settings,sections:3};
     D.leaderboard={enabled:false,url:'',top:20,...D.leaderboard};
-    D.units.forEach(u=>{u.id||=uid();u.lessons.forEach(l=>l.id||=uid())});
+    D.units.forEach(u=>{
+      u.id||=uid();
+      u.lessons.forEach(l=>{
+        l.id||=uid();
+        l.notes||=[];
+        l.dialogue||={title:'',intro:'',lines:[]};
+      });
+    });
     render();
   });
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
