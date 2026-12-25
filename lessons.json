@@ -325,6 +325,28 @@
    "ipa": "/bú/",
    "mlish": "buu",
    "akari": "bú"
+  },
+  {
+   "id": "x0dgi7",
+   "type": "word",
+   "text": "နေ",
+   "roman": "nei",
+   "gloss": "to stay , to live",
+   "audio": "",
+   "ipa": "/nè/",
+   "mlish": "nay",
+   "akari": "nay"
+  },
+  {
+   "id": "20h9o9",
+   "type": "word",
+   "text": "ကောင်း",
+   "roman": "kaun:",
+   "gloss": "to be good",
+   "audio": "",
+   "ipa": "/káʊɰ̃/",
+   "mlish": "kaung",
+   "akari": "káun"
   }
  ],
  "units": [
