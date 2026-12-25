@@ -10,7 +10,7 @@
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.6 Nunito,"Noto Sans Myanmar",sans-serif;text-align:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.85 Nunito,"Noto Sans Myanmar",sans-serif;text-align:center}
 header,nav{position:fixed;left:0;right:0;display:flex;justify-content:space-around;padding:8px;background:var(--bg);border:0 solid var(--line);z-index:1}
 header{top:0;border-bottom-width:2px}
 nav{bottom:0;border-top-width:2px}
@@ -116,17 +116,18 @@ mark.p{background:#ffd0e6}
 .lsn{display:block;margin:0 auto 12px;padding:10px 28px;font-size:44px}
 :root[data-theme=dark]{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}
 :root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5}
-rt{font-size:.58em;font-weight:700;color:#8a9aa5}
+ruby{ruby-align:center}
+rt{display:block;font-size:.56em;font-weight:700;line-height:1.25;margin-bottom:4px;color:#8a9aa5}
 .ring{display:block;width:104px;height:104px;margin:0 auto 6px;padding:7px;border-radius:50%;background:conic-gradient(#ffc800 var(--p),var(--line) 0)}
 .ring .node{margin:0}
 .ask{display:flex;align-items:flex-end;gap:8px;margin-bottom:16px;text-align:left}
 .bear{font-size:54px;line-height:1}
-.bubble{flex:1;padding:12px 14px;border:2px solid var(--line);border-radius:18px;font-size:1.2em;line-height:2}
+.bubble{flex:1;padding:14px 14px 12px;border:2px solid var(--line);border-radius:18px;font-size:1.15em;line-height:2.15}
 .pairs,.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pairs .opt,.pics .opt{margin:0}
-.pics .opt{min-height:132px;font-size:54px;line-height:1.3}
-.pics span{display:block;font-size:.34em;line-height:1.8}
-.pics img{width:100%;height:88px;object-fit:contain}
+.pics .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:148px;padding:10px 8px;font-size:44px;line-height:1.5}
+.pics span{display:block;font-size:.36em;line-height:1.65;padding-top:4px}
+.pics img{width:100%;height:76px;object-fit:contain}
 .pics svg{width:64px;height:64px}
 .hit{opacity:.35;border-color:var(--g)}
 .opt.miss{border-color:#ea2b2b;background:#ea2b2b33}
@@ -259,7 +260,6 @@ async function lbPost(){
   if(!lbOn()||!P.name||!P.wxp||P.sent===tag)return;
   P.sent=tag;
   try{
-    // no headers on purpose: a plain-text POST avoids a CORS preflight
     const r=await(await fetch(D.leaderboard.url,{method:'POST',body:JSON.stringify({username:P.name,week:P.week,xp:P.wxp,uid:P.uid})})).json();
     if(!r.ok)throw Error(r.error);
     save();
@@ -395,7 +395,7 @@ function finish(){
   if(testing){skipBefore(L.test);D.units[L.test].lessons.forEach(l=>{P.done[l.id]=1;delete P.skip[l.id]})}
   if(sec!=null){
     P.sec[L.id]=Math.max(P.sec[L.id]||0,sec+1);
-    if(P.sec[L.id]>=secCount()){P.done[L.id]=1;delete P.skip[L.id]}
+    if(P.sec[L.id]>=secCount()){P.done[L.id]=1;delete P.skip[l.id]}
   }
   L.seen.forEach(id=>{if(!L.bad.has(id))delete P.weak[id]});
   if(L.script)P.hearts=Math.min(maxHearts(),P.hearts+1);
@@ -420,7 +420,6 @@ const audioBank={};
 let clip;
 const mm=s=>(String(s).match(/[\u1000-\u109F][\u1000-\u109F\s]*/)||[''])[0].trim();
 const clipFor=(t,x)=>x?.tileAudio?.[t]||audioBank[akey(t)]||'';
-// Order: MP3 file, then a Burmese device voice, then silence
 function say(text,path,asked){
   clip?.pause();window.speechSynthesis?.cancel();
   const tts=()=>{
@@ -474,7 +473,7 @@ function popover(btn){
   closePop();if(again)return;
   const [i,j]=key.split(','),s=btn.dataset.s,l=D.units[i].lessons[j],lock=s==='lock'?' disabled':'';
   const p=document.createElement('div');p.id='pop';Object.assign(p.dataset,{key,i,j});
-  p.innerHTML=`${S.allowSkip&&(s==='open'||lock)?'<button class="pk" data-act="skip">Skip ⏭</button>':''}<h3>${esc(l.title)}</h3><small>${{done:'Completed',skip:'Skipped',open:`Section ${Math.min((P.sec[l.id]||0)+1,secCount())} of ${secCount()}`,lock:'Locked for now'}[s]}</small><button class="go" data-act="start"${lock}>${s==='done'?'Practice again':'Start'}</button><button data-act="review"${lock}>Review all</button><button class="pi" data-act="tips"${l.tips?.length?'':' disabled'}>ⓘ Tips</button>`;
+  p.innerHTML=`${S.allowSkip&&(s==='open'||lock)?'<button class="pk" data-act="skip">Skip ⏭</button>':''}<h3>${esc(l.title)}</h3><small>${{done:'Completed',skip:'Skipped',open:`Section ${Math.min((P.sec[l.id]||0)+1,secCount())} of ${secCount()}`,lock:'Locked for now'}[s]}</small><button class="go" data-act="start"${lock}>${s==='done'?'Practice again':'Start'}</button><button class="review"${lock}>Review all</button><button class="pi" data-act="tips"${l.tips?.length?'':' disabled'}>ⓘ Tips</button>`;
   $('#m').append(p);
   const r=btn.getBoundingClientRect(),m=$('#m').getBoundingClientRect(),c=r.left+r.width/2-m.left;
   const left=Math.max(8,Math.min(c-p.offsetWidth/2,m.width-p.offsetWidth-8));
@@ -529,7 +528,6 @@ async function restore(text){
 async function reset(){
   if(!await ask('Reset progress?','XP, streak, hearts and lessons on this phone will be erased.',['Reset'],'danger'))return;
   if(!await ask('Are you sure?','This can’t be undone. Copy your code first if you might want it back.',['Erase everything'],'danger'))return;
-  // nickname and device id stay, so the same leaderboard name still works
   try{localStorage.setItem('lingo',JSON.stringify({...fresh(),name:P.name,uid:P.uid}))}catch{}
   location.reload();
 }
@@ -538,7 +536,6 @@ async function reset(){
 const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
 function rich(text,hl){
   const w=(hl||[]).filter(Boolean).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  // a highlight may not end in the middle of a Burmese syllable
   const parts=w.length?String(text).split(RegExp('('+w.join('|')+')(?![\\u102B-\\u103E])')):[String(text)];
   return parts.map((t,i)=>i%2?`<mark data-say="${esc(t)}">${esc(t)}</mark>`:esc(t)).join('')
     .replace(/\[(\/?)(bl|b|i|u|r|y|g|p)\]/g,(m,c,t)=>TAGS[t][c?1:0]).replace(/\n/g,'<br>');
@@ -571,7 +568,6 @@ function revisionTab(){
     +'<h3>Review style</h3><div class="chips">'+styles.map(k=>`<button data-style="${k}" class="${k===style?'on':''}">${STYLES[k]}</button>`).join('')+'</div>'
     +(style?`<p><button class="go" data-review>Start review (${all.filter(l=>sel.has(l.id)).length} lessons)</button></p>`:'<p>All review styles are turned off.</p>');
 }
-// words and sentences met in these lessons, with their meanings
 function vocab(ls){
   const found=ls.flatMap(l=>{
     const hay=akey(JSON.stringify([l.exercises,l.tips||[]]));
@@ -640,10 +636,8 @@ function ruby(text){
   return out;
 }
 const secCount=()=>Math.max(5,S.sections);
-// stand-in pictures until a word gets its own picture in the editor
 const EMO={'ထမင်း':'🍚','ရေ':'💧','ငါး':'🐟','သောက်':'🥤','စား':'🍽️','ကျေးဇူး':'🙏','မင်္ဂလာပါ':'👋','ခင်ဗျာ':'👨','ရှင်':'👩','လက်ဖက်ရည်':'🍵'};
 const imgOf=t=>(D.mediaBank||[]).find(m=>akey(m.text)===akey(t))?.img||EMO[akey(t)]||'';
-// extra questions built from the words a lesson uses
 function extras(l,k){
   const words=vocab([l]),all=(D.mediaBank||[]).filter(m=>m.text&&m.gloss),lid=l.id;
   const others=(v,pool)=>shuffle(pool.filter(x=>x.text!==v.text)).slice(0,3).map(x=>x.text);
