@@ -255,7 +255,7 @@
    "id": "dtkepi",
    "type": "word",
    "text": "ထမင်း",
-   "roman": "hta. min:",
+   "roman": "hta̱ min:",
    "gloss": "cooked rice",
    "audio": "",
    "ipa": "/tʰə mɪ́ɰ̃/",
@@ -274,6 +274,87 @@
    "mlish": "sar pp lar",
    "akari": "sá pjí bji lá",
    "img": "icons/question.png"
+  },
+  {
+   "id": "31uwro",
+   "type": "word",
+   "text": "စား",
+   "roman": "sa:",
+   "gloss": "to eat",
+   "audio": "",
+   "ipa": "/sá/",
+   "mlish": "sar",
+   "akari": "sá",
+   "img": "icons/eat.png"
+  },
+  {
+   "id": "3k16n9",
+   "type": "word",
+   "text": "ပြီး",
+   "roman": "pji:",
+   "gloss": "to finish",
+   "audio": "",
+   "ipa": "/pjí/",
+   "mlish": "p",
+   "akari": "pyí"
+  },
+  {
+   "id": "twrq63",
+   "type": "word",
+   "text": "ပြီ",
+   "roman": "pji / bji",
+   "gloss": "completion/realis marker (has happened / already)",
+   "audio": "",
+   "ipa": "/pjì/ , /bjì/",
+   "mlish": "p / b",
+   "akari": "pyì / byì"
+  },
+  {
+   "id": "9q43wc",
+   "type": "word",
+   "text": "ထမင်းစားပြီးပြီလား",
+   "roman": "hta̱ min: sa: pji: bji la:",
+   "gloss": "Have you eaten rice?",
+   "audio": "",
+   "ipa": "/tʰə mɪ́ɰ̃ sá pjí bjì lá/",
+   "mlish": "htamin sar p p lar",
+   "akari": "htâ mín sá pyí byi lá",
+   "img": "icons/cooked-rice.png"
+  },
+  {
+   "id": "7t5zth",
+   "type": "word",
+   "text": "စားပြီးပါပြီ",
+   "roman": "sa: pji: ba bji",
+   "gloss": "I have eaten",
+   "audio": "",
+   "ipa": "/sá pjí bà bjì/",
+   "mlish": "sar p par b",
+   "akari": "sá pyí ba byi",
+   "img": "icons/eat.png"
+  },
+  {
+   "id": "zbfng3",
+   "type": "word",
+   "text": "မစားရသေးဘူး",
+   "roman": "ma̱ sa: ja. thei: bu:",
+   "gloss": "I haven't eaten yet",
+   "audio": "",
+   "ipa": "/mə sá ja̰ t̪θé bú/",
+   "mlish": "ma sar ya thay buu",
+   "akari": "mâ sá ya̰ tháy bú",
+   "img": "icons/hungry-cat.png"
+  },
+  {
+   "id": "bsavok",
+   "type": "word",
+   "text": "သေး",
+   "roman": "thei:",
+   "gloss": "yet, to be small, urine",
+   "audio": "",
+   "ipa": "/t̪θé/",
+   "mlish": "thay",
+   "akari": "tháy"
   }
  ],
  "units": [
