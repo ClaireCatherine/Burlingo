@@ -372,7 +372,7 @@ function finish(){
   if(testing){skipBefore(L.test);D.units[L.test].lessons.forEach(l=>{P.done[l.id]=1;delete P.skip[l.id]})}
   if(sec!=null){
     P.sec[L.id]=Math.max(P.sec[L.id]||0,sec+1);
-    if(P.sec[L.id]>=secCount()){P.done[L.id]=1;delete P.skip[l.id]}
+    if(P.sec[L.id]>=secCount()){P.done[L.id]=1;delete P.skip[L.id]}
   }
   L.seen.forEach(id=>{if(!L.bad.has(id))delete P.weak[id]});
   if(L.script)P.hearts=Math.min(maxHearts(),P.hearts+1);
@@ -392,7 +392,7 @@ function practice(letters){
       prompt:k==='char'?`Which letter says “${c.roman}”?`:`How do you read ${c.char}?`};
   }),{script:true});
 }
-const audioBank={},wordMeta={};
+const audioBank=Object.create(null),wordMeta=Object.create(null);
 let clip;
 const mm=s=>(String(s).match(/[\u1000-\u109F][\u1000-\u109F\s]*/)||[''])[0].trim();
 const clipFor=(t,x)=>x?.tileAudio?.[t]||audioBank[akey(t)]||'';
