@@ -359,9 +359,13 @@ const P={prefs:{}},ruby=esc;
 const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
 function rich(text,hl){
   const w=(hl||[]).filter(Boolean).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  const parts=w.length?String(text).split(RegExp('('+w.join('|')+')(?![\\u102B-\\u103E])')):[String(text)];
-  return parts.map((t,i)=>i%2?`<mark data-say="${esc(t)}">${esc(t)}</mark>`:esc(t)).join('')
-    .replace(/\[(\/?)(bl|b|i|u|r|y|g|p)\]/g,(m,c,t)=>TAGS[t][c?1:0]).replace(/\n/g,'<br>');
+  return String(text).split(/(\*\*\S(?:[^\n]*?\S)?\*\*)/g).map((part,bold)=>{
+    const content=bold%2?part.slice(2,-2):part;
+    const parts=w.length?content.split(RegExp('('+w.join('|')+')(?![\\u102B-\\u103E])')):[content];
+    const html=parts.map((t,i)=>i%2?`<mark data-say="${esc(t)}">${esc(t)}</mark>`:esc(t)).join('')
+      .replace(/\[(\/?)(bl|b|i|u|r|y|g|p)\]/g,(m,c,t)=>TAGS[t][c?1:0]).replace(/\n/g,'<br>');
+    return bold%2?`<b>${html}</b>`:html;
+  }).join('');
 }
 function block(b){
   if(b.type==='table')return `<div class="tw"><table>${(b.rows||[]).map((r,i)=>{const c=b.header&&!i?'th':'td';return `<tr>${r.map(x=>`<${c}>${rich(x,b.highlight)}</${c}>`).join('')}</tr>`}).join('')}</table></div>`;
@@ -384,6 +388,7 @@ function tipField(b,n,k){
 function tipsUI(l,n){
   const list=Array.isArray(l.tips)?l.tips:[];
   return `<details data-tp="${n}"${tipsOpen.has(l)?' open':''}><summary><span>📝 Tips (${list.length})</span></summary>
+<p>Use **text** for bold, or select text and use the formatting buttons.</p>
 <div class="bar">${MARKS.map(([k,label])=>`<button data-mk="${k}">${label}</button>`).join('')}</div>
 ${list.map((b,k)=>tipField(b,n,k)).join('')}
 <div class="au">${Object.keys(TIP_NEW).map(kind=>`<button data-a="tadd" data-n="${n}" data-bk="${kind}">+ ${kind}</button>`).join('')}</div>

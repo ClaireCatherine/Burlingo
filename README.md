@@ -25,6 +25,8 @@ For word bank, multiple choice, image choice, and text-entry exercises, select
 the translation direction. Burmese-to-English exercises use Burmese question
 audio and silent English answers. Image choices can have individual pictures.
 
+In tips, wrap text in `**` to make it bold, or use the formatting buttons.
+
 Older lesson data is grouped into one lesson per unit when opened in the editor.
 Its three existing sections and learner progress are preserved. Previously empty
 sections that repeated the unit's exercises continue to do so until exercises are
