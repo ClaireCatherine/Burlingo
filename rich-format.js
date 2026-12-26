@@ -47,7 +47,7 @@ function rich(text, highlights) {
       if (current.marker && line.startsWith(current.marker, i) && i > 0 && !/\s/.test(line[i - 1])) {
         current.closed = true; stack.pop(); i += current.marker.length; continue;
       }
-      const legacy = line.slice(i).match(/^\[(\/?)(bl|b|i|u|r|y|g|p)\]/);
+      const legacy = line.slice(i).match(/^\[(\/?)(rh|bl|b|i|u|r|y|g|p)\]/);
       if (legacy) {
         current.children.push({ legacy: legacy[2], closing: !!legacy[1] }); i += legacy[0].length; continue;
       }

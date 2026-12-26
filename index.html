@@ -117,6 +117,7 @@ th{background:color-mix(in srgb,var(--g) 13%,transparent)}
 mark.g{background:#c8f7a8}
 mark.bl{background:#bfe4ff}
 mark.p{background:#ffd0e6}
+mark.rh{background:#ffb9b9}
 .r{color:#ea2b2b}
 .tips .ital{font-style:italic}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
@@ -712,7 +713,7 @@ async function reset(){
 }
 
 /* ---------- tips ---------- */
-const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
+const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],rh:['<mark class="rh">','</mark>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
 function block(b){
   if(b.type==='table')return `<div class="tw"><table>${(b.rows||[]).map((r,i)=>{const c=b.header&&!i?'th':'td';return `<tr>${r.map(x=>`<${c}>${rich(x,b.highlight)}</${c}>`).join('')}</tr>`}).join('')}</table></div>`;
   if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">${spk()}</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;

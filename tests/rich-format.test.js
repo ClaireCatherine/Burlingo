@@ -24,6 +24,10 @@ for (const file of ['admin.html', 'index.html']) {
     assert.equal(rich('<strong>**both**</strong> <H2>Title</H2>'),
       '<strong><b>both</b></strong> <span class="rich-heading-2">Title</span>');
     assert.equal(rich('[b]rude[/b]'), '<b>rude</b>');
+    assert.equal(rich('[rh]red[/rh] [y]yellow[/y] [g]green[/g] [bl]blue[/bl] [p]purple[/p]'),
+      '<mark class="rh">red</mark> <mark>yellow</mark> <mark class="g">green</mark> <mark class="bl">blue</mark> <mark class="p">purple</mark>');
+    assert.equal(rich('[rh]**important**[/rh]'), '<mark class="rh"><b>important</b></mark>');
+    assert.equal(rich('[r]older red text[/r]'), '<span class="r">older red text</span>');
     assert.equal(rich('<img src=x onerror=alert(1)> <b onclick=alert(1)>'),
       '&#60;img src=x onerror=alert(1)&#62; &#60;b onclick=alert(1)&#62;');
     assert.equal(rich('**x**\n**unfinished'), '<b>x</b><br>**unfinished');

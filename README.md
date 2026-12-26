@@ -31,7 +31,8 @@ put a backslash before a formatting symbol to show it literally. Start a line
 with `# `, `## `, or `### ` for a heading, or `-# ` for smaller text.
 The formatting buttons remain available. Basic HTML formatting tags such as
 `<b>`, `<i>`, `<u>`, `<mark>`, `<h1>`, and `<br>` are also supported without
-attributes; other HTML is displayed as text.
+attributes; other HTML is displayed as text. Select words and tap a colored
+square to highlight their background.
 
 Older lesson data is grouped into one lesson per unit when opened in the editor.
 Its three existing sections and learner progress are preserved. Previously empty
