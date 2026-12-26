@@ -19,15 +19,15 @@
   "reviewMixed": true,
   "heartMinutes": 30,
   "sections": 3,
-  "aboutText": "This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.",
+  "aboutText": "I hope you're enjoying your time learning with Burlingo!",
   "youtubeName": "Learn Burmese with Akari",
   "youtubeUrl": "https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB",
   "discordUrl": "https://discord.gg/2jrHyCCfz8",
   "version": "3.1"
  },
  "leaderboard": {
-  "enabled": true,
-  "url": "https://script.google.com/macros/s/AKfycbziXp31aBX8RU28O1stluvAy0Fob1hfFMoXkHhqgF66f1K8Obd4tIbmN2JGQh3a4ygQnw/exec",
+  "enabled": false,
+  "url": "",
   "top": 20
  },
  "mediaBank": [
@@ -35,97 +35,471 @@
    "id": "m1",
    "type": "word",
    "text": "မင်္ဂလာပါ",
-   "roman": "min-ga-la-ba",
+   "roman": "min ga. la ba",
    "gloss": "hello",
-   "audio": "audio/standard-recording-185.mp3"
+   "audio": "audio/standard-recording-185.mp3",
+   "ipa": "/mɪɰ̃ ɡə là bà/",
+   "mlish": "min ga lar par",
+   "akari": "min gâ là bà",
+   "img": "icons/1798201482480.png"
   },
   {
    "id": "m2",
    "type": "word",
    "text": "ကျေးဇူး",
-   "roman": "kyay-zu",
-   "gloss": "thanks",
-   "audio": "audio/standard-recording-188.mp3"
+   "roman": "kjei: zu:",
+   "gloss": "gratitude",
+   "audio": "audio/standard-recording-188.mp3",
+   "ipa": "/tɕé zú/",
+   "mlish": "kyay zuu",
+   "akari": "kyáy zú",
+   "img": "icons/1798201853337.png"
   },
   {
-   "id": "m4",
+   "id": "k6fxng",
    "type": "word",
-   "text": "တင်ပါတယ်",
-   "roman": "tin-ba-de",
-   "gloss": "completes “thank you”",
-   "audio": "audio/standard-recording-189.mp3"
+   "text": "တင်",
+   "roman": "tin",
+   "gloss": "to owe, to put something on something",
+   "audio": "audio/standard-recording-211.mp3",
+   "ipa": "/tɪ̀ɰ̃/",
+   "mlish": "tin",
+   "akari": "tin"
   },
   {
-   "id": "m5",
+   "id": "rebkg2",
+   "type": "word",
+   "text": "ပါ",
+   "roman": "pa / ba",
+   "gloss": "verb suffix to indicate politeness, to contain, that is",
+   "audio": "audio/standard-recording-212.mp3",
+   "ipa": "/pà/ , /bà/",
+   "mlish": "par / bar",
+   "akari": "pa / ba"
+  },
+  {
+   "id": "wggb2c",
+   "type": "word",
+   "text": "တယ်",
+   "roman": "te / de",
+   "gloss": "present or past tense verb ending",
+   "audio": "audio/standard-recording-214.mp3",
+   "ipa": "/tɛ̀/ , /dɛ̀/",
+   "mlish": "tel / del",
+   "akari": "te / de"
+  },
+  {
+   "id": "eajr8j",
+   "type": "word",
+   "text": "ကျေးဇူးပါ",
+   "roman": "kyei: zu: ba",
+   "gloss": "thanks",
+   "audio": "audio/standard-recording-215.mp3",
+   "ipa": "/tɕé zú bà/",
+   "mlish": "kyay zuu par",
+   "akari": "kyáy zú ba",
+   "img": "icons/1798201853337.png"
+  },
+  {
+   "id": "8uuwu2",
+   "type": "word",
+   "text": "နေကောင်း",
+   "roman": "nei kaun:",
+   "gloss": "to be good in health",
+   "audio": "audio/standard-recording-216.mp3",
+   "ipa": "/nè káʊɰ̃/",
+   "mlish": "nay kaung",
+   "akari": "nay káun",
+   "img": "icons/1798203063550.png"
+  },
+  {
+   "id": "o5x7kh",
+   "type": "word",
+   "text": "လား",
+   "roman": "la:",
+   "gloss": "yes / no question marker",
+   "audio": "audio/standard-recording-217.mp3",
+   "ipa": "/lá/",
+   "mlish": "lar",
+   "akari": "lá"
+  },
+  {
+   "id": "kn762p",
+   "type": "word",
+   "text": "မ",
+   "roman": "ma̱",
+   "gloss": "negative prefix “ not ”",
+   "audio": "audio/standard-recording-218.mp3",
+   "ipa": "/mə/",
+   "mlish": "ma",
+   "akari": "mâ"
+  },
+  {
+   "id": "xztcs7",
+   "type": "word",
+   "text": "ဒီလိုပါပဲ",
+   "roman": "di lou ba bei:",
+   "gloss": "So so",
+   "audio": "audio/standard-recording-219.mp3",
+   "ipa": "/dì lò bà bɛ́/",
+   "mlish": "di lo par pal",
+   "akari": "di lo ba bé",
+   "img": "icons/1798203828869.png"
+  },
+  {
+   "id": "fseqhf",
+   "type": "word",
+   "text": "တွေ့",
+   "roman": "twei.",
+   "gloss": "to meet",
+   "audio": "audio/standard-recording-223.mp3",
+   "ipa": "/twḛ/",
+   "mlish": "tway",
+   "akari": "twa̰y"
+  },
+  {
+   "id": "y0hjxd",
+   "type": "word",
+   "text": "ရ",
+   "roman": "ja.",
+   "gloss": "to get",
+   "audio": "audio/standard-recording-224.mp3",
+   "ipa": "/ja̰/",
+   "mlish": "ya",
+   "akari": "ya̰"
+  },
+  {
+   "id": "dsqidf",
+   "type": "word",
+   "text": "တာ",
+   "roman": "ta / da",
+   "gloss": "nomalizer, changes verbs or sentences into nouns or \" that \" clause",
+   "audio": "audio/standard-recording-225.mp3",
+   "ipa": "/tà/ , /dà/",
+   "mlish": "tar / dar",
+   "akari": "ta / da"
+  },
+  {
+   "id": "n4k7v0",
+   "type": "word",
+   "text": "ဝမ်းသာ",
+   "roman": "wan: tha",
+   "gloss": "to be glad, to be joyful",
+   "audio": "audio/standard-recording-227.mp3",
+   "ipa": "/wɛ́ɰ̃ t̪θà/",
+   "mlish": "wann thar",
+   "akari": "wán tha",
+   "img": "icons/1798204985943.png"
+  },
+  {
+   "id": "dtkepi",
    "type": "word",
    "text": "ထမင်း",
-   "roman": "hta-min",
+   "roman": "hta̱ min:",
    "gloss": "cooked rice",
-   "audio": "audio/hta-min.mp3"
+   "audio": "audio/standard-recording-228.mp3",
+   "ipa": "/tʰə mɪ́ɰ̃/",
+   "mlish": "hta min",
+   "akari": "htâ mín",
+   "img": "icons/cooked-rice.png"
   },
   {
-   "id": "m6",
+   "id": "31uwro",
    "type": "word",
    "text": "စား",
-   "roman": "sa",
-   "gloss": "eat",
-   "audio": "audio/sa.mp3"
+   "roman": "sa:",
+   "gloss": "to eat",
+   "audio": "audio/standard-recording-230.mp3",
+   "ipa": "/sá/",
+   "mlish": "sar",
+   "akari": "sá",
+   "img": "icons/eat.png"
   },
   {
-   "id": "m7",
+   "id": "3k16n9",
    "type": "word",
-   "text": "ရေ",
-   "roman": "ye",
-   "gloss": "water",
-   "audio": "audio/ye.mp3"
+   "text": "ပြီး",
+   "roman": "pji:",
+   "gloss": "to finish",
+   "audio": "audio/standard-recording-232.mp3",
+   "ipa": "/pjí/",
+   "mlish": "p",
+   "akari": "pyí"
   },
   {
-   "id": "m8",
+   "id": "twrq63",
    "type": "word",
-   "text": "သောက်",
-   "roman": "thauk",
-   "gloss": "drink",
-   "audio": "audio/thauk.mp3"
+   "text": "ပြီ",
+   "roman": "pji / bji",
+   "gloss": "completion/realis marker (has happened / already)",
+   "audio": "audio/standard-recording-243.mp3",
+   "ipa": "/pjì/ , /bjì/",
+   "mlish": "p / b",
+   "akari": "pyì / byì"
   },
   {
-   "id": "m9",
-   "type": "phrase",
-   "text": "နေ ကောင်း လား",
-   "roman": "nei-kaun-la",
-   "gloss": "how are you?",
-   "audio": "audio/nei-kaun-la.mp3"
-  },
-  {
-   "id": "m10",
-   "type": "sentence",
-   "text": "ရေ သောက် ချင် တယ်",
-   "roman": "ye thauk chin de",
-   "gloss": "I want to drink water",
-   "audio": "audio/ye-thauk-chin-de.mp3"
-  },
-  {
-   "id": "m11",
+   "id": "bsavok",
    "type": "word",
-   "text": "ခင်ဗျာ",
-   "roman": "khin-bya",
-   "gloss": "polite ending (man speaking)",
-   "audio": "audio/khin-bya.mp3"
+   "text": "သေး",
+   "roman": "thei:",
+   "gloss": "yet, to be small, urine",
+   "audio": "audio/standard-recording-245.mp3",
+   "ipa": "/t̪θé/",
+   "mlish": "thay",
+   "akari": "tháy"
   },
   {
-   "id": "m12",
+   "id": "3r6vws",
    "type": "word",
-   "text": "ရှင်",
-   "roman": "shin",
-   "gloss": "polite ending (woman speaking)",
-   "audio": "audio/shin.mp3"
+   "text": "ဟုတ်ကဲ့",
+   "roman": "hou’ ke.",
+   "gloss": "Yes (affirmative)",
+   "audio": "audio/standard-recording-246.mp3",
+   "ipa": "/hoʊʔ kɛ̰/",
+   "mlish": "hoke kae",
+   "akari": "hout kḛ"
   },
   {
-   "id": "m13",
-   "type": "sentence",
-   "text": "ထမင်း စား ပြီး ပြီ လား",
-   "roman": "hta-min sa pyi-bi la",
-   "gloss": "have you eaten?",
-   "audio": "audio/hta-min-sa-pyi-bi-la.mp3"
+   "id": "8n0tu3",
+   "type": "word",
+   "text": "ဟုတ်",
+   "roman": "hou’",
+   "gloss": "yes",
+   "audio": "audio/standard-recording-247.mp3",
+   "ipa": "/hoʊʔ/",
+   "mlish": "hoke",
+   "akari": "hout"
+  },
+  {
+   "id": "mjiux2",
+   "type": "word",
+   "text": "အင်း",
+   "roman": "in:",
+   "gloss": "yes (informal)",
+   "audio": "audio/standard-recording-249.mp3",
+   "ipa": "/ɪ́ɰ̃/",
+   "mlish": "inn",
+   "akari": "ín"
+  },
+  {
+   "id": "a8pmpt",
+   "type": "word",
+   "text": "ဟင့်အင်း",
+   "roman": "hin. in",
+   "gloss": "no (informal)",
+   "audio": "audio/standard-recording-250.mp3",
+   "ipa": "/hɪ̰ɰ̃ ɪ̀ɰ̃/",
+   "mlish": "hint inn",
+   "akari": "hḭn in"
+  },
+  {
+   "id": "ff6w7b",
+   "type": "word",
+   "text": "တောင်းပန်",
+   "roman": "taun: pan",
+   "gloss": "to apologize",
+   "audio": "audio/standard-recording-253.mp3",
+   "ipa": "/táʊɰ̃ pɛ̀ɰ̃/",
+   "mlish": "taung pan",
+   "akari": "táun pan"
+  },
+  {
+   "id": "mz817o",
+   "type": "word",
+   "text": "ဘူး",
+   "roman": "bu:",
+   "gloss": "negative sentence ending",
+   "audio": "audio/standard-recording-255.mp3",
+   "ipa": "/bú/",
+   "mlish": "buu",
+   "akari": "bú"
+  },
+  {
+   "id": "x0dgi7",
+   "type": "word",
+   "text": "နေ",
+   "roman": "nei",
+   "gloss": "to stay , sun , continuous verb suffix",
+   "audio": "audio/standard-recording-256.mp3",
+   "ipa": "/nè/",
+   "mlish": "nay",
+   "akari": "nay"
+  },
+  {
+   "id": "20h9o9",
+   "type": "word",
+   "text": "ကောင်း",
+   "roman": "kaun:",
+   "gloss": "to be good",
+   "audio": "audio/standard-recording-257.mp3",
+   "ipa": "/káʊɰ̃/",
+   "mlish": "kaung",
+   "akari": "káun"
+  },
+  {
+   "id": "7zbwl8",
+   "type": "word",
+   "text": "ကိစ္စ",
+   "roman": "kei’ sa̰",
+   "gloss": "work to be done",
+   "audio": "audio/standard-recording-240.mp3",
+   "ipa": "/keɪʔ sa̰/",
+   "mlish": "kate sa",
+   "akari": "keit sa̰"
+  },
+  {
+   "id": "8ibss6",
+   "type": "word",
+   "text": "ရှိ",
+   "roman": "shi.",
+   "gloss": "to have",
+   "audio": "audio/standard-recording-241.mp3",
+   "ipa": "/ʃḭ/",
+   "akari": "shḭ",
+   "mlish": "shi"
+  },
+  {
+   "id": "ed6u0g",
+   "type": "word",
+   "text": "တာ့တာ",
+   "roman": "ta’ ta",
+   "gloss": "bye bye",
+   "audio": "",
+   "ipa": "/tɛʔ tà/",
+   "mlish": "tat ta",
+   "akari": "tat ta"
+  },
+  {
+   "id": "rn5od5",
+   "type": "word",
+   "text": "ဘိုင့်ဘိုင်",
+   "roman": "bain. bain",
+   "gloss": "bye bye (English loanword)",
+   "audio": "",
+   "ipa": "/ba̰ɪɰ̃ bàɪɰ̃/",
+   "mlish": "bye bye",
+   "akari": "ba̰in bain"
+  },
+  {
+   "id": "cibl5x",
+   "type": "word",
+   "text": "နောက်မှ",
+   "roman": "nau’ hma.",
+   "gloss": "later",
+   "audio": "",
+   "ipa": "/naʊʔ m̥a̰/",
+   "mlish": "nout mha",
+   "akari": "naut mha̰"
+  },
+  {
+   "id": "vkx1xk",
+   "type": "word",
+   "text": "ကြ",
+   "roman": "kja. / gja.",
+   "gloss": "plural verb suffix",
+   "audio": "",
+   "ipa": "/tɕa̰/ , /dʑa̰/",
+   "akari": "kya̰ / gya̰",
+   "mlish": "kya / gya"
+  },
+  {
+   "id": "7fwbr6",
+   "type": "word",
+   "text": "မယ်",
+   "roman": "me",
+   "gloss": "future tense sentence ending",
+   "audio": "",
+   "ipa": "/mɛ̀/",
+   "mlish": "mal",
+   "akari": "me"
+  },
+  {
+   "id": "ivw3uc",
+   "type": "word",
+   "text": "သွား",
+   "roman": "thwa:",
+   "gloss": "to go, tooth",
+   "audio": "",
+   "ipa": "/t̪θwá/",
+   "mlish": "thwar",
+   "akari": "thwá"
+  },
+  {
+   "id": "c8xweg",
+   "type": "word",
+   "text": "တော့",
+   "roman": "to.",
+   "gloss": "about to , going to",
+   "audio": "",
+   "ipa": "/tɔ̰/",
+   "mlish": "taw",
+   "akari": "ta̰w"
+  },
+  {
+   "id": "y00h8o",
+   "type": "word",
+   "text": "ဟယ်လို",
+   "roman": "ha̱ lou",
+   "gloss": "hello (on phone calls)",
+   "audio": "",
+   "ipa": "/hə lò/",
+   "mlish": "hello",
+   "akari": "hâ lo"
+  },
+  {
+   "id": "ovswmb",
+   "type": "word",
+   "text": "နေကောင်းလား",
+   "gloss": "How are you?",
+   "audio": "",
+   "roman": "nei kaun: la:",
+   "mlish": "nay kaung lar",
+   "ipa": "/nè káʊɰ̃ lá/",
+   "akari": "nay káun lá"
+  },
+  {
+   "id": "5zypeq",
+   "type": "word",
+   "text": "စားပြီးပြီလား",
+   "gloss": "Have you eaten?",
+   "audio": "",
+   "roman": "sa: pji: bji la:",
+   "mlish": "sar pp lar",
+   "ipa": "/sá pjí bjì lá/",
+   "akari": "sá pyí byi lá"
+  },
+  {
+   "id": "gxuct4",
+   "type": "word",
+   "text": "နေကောင်းပါတယ်",
+   "gloss": "I'm well",
+   "audio": "",
+   "roman": "nei kaun: ba de",
+   "mlish": "nay kaung par tal",
+   "ipa": "/nè káun bà dɛ̀/",
+   "akari": "nay káun ba de"
+  },
+  {
+   "id": "nw5nu5",
+   "type": "word",
+   "text": "နေမကောင်းဘူး",
+   "gloss": "I'm not well",
+   "audio": "",
+   "roman": "nei ma̱ kaun: bu:",
+   "mlish": "nay ma kaung buu",
+   "ipa": "/nè mə káʊɰ̃ bú/",
+   "akari": "nay mâ káun bú"
+  },
+  {
+   "id": "6fofqh",
+   "type": "word",
+   "text": "မကောင်းဘူး",
+   "gloss": "not good",
+   "audio": "",
+   "roman": "ma̱ kaun: bu:",
+   "mlish": "ma kaung buu",
+   "ipa": "/mə káʊɰ̃ bú/",
+   "akari": "mâ káun bú"
   }
  ],
  "units": [
@@ -135,355 +509,103 @@
    "icon": "🙏",
    "lessons": [
     {
-     "id": "u1a",
+     "id": "e2pwva",
      "title": "Hello",
-     "icon": "icons/1798105446927.png",
-     "tips": [
-      {
-       "type": "text",
-       "size": "big",
-       "bold": true,
-       "text": "Saying hello"
-      },
-      {
-       "type": "text",
-       "size": "normal",
-       "text": "မင်္ဂလာပါ is a polite hello you can use at any time of day.",
-       "highlight": [
-        "မင်္ဂလာပါ"
-       ]
-      },
-      {
-       "type": "text",
-       "text": "Add a polite ending to sound warmer. It depends on who is speaking."
-      },
-      {
-       "type": "table",
-       "header": true,
-       "rows": [
-        [
-         "Speaker",
-         "Ending",
-         "Sound"
-        ],
-        [
-         "Man",
-         "ခင်ဗျာ",
-         "khin-bya"
-        ],
-        [
-         "Woman",
-         "ရှင်",
-         "shin"
-        ]
-       ],
-       "highlight": [
-        "ခင်ဗျာ",
-        "ရှင်"
-       ]
-      },
-      {
-       "type": "example",
-       "my": "မင်္ဂလာပါ ရှင်",
-       "roman": "min-ga-la-ba shin",
-       "meaning": "Hello (a woman speaking)",
-       "audio": ""
-      },
-      {
-       "type": "text",
-       "size": "small",
-       "box": true,
-       "text": "Culture note: friends often greet each other with ထမင်း စား ပြီး ပြီ လား (Have you eaten?) instead of hello.",
-       "highlight": [
-        "ထမင်း စား ပြီး ပြီ လား"
-       ]
-      }
-     ],
-     "dialogues": [
-      {
-       "id": "u1a-d1",
-       "title": "Saying hello",
-       "lines": [
-        {
-         "speaker": "Akari",
-         "side": "left",
-         "my": "မင်္ဂလာပါ နေကောင်းလား",
-         "roman": "min-ga-la-ba nei-kaun-la",
-         "meaning": "Hello! How are you?",
-         "audio": "audio/standard-recording-210.mp3"
-        },
-        {
-         "speaker": "Aung",
-         "side": "right",
-         "my": "နေကောင်းပါတယ် ကျေးဇူးပါ",
-         "roman": "nei-kaun-ba-de kyay-zu-ba",
-         "meaning": "I'm fine. Thanks.",
-         "audio": "audio/standard-recording-207.mp3"
-        }
-       ]
-      }
-     ],
+     "icon": "icons/hello.png",
      "exercises": [
-      {
-       "type": "multiple_choice",
-       "prompt": "What does မင်္ဂလာပါ mean?",
-       "audio": "audio/standard-recording-185.mp3",
-       "options": [
-        "Hello",
-        "Thank you",
-        "Goodbye"
-       ],
-       "answer": "Hello",
-       "answerAudio": "https://youtube.com/shorts/YQflLKLJCeQ?si=uYOzCYePITfGljFw",
-       "section": 1
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "Which one means “thanks”?",
-       "options": [
-        "ကျေးဇူးပါ",
-        "မင်္ဂလာပါ",
-        "ဟုတ်ကဲ့"
-       ],
-       "answer": "ကျေးဇူးပါ",
-       "audio": "audio/standard-recording-186.mp3",
-       "answerAudio": "audio/standard-recording-186.mp3",
-       "section": 1
-      },
       {
        "type": "word_bank",
        "prompt": "Hello",
+       "options": [],
+       "answer": "မင်္ဂလာပါ",
+       "section": 1,
        "tiles": [
         "မင်္ဂလာပါ",
-        "ကျေးဇူးပါ",
-        "တောင်းပန်ပါတယ်",
-        "ဟုတ်ကဲ့"
+        "နေကောင်းလား",
+        "စားပြီးပြီလား",
+        "ကျေးဇူးပါ"
        ],
-       "answer": "မင်္ဂလာပါ",
+       "audio": "audio/standard-recording-185.mp3",
        "answerAudio": "audio/standard-recording-185.mp3",
        "tileAudio": {
-        "တင်ပါတယ်": "audio/tin-ba-de-slow.mp3",
-        "ကျေးဇူးပါ": "audio/standard-recording-186.mp3",
-        "တောင်းပန်ပါတယ်": "audio/standard-recording-192.mp3",
-        "ဟုတ်ကဲ့": "audio/standard-recording-194.mp3",
-        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3"
-       },
-       "audio": "audio/standard-recording-185.mp3",
-       "section": 1
-      },
-      {
-       "type": "type_answer",
-       "prompt": "In English: ကျေးဇူးတင်ပါတယ်",
-       "answers": [
-        "thank you",
-        "thanks",
-        "thank you very much"
-       ],
-       "hint": "Showing gratitude",
-       "audio": "audio/standard-recording-190.mp3",
-       "answerAudio": "audio/standard-recording-190.mp3",
-       "section": 1
-      },
-      {
-       "type": "word_bank",
-       "prompt": "Thank you",
-       "options": [],
-       "answer": "ကျေးဇူး တင်ပါတယ်",
-       "tiles": [
-        "ကျေးဇူး",
-        "ပါ",
-        "တင်ပါတယ်",
-        "မင်္ဂလာပါ"
-       ],
-       "audio": "audio/standard-recording-190.mp3",
-       "answerAudio": "audio/standard-recording-190.mp3",
-       "section": 1
+        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3",
+        "နေကောင်းလား": "audio/standard-recording-258.mp3",
+        "စားပြီးပြီလား": "audio/standard-recording-261.mp3",
+        "ကျေးဇူးပါ": "audio/standard-recording-215.mp3"
+       }
       },
       {
        "type": "word_bank",
        "prompt": "How are you?",
        "options": [],
-       "answer": "နေ ကောင်း လား",
-       "tiles": [
-        "နေ",
-        "ကောင်း",
-        "လား",
-        "ဟုတ်",
-        "လဲ"
-       ],
-       "audio": "audio/standard-recording-191.mp3",
-       "answerAudio": "audio/standard-recording-191.mp3",
-       "tileAudio": {
-        "နေ": "audio/standard-recording-195.mp3",
-        "လား": "audio/standard-recording-197.mp3",
-        "ဟုတ်": "audio/standard-recording-198.mp3",
-        "လဲ": "audio/standard-recording-199.mp3",
-        "ကောင်း": "audio/standard-recording-203.mp3"
-       },
-       "section": 1
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "Which one means “ I'm fine ” ?",
-       "options": [
-        "နေမကောင်းဘူး",
-        "ဗိုက်ဆာတယ်",
-        "နေကောင်းပါတယ်",
-        "ကျေးဇူးပဲ"
-       ],
-       "answer": "နေကောင်းပါတယ်",
-       "audio": "audio/standard-recording-202.mp3",
-       "answerAudio": "audio/standard-recording-202.mp3",
-       "section": 1
-      },
-      {
-       "type": "word_bank",
-       "prompt": "I'm good",
-       "options": [],
-       "answer": "နေ ကောင်း ပါ တယ်",
-       "tiles": [
-        "နေ",
-        "ကောင်း",
-        "ပါ",
-        "လဲ",
-        "လား",
-        "တယ်"
-       ],
-       "audio": "audio/standard-recording-202.mp3",
-       "answerAudio": "audio/standard-recording-202.mp3",
-       "tileAudio": {
-        "နေ": "audio/standard-recording-195.mp3",
-        "ကောင်း": "audio/standard-recording-203.mp3",
-        "ပါ": "audio/standard-recording-204.mp3",
-        "လဲ": "audio/standard-recording-199.mp3",
-        "လား": "audio/standard-recording-197.mp3",
-        "တယ်": "audio/standard-recording-205.mp3"
-       },
-       "section": 1
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "Which one means “ I’m not fine ” ?",
-       "options": [
-        "နေကောင်းပါတယ်",
-        "ကျေးဇူးတင်ပါတယ်",
-        "နေမကောင်းဘူး",
-        "ရပါတယ်"
-       ],
-       "answer": "နေမကောင်းဘူး",
-       "audio": "audio/standard-recording-206.mp3",
-       "answerAudio": "audio/standard-recording-206.mp3",
-       "section": 1
-      },
-      {
-       "type": "word_bank",
-       "prompt": "I'm fine. Thanks.",
-       "options": [],
-       "answer": "နေကောင်းပါတယ် ကျေးဇူးပါ",
-       "tiles": [
-        "နေကောင်းပါတယ်",
-        "ကျေးဇူးပါ",
-        "ရပါတယ်",
-        "မင်္ဂလာပါ"
-       ],
-       "audio": "audio/standard-recording-207.mp3",
-       "answerAudio": "audio/standard-recording-207.mp3",
-       "tileAudio": {
-        "နေကောင်းပါတယ်": "audio/standard-recording-202.mp3",
-        "ကျေးဇူးပါ": "audio/standard-recording-186.mp3",
-        "ရပါတယ်": "audio/standard-recording-209.mp3",
-        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3"
-       },
-       "section": 1
-      },
-      {
-       "type": "word_bank",
-       "prompt": "Hello! How are you?",
-       "options": [],
-       "answer": "မင်္ဂလာပါ နေကောင်းလား",
-       "tiles": [
-        "မင်္ဂလာပါ",
-        "နေမကောင်းဘူး",
-        "ကျေးဇူးပါ",
-        "နေကောင်းလား"
-       ],
-       "audio": "audio/standard-recording-210.mp3",
-       "answerAudio": "audio/standard-recording-210.mp3",
-       "tileAudio": {
-        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3",
-        "နေမကောင်းဘူး": "audio/standard-recording-206.mp3",
-        "ကျေးဇူးပါ": "audio/standard-recording-186.mp3",
-        "နေကောင်းလား": "audio/standard-recording-191.mp3"
-       },
-       "section": 1
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "So so",
-       "options": [
-        "ဒီလိုပါပဲ",
-        "နေမကောင်းဘူး",
-        "နေကောင်းလား",
-        "မင်္ဂလာပါ"
-       ],
-       "answer": "ဒီလိုပါပဲ",
+       "answer": "နေကောင်းလား",
        "section": 1,
-       "audio": "audio/standard-recording-268.mp3",
-       "answerAudio": "audio/standard-recording-268.mp3"
-      },
-      {
-       "type": "word_bank",
-       "prompt": "It's okay",
-       "options": [],
-       "answer": "ရ ပါ တယ်",
-       "section": 2,
        "tiles": [
-        "ရ",
-        "ပါ",
-        "တယ်",
-        "လား"
+        "နေကောင်းလား",
+        "စားပြီးပြီလား",
+        "တာ့တာ",
+        "မင်္ဂလာပါ"
        ],
-       "audio": "audio/standard-recording-269.mp3",
-       "answerAudio": "audio/standard-recording-269.mp3",
+       "audio": "audio/standard-recording-263.mp3",
+       "answerAudio": "audio/standard-recording-263.mp3",
        "tileAudio": {
-        "ရ": "audio/standard-recording-224.mp3",
-        "ပါ": "audio/standard-recording-212.mp3",
-        "တယ်": "audio/standard-recording-214.mp3",
-        "လား": "audio/standard-recording-217.mp3"
+        "နေကောင်းလား": "audio/standard-recording-263.mp3",
+        "စားပြီးပြီလား": "audio/standard-recording-261.mp3",
+        "တာ့တာ": "audio/standard-recording-264.mp3",
+        "မင်္ဂလာပါ": "audio/standard-recording-185.mp3"
        }
       },
       {
-       "type": "word_bank",
-       "prompt": "I'm fine, thanks",
-       "options": [],
-       "answer": "နေကောင်း ပါတယ် ကျေးဇူး ပါ",
-       "section": 2,
-       "answers": [],
-       "tiles": [
-        "နေကောင်း",
-        "ပါတယ်",
-        "လား",
-        "မင်္ဂလာပါ",
-        "ကျေးဇူး",
-        "ပါ",
-        "ဟုတ်"
+       "type": "multiple_choice",
+       "prompt": "How to say “ I'm well ”",
+       "options": [
+        "နေကောင်းလား",
+        "နေကောင်းပါတယ်",
+        "နေမကောင်းဘူး",
+        "ကျေးဇူးပါ"
        ],
-       "audio": "audio/standard-recording-270.mp3",
-       "answerAudio": "audio/standard-recording-270.mp3"
+       "answer": "နေကောင်းပါတယ်",
+       "section": 1,
+       "audio": "audio/standard-recording-265.mp3",
+       "answerAudio": "audio/standard-recording-265.mp3"
       },
       {
        "type": "multiple_choice",
-       "prompt": "Yes",
+       "prompt": "I’m not well",
        "options": [
-        "ဟုတ်",
+        "နေမကောင်းဘူး",
         "နေကောင်းလား",
-        "ကျေးဇူးပါ"
+        "နေကောင်းပါတယ်",
+        "တာ့တာ"
        ],
-       "answer": "ဟုတ်",
-       "section": 2
+       "answer": "နေမကောင်းဘူး",
+       "section": 1,
+       "tiles": [
+        "နေ‌မကောင်းဘူး",
+        "နေကောင်းလား",
+        "နေကောင်းပါတယ်",
+        "တာ့တာ"
+       ],
+       "audio": "audio/standard-recording-266.mp3",
+       "answerAudio": "audio/standard-recording-266.mp3",
+       "tileAudio": {
+        "နေ‌မကောင်းဘူး": "audio/standard-recording-266.mp3",
+        "နေကောင်းလား": "audio/standard-recording-263.mp3",
+        "နေကောင်းပါတယ်": "audio/standard-recording-265.mp3",
+        "တာ့တာ": "audio/standard-recording-264.mp3"
+       }
       }
      ],
-     "notes": [],
+     "notes": [
+      {
+       "title": "Making Negative Sentences",
+       "body": "မ + verb + ဘူး \nnot + verb + negative sentence ending\n\nကောင်း means good, we wanna say “ not good ” so we add မ infront of it.\n\nနေမကောင်းဘူး",
+       "my": "",
+       "roman": "",
+       "meaning": "",
+       "audio": ""
+      }
+     ],
      "dialogue": {
       "title": "",
       "intro": "",
@@ -493,7 +615,7 @@
     {
      "id": "u1b",
      "title": "Nice to meet you",
-     "icon": "icons/1798109199511.png",
+     "icon": "icons/handshake.png",
      "dialogues": [
       {
        "id": "u1b-d1",
