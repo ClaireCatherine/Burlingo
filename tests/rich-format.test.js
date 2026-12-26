@@ -4,18 +4,28 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+const formatter = fs.readFileSync(path.join(__dirname, '..', 'rich-format.js'), 'utf8');
+
 for (const file of ['admin.html', 'index.html']) {
   const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const escape = source.match(/^const esc=.*$/m)[0];
   const tags = source.match(/^const TAGS=.*$/m)[0];
-  const formatter = source.slice(source.indexOf('function rich('), source.indexOf('\nfunction block('));
   const rich = vm.runInNewContext(`${escape}\n${tags}\n${formatter}\nrich`);
 
-  test(`${file}: renders bold shortcuts and preserves existing formatting`, () => {
+  test(`${file}: renders inline styles and preserves existing formatting`, () => {
     assert.equal(rich('**hello** and **good morning** [i]there[/i]'),
       '<b>hello</b> and <b>good morning</b> <i>there</i>');
+    assert.equal(rich('*a* _b_ __c__ ~~d~~'), '<i>a</i> <i>b</i> <u>c</u> <s>d</s>');
+    assert.equal(rich('***bold italic*** __**underline bold**__'),
+      '<b><i>bold italic</i></b> <u><b>underline bold</b></u>');
+    assert.equal(rich('[i]**bold**[/i]'), '<i><b>bold</b></i>');
     assert.equal(rich('**x**\n**unfinished'), '<b>x</b><br>**unfinished');
     assert.equal(rich('**bold**', ['bold']), '<b><mark data-say="bold">bold</mark></b>');
     assert.equal(rich('**<script>**'), '<b>&#60;script&#62;</b>');
+    assert.equal(rich('\\*text\\* \\__literal\\__'), '*text* __literal__');
+    assert.equal(rich('\\**bold\\** \\||secret\\||'), '**bold** ||secret||');
+    assert.equal(rich('# Big\n## Medium\n### Small\n-# note\n\\# literal'),
+      '<span class="rich-heading-1">Big</span><br><span class="rich-heading-2">Medium</span><br><span class="rich-heading-3">Small</span><br><span class="rich-subtext">note</span><br># literal');
+    assert.match(rich('||secret||'), /data-spoiler.*aria-hidden="true">secret<\/span><\/button>/);
   });
 }

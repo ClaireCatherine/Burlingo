@@ -105,6 +105,11 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
 .hierarchy-list>.add{min-height:60px}
 .editor-heading{margin-bottom:4px}
 .editor-hint{margin-top:0;opacity:.8}
+.rich-heading-1{font-size:2em;font-weight:900}.rich-heading-2{font-size:1.5em;font-weight:900}.rich-heading-3{font-size:1.2em;font-weight:900}
+.rich-subtext{font-size:.8em;opacity:.75}
+.rich-spoiler{display:inline;padding:0 3px;min-height:0;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font:inherit;text-align:inherit}
+.rich-spoiler[aria-pressed=false]>span{visibility:hidden}
+.rich-spoiler[aria-pressed=true]{background:var(--line);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -145,6 +150,7 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
   </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
+<script src="./rich-format.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -357,16 +363,6 @@ function setEditorItemsOpen(open){
 /* ---------- tips builder, end-of-lesson dialogue, readings ---------- */
 const P={prefs:{}},ruby=esc;
 const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
-function rich(text,hl){
-  const w=(hl||[]).filter(Boolean).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  return String(text).split(/(\*\*\S(?:[^\n]*?\S)?\*\*)/g).map((part,bold)=>{
-    const content=bold%2?part.slice(2,-2):part;
-    const parts=w.length?content.split(RegExp('('+w.join('|')+')(?![\\u102B-\\u103E])')):[content];
-    const html=parts.map((t,i)=>i%2?`<mark data-say="${esc(t)}">${esc(t)}</mark>`:esc(t)).join('')
-      .replace(/\[(\/?)(bl|b|i|u|r|y|g|p)\]/g,(m,c,t)=>TAGS[t][c?1:0]).replace(/\n/g,'<br>');
-    return bold%2?`<b>${html}</b>`:html;
-  }).join('');
-}
 function block(b){
   if(b.type==='table')return `<div class="tw"><table>${(b.rows||[]).map((r,i)=>{const c=b.header&&!i?'th':'td';return `<tr>${r.map(x=>`<${c}>${rich(x,b.highlight)}</${c}>`).join('')}</tr>`}).join('')}</table></div>`;
   if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">🔊</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
@@ -388,7 +384,9 @@ function tipField(b,n,k){
 function tipsUI(l,n){
   const list=Array.isArray(l.tips)?l.tips:[];
   return `<details data-tp="${n}"${tipsOpen.has(l)?' open':''}><summary><span>📝 Tips (${list.length})</span></summary>
-<p>Use **text** for bold, or select text and use the formatting buttons.</p>
+<details><summary><span>Formatting shortcuts</span></summary>
+<p>**bold**, *italic* or _italic_, __underline__, ~~strikethrough~~, ||spoiler||. Combine styles, such as ***bold italic***. Add \\ before a symbol to show it literally.</p>
+<p>Start a line with #, ## or ### and a space for headings, or -# and a space for smaller text. You can also use the formatting buttons.</p></details>
 <div class="bar">${MARKS.map(([k,label])=>`<button data-mk="${k}">${label}</button>`).join('')}</div>
 ${list.map((b,k)=>tipField(b,n,k)).join('')}
 <div class="au">${Object.keys(TIP_NEW).map(kind=>`<button data-a="tadd" data-n="${n}" data-bk="${kind}">+ ${kind}</button>`).join('')}</div>
@@ -508,6 +506,8 @@ ed.oninput=e=>{
   }
 };
 ed.onclick=e=>{
+  const spoiler=e.target.closest('[data-spoiler]');
+  if(spoiler){toggleSpoiler(spoiler);return}
   const mk=e.target.closest('[data-mk]');
   if(mk){e.preventDefault();return mark(mk.dataset.mk)}
   const b=e.target.closest('[data-a]');if(!b)return;

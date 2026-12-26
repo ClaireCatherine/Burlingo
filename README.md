@@ -25,7 +25,11 @@ For word bank, multiple choice, image choice, and text-entry exercises, select
 the translation direction. Burmese-to-English exercises use Burmese question
 audio and silent English answers. Image choices can have individual pictures.
 
-In tips, wrap text in `**` to make it bold, or use the formatting buttons.
+In tips and script examples, use `**bold**`, `*italic*` or `_italic_`,
+`__underline__`, `~~strikethrough~~`, and `||spoiler||`. Styles can be nested;
+put a backslash before a formatting symbol to show it literally. Start a line
+with `# `, `## `, or `### ` for a heading, or `-# ` for smaller text.
+The existing formatting buttons remain available.
 
 Older lesson data is grouped into one lesson per unit when opened in the editor.
 Its three existing sections and learner progress are preserved. Previously empty
