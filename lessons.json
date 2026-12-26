@@ -508,7 +508,6 @@
        "prompt": "Hello",
        "options": [],
        "answer": "မင်္ဂလာပါ",
-       "section": 1,
        "tiles": [
         "မင်္ဂလာပါ",
         "နေကောင်းလား",
@@ -522,14 +521,14 @@
         "နေကောင်းလား": "audio/standard-recording-258.mp3",
         "စားပြီးပြီလား": "audio/standard-recording-261.mp3",
         "ကျေးဇူးပါ": "audio/standard-recording-215.mp3"
-       }
+       },
+       "section": 1
       },
       {
        "type": "word_bank",
        "prompt": "How are you?",
        "options": [],
        "answer": "နေကောင်းလား",
-       "section": 1,
        "tiles": [
         "နေကောင်းလား",
         "စားပြီးပြီလား",
@@ -543,7 +542,8 @@
         "စားပြီးပြီလား": "audio/standard-recording-261.mp3",
         "တာ့တာ": "audio/standard-recording-264.mp3",
         "မင်္ဂလာပါ": "audio/standard-recording-185.mp3"
-       }
+       },
+       "section": 1
       },
       {
        "type": "multiple_choice",
@@ -555,9 +555,9 @@
         "ကျေးဇူးပါ"
        ],
        "answer": "နေကောင်းပါတယ်",
-       "section": 1,
        "audio": "audio/standard-recording-265.mp3",
-       "answerAudio": "audio/standard-recording-265.mp3"
+       "answerAudio": "audio/standard-recording-265.mp3",
+       "section": 1
       },
       {
        "type": "multiple_choice",
@@ -569,7 +569,6 @@
         "တာ့တာ"
        ],
        "answer": "နေမကောင်းဘူး",
-       "section": 1,
        "tiles": [
         "နေ‌မကောင်းဘူး",
         "နေကောင်းလား",
@@ -583,15 +582,132 @@
         "နေကောင်းလား": "audio/standard-recording-263.mp3",
         "နေကောင်းပါတယ်": "audio/standard-recording-265.mp3",
         "တာ့တာ": "audio/standard-recording-264.mp3"
-       }
+       },
+       "section": 1
       }
      ],
-     "tips": [],
+     "tips": [
+      {
+       "type": "text",
+       "size": "big",
+       "text": "Introduction",
+       "bold": true
+      },
+      {
+       "type": "text",
+       "size": "normal",
+       "text": "In Myanmar society, we don't greet each other by saying “ **hello** ” , “ hi ” , “ **good morning** ” , “ **good day** ”etc., It isn't seen as rude or anything because we don't have that custom here.\n\nမင်္ဂလာပါ is only used to greet very important people like our customers, someone higher positions like president etc., We don't use it in day to day conversation.\n\nInstead we say “ **where are you going?** ” , “ **what are you doing?** ” , “ **have you eaten?** ” and so on.",
+       "bold": false
+      }
+     ],
      "dialogue": {
       "title": "",
       "intro": "",
       "lines": []
-     }
+     },
+     "lessonGroups": [
+      {
+       "id": "lgntsy",
+       "sections": [
+        {
+         "id": "4g10hx",
+         "title": "",
+         "exercises": [
+          {
+           "type": "word_bank",
+           "prompt": "Hello",
+           "options": [],
+           "answer": "မင်္ဂလာပါ",
+           "tiles": [
+            "မင်္ဂလာပါ",
+            "နေကောင်းလား",
+            "စားပြီးပြီလား",
+            "ကျေးဇူးပါ"
+           ],
+           "audio": "audio/standard-recording-185.mp3",
+           "answerAudio": "audio/standard-recording-185.mp3",
+           "tileAudio": {
+            "မင်္ဂလာပါ": "audio/standard-recording-185.mp3",
+            "နေကောင်းလား": "audio/standard-recording-258.mp3",
+            "စားပြီးပြီလား": "audio/standard-recording-261.mp3",
+            "ကျေးဇူးပါ": "audio/standard-recording-215.mp3"
+           }
+          },
+          {
+           "type": "word_bank",
+           "prompt": "How are you?",
+           "options": [],
+           "answer": "နေကောင်းလား",
+           "tiles": [
+            "နေကောင်းလား",
+            "စားပြီးပြီလား",
+            "တာ့တာ",
+            "မင်္ဂလာပါ"
+           ],
+           "audio": "audio/standard-recording-263.mp3",
+           "answerAudio": "audio/standard-recording-263.mp3",
+           "tileAudio": {
+            "နေကောင်းလား": "audio/standard-recording-263.mp3",
+            "စားပြီးပြီလား": "audio/standard-recording-261.mp3",
+            "တာ့တာ": "audio/standard-recording-264.mp3",
+            "မင်္ဂလာပါ": "audio/standard-recording-185.mp3"
+           }
+          },
+          {
+           "type": "multiple_choice",
+           "prompt": "How to say “ I'm well ”",
+           "options": [
+            "နေကောင်းလား",
+            "နေကောင်းပါတယ်",
+            "နေမကောင်းဘူး",
+            "ကျေးဇူးပါ"
+           ],
+           "answer": "နေကောင်းပါတယ်",
+           "audio": "audio/standard-recording-265.mp3",
+           "answerAudio": "audio/standard-recording-265.mp3"
+          },
+          {
+           "type": "multiple_choice",
+           "prompt": "I’m not well",
+           "options": [
+            "နေမကောင်းဘူး",
+            "နေကောင်းလား",
+            "နေကောင်းပါတယ်",
+            "တာ့တာ"
+           ],
+           "answer": "နေမကောင်းဘူး",
+           "tiles": [
+            "နေ‌မကောင်းဘူး",
+            "နေကောင်းလား",
+            "နေကောင်းပါတယ်",
+            "တာ့တာ"
+           ],
+           "audio": "audio/standard-recording-266.mp3",
+           "answerAudio": "audio/standard-recording-266.mp3",
+           "tileAudio": {
+            "နေ‌မကောင်းဘူး": "audio/standard-recording-266.mp3",
+            "နေကောင်းလား": "audio/standard-recording-263.mp3",
+            "နေကောင်းပါတယ်": "audio/standard-recording-265.mp3",
+            "တာ့တာ": "audio/standard-recording-264.mp3"
+           }
+          }
+         ]
+        },
+        {
+         "id": "mh2w4m",
+         "title": "",
+         "exercises": [],
+         "legacyFallback": true
+        },
+        {
+         "id": "ll7y9q",
+         "title": "",
+         "exercises": [],
+         "legacyFallback": true
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "u1b",
@@ -630,28 +746,8 @@
         "house",
         "water"
        ],
-       "answer": "name"
-      },
-      {
-       "type": "word_bank",
-       "prompt": "How are you?",
-       "tiles": [
-        "လား",
-        "နေ",
-        "တယ်",
-        "ကောင်း"
-       ],
-       "answer": "နေ ကောင်း လား"
-      },
-      {
-       "type": "multiple_choice",
-       "prompt": "Reply “I’m fine”",
-       "options": [
-        "နေကောင်းပါတယ်",
-        "ကျေးဇူးပါ",
-        "မဟုတ်ဘူး"
-       ],
-       "answer": "နေကောင်းပါတယ်"
+       "answer": "name",
+       "section": 1
       },
       {
        "type": "type_answer",
@@ -662,14 +758,105 @@
         "it's not",
         "not so"
        ],
-       "hint": "The opposite of yes"
+       "hint": "The opposite of yes",
+       "section": 1
+      },
+      {
+       "type": "word_bank",
+       "prompt": "How are you?",
+       "tiles": [
+        "လား",
+        "နေ",
+        "တယ်",
+        "ကောင်း"
+       ],
+       "answer": "နေ ကောင်း လား",
+       "section": 2
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "Reply “I’m fine”",
+       "options": [
+        "နေကောင်းပါတယ်",
+        "ကျေးဇူးပါ",
+        "မဟုတ်ဘူး"
+       ],
+       "answer": "နေကောင်းပါတယ်",
+       "section": 3
       }
      ],
      "dialogue": {
       "title": "",
       "intro": "",
       "lines": []
-     }
+     },
+     "lessonGroups": [
+      {
+       "id": "gk37s0",
+       "sections": [
+        {
+         "id": "74n03i",
+         "title": "",
+         "exercises": [
+          {
+           "type": "multiple_choice",
+           "prompt": "What does နာမည် mean?",
+           "options": [
+            "name",
+            "house",
+            "water"
+           ],
+           "answer": "name"
+          },
+          {
+           "type": "type_answer",
+           "prompt": "In English: မဟုတ်ဘူး",
+           "answers": [
+            "no",
+            "it is not",
+            "it's not",
+            "not so"
+           ],
+           "hint": "The opposite of yes"
+          }
+         ]
+        },
+        {
+         "id": "kq017q",
+         "title": "",
+         "exercises": [
+          {
+           "type": "word_bank",
+           "prompt": "How are you?",
+           "tiles": [
+            "လား",
+            "နေ",
+            "တယ်",
+            "ကောင်း"
+           ],
+           "answer": "နေ ကောင်း လား"
+          }
+         ]
+        },
+        {
+         "id": "pobee3",
+         "title": "",
+         "exercises": [
+          {
+           "type": "multiple_choice",
+           "prompt": "Reply “I’m fine”",
+           "options": [
+            "နေကောင်းပါတယ်",
+            "ကျေးဇူးပါ",
+            "မဟုတ်ဘူး"
+           ],
+           "answer": "နေကောင်းပါတယ်"
+          }
+         ]
+        }
+       ]
+      }
+     ]
     }
    ]
   },
@@ -773,7 +960,18 @@
         "rice",
         "tea"
        ],
-       "answer": "water"
+       "answer": "water",
+       "section": 1
+      },
+      {
+       "type": "type_answer",
+       "prompt": "In English: ငါး",
+       "answers": [
+        "fish",
+        "five"
+       ],
+       "hint": "It swims, or it’s a number",
+       "section": 1
       },
       {
        "type": "multiple_choice",
@@ -783,7 +981,8 @@
         "လက်ဖက်ရည်",
         "ငါး"
        ],
-       "answer": "ထမင်း"
+       "answer": "ထမင်း",
+       "section": 2
       },
       {
        "type": "word_bank",
@@ -794,23 +993,80 @@
         "ရေ",
         "တယ်"
        ],
-       "answer": "ထမင်း စား တယ်"
-      },
-      {
-       "type": "type_answer",
-       "prompt": "In English: ငါး",
-       "answers": [
-        "fish",
-        "five"
-       ],
-       "hint": "It swims, or it’s a number"
+       "answer": "ထမင်း စား တယ်",
+       "section": 3
       }
      ],
      "dialogue": {
       "title": "",
       "intro": "",
       "lines": []
-     }
+     },
+     "lessonGroups": [
+      {
+       "id": "c9sbxv",
+       "sections": [
+        {
+         "id": "7bu8y8",
+         "title": "",
+         "exercises": [
+          {
+           "type": "multiple_choice",
+           "prompt": "What is ရေ?",
+           "options": [
+            "water",
+            "rice",
+            "tea"
+           ],
+           "answer": "water"
+          },
+          {
+           "type": "type_answer",
+           "prompt": "In English: ငါး",
+           "answers": [
+            "fish",
+            "five"
+           ],
+           "hint": "It swims, or it’s a number"
+          }
+         ]
+        },
+        {
+         "id": "jqqr3t",
+         "title": "",
+         "exercises": [
+          {
+           "type": "multiple_choice",
+           "prompt": "Which one is cooked rice?",
+           "options": [
+            "ထမင်း",
+            "လက်ဖက်ရည်",
+            "ငါး"
+           ],
+           "answer": "ထမင်း"
+          }
+         ]
+        },
+        {
+         "id": "v7emf5",
+         "title": "",
+         "exercises": [
+          {
+           "type": "word_bank",
+           "prompt": "I eat rice",
+           "tiles": [
+            "စား",
+            "ထမင်း",
+            "ရေ",
+            "တယ်"
+           ],
+           "answer": "ထမင်း စား တယ်"
+          }
+         ]
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "u2b",
@@ -849,7 +1105,19 @@
         "eat",
         "buy"
        ],
-       "answer": "drink"
+       "answer": "drink",
+       "section": 1
+      },
+      {
+       "type": "type_answer",
+       "prompt": "In English: ကောင်းတယ်",
+       "answers": [
+        "good",
+        "it's good",
+        "it is good"
+       ],
+       "hint": "A compliment",
+       "section": 1
       },
       {
        "type": "word_bank",
@@ -861,7 +1129,8 @@
         "သောက်",
         "တယ်"
        ],
-       "answer": "ရေ သောက် ချင် တယ်"
+       "answer": "ရေ သောက် ချင် တယ်",
+       "section": 2
       },
       {
        "type": "multiple_choice",
@@ -871,24 +1140,82 @@
         "ဘယ်မှာလဲ",
         "နေကောင်းလား"
        ],
-       "answer": "ဘယ်လောက်လဲ"
-      },
-      {
-       "type": "type_answer",
-       "prompt": "In English: ကောင်းတယ်",
-       "answers": [
-        "good",
-        "it's good",
-        "it is good"
-       ],
-       "hint": "A compliment"
+       "answer": "ဘယ်လောက်လဲ",
+       "section": 3
       }
      ],
      "dialogue": {
       "title": "",
       "intro": "",
       "lines": []
-     }
+     },
+     "lessonGroups": [
+      {
+       "id": "4qrqop",
+       "sections": [
+        {
+         "id": "05fx2h",
+         "title": "",
+         "exercises": [
+          {
+           "type": "multiple_choice",
+           "prompt": "What does သောက် mean?",
+           "options": [
+            "drink",
+            "eat",
+            "buy"
+           ],
+           "answer": "drink"
+          },
+          {
+           "type": "type_answer",
+           "prompt": "In English: ကောင်းတယ်",
+           "answers": [
+            "good",
+            "it's good",
+            "it is good"
+           ],
+           "hint": "A compliment"
+          }
+         ]
+        },
+        {
+         "id": "tbw45z",
+         "title": "",
+         "exercises": [
+          {
+           "type": "word_bank",
+           "prompt": "I want to drink water",
+           "tiles": [
+            "ချင်",
+            "ရေ",
+            "စား",
+            "သောက်",
+            "တယ်"
+           ],
+           "answer": "ရေ သောက် ချင် တယ်"
+          }
+         ]
+        },
+        {
+         "id": "4pp7dd",
+         "title": "",
+         "exercises": [
+          {
+           "type": "multiple_choice",
+           "prompt": "Ask “How much?”",
+           "options": [
+            "ဘယ်လောက်လဲ",
+            "ဘယ်မှာလဲ",
+            "နေကောင်းလား"
+           ],
+           "answer": "ဘယ်လောက်လဲ"
+          }
+         ]
+        }
+       ]
+      }
+     ]
     }
    ]
   }
@@ -901,38 +1228,33 @@
      "char": "က",
      "ipa": "/ka̰/",
      "roman": "ka.",
-     "example": "ကား",
-     "meaning": "car",
      "mlish": "kah",
-     "akari": "ka̰"
+     "akari": "ka̰",
+     "examples": "ကား = car"
     },
     {
      "char": "ခ",
      "ipa": "/kʰa̰/",
      "roman": "kha",
-     "example": "ခွေး",
-     "meaning": "dog"
+     "examples": "ခွေး = dog"
     },
     {
      "char": "ဂ",
      "ipa": "/ɡa̰/",
      "roman": "ga",
-     "example": "ဂီတ",
-     "meaning": "music"
+     "examples": "ဂီတ = music"
     },
     {
      "char": "ဃ",
      "ipa": "/ɡa̰/",
      "roman": "ga",
-     "example": "ဃကြီး",
-     "meaning": "the letter’s name, ga gyi"
+     "examples": "ဃကြီး = the letter’s name, ga gyi"
     },
     {
      "char": "င",
      "ipa": "/ŋa̰/",
      "roman": "nga",
-     "example": "ငါး",
-     "meaning": "fish"
+     "examples": "ငါး = fish"
     }
    ]
   },
@@ -943,36 +1265,31 @@
      "char": "စ",
      "ipa": "/sa̰/",
      "roman": "sa",
-     "example": "စာ",
-     "meaning": "writing"
+     "examples": "စာ = writing"
     },
     {
      "char": "ဆ",
      "ipa": "/sʰa̰/",
      "roman": "hsa",
-     "example": "ဆား",
-     "meaning": "salt"
+     "examples": "ဆား = salt"
     },
     {
      "char": "ဇ",
      "ipa": "/za̰/",
      "roman": "za",
-     "example": "ဇွန်း",
-     "meaning": "spoon"
+     "examples": "ဇွန်း = spoon"
     },
     {
      "char": "ဈ",
      "ipa": "/za̰/",
      "roman": "za",
-     "example": "ဈေး",
-     "meaning": "market"
+     "examples": "ဈေး = market"
     },
     {
      "char": "ည",
      "ipa": "/ɲa̰/",
      "roman": "nya",
-     "example": "ည",
-     "meaning": "night"
+     "examples": "ည = night"
     }
    ]
   },
@@ -983,36 +1300,31 @@
      "char": "အာ",
      "ipa": "/ʔà/",
      "roman": "a",
-     "example": "စာ",
-     "meaning": "writing"
+     "examples": "စာ = writing"
     },
     {
      "char": "အီ",
      "ipa": "/ʔì/",
      "roman": "i",
-     "example": "ဆီ",
-     "meaning": "oil"
+     "examples": "ဆီ = oil"
     },
     {
      "char": "အူ",
      "ipa": "/ʔù/",
      "roman": "u",
-     "example": "လူ",
-     "meaning": "person"
+     "examples": "လူ = person"
     },
     {
      "char": "အေ",
      "ipa": "/ʔè/",
      "roman": "ei",
-     "example": "နေ",
-     "meaning": "sun"
+     "examples": "နေ = sun"
     },
     {
      "char": "အဲ",
      "ipa": "/ʔɛ́/",
      "roman": "e:",
-     "example": "ပဲ",
-     "meaning": "bean"
+     "examples": "ပဲ = bean"
     }
    ]
   }
