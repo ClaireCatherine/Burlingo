@@ -278,8 +278,10 @@ function showHeartInfo(){
   roll();save();
   const max=maxHearts(),missing=Math.max(0,max-P.hearts);
   const step=Math.max(1,S.heartMinutes)*6e4;
-  const untilNext=missing?Math.max(0,P.heartAt+step-Date.now()):0;
-  const untilFull=missing?untilNext+(missing-1)*step:0;
+  const now=Date.now(),midnight=new Date(now);midnight.setHours(24,0,0,0);
+  const untilMidnight=midnight.getTime()-now;
+  const untilNext=missing?Math.min(untilMidnight,Math.max(0,P.heartAt+step-now)):0;
+  const untilFull=missing?Math.min(untilMidnight,Math.max(0,P.heartAt+step-now)+(missing-1)*step):0;
   $('#sheet').innerHTML=`<div id="card" class="menu"><h2>❤️ Hearts: ${P.hearts} / ${max}</h2>${missing
     ?`<p>Next heart in <b>${durationText(untilNext)}</b>.</p><p>Full hearts in <b>${durationText(untilFull)}</b>.</p>`
     :'<p>Your hearts are full.</p>'}<button data-shut>Close</button></div>`;
@@ -619,10 +621,11 @@ async function restore(text){
 }
 async function reset(){
   if(!await ask('Reset progress?','Lesson progress and hearts on this phone will be reset. Your current streak and streak calendar will be kept.',['Reset'],'danger'))return;
-  if(!await ask('Are you sure?','This can’t be undone. Copy your code first if you might want it back.',['Erase everything'],'danger'))return;
+  if(!await ask('Are you sure?','This can’t be undone. Copy your code first if you might want it back.',['Reset progress'],'danger'))return;
   roll();
   const keep={streak:P.streak,day:P.day,activity:P.activity||{}};
-  try{localStorage.setItem('lingo',JSON.stringify({...fresh(),...keep}))}catch{}
+  try{localStorage.setItem('lingo',JSON.stringify({...fresh(),...keep}))}
+  catch{return toast('Couldn’t reset progress. Please check your browser storage.')}
   location.reload();
 }
 
