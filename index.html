@@ -161,6 +161,16 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 #skipq{min-width:92px}
 .menu .chips button{display:inline-block;width:auto;margin:0}
 .read-choice{display:inline-flex;align-items:center;gap:4px}
+.streak-trigger{padding:0 4px;border:0;border-radius:8px;background:transparent;font-size:inherit}
+.streak-calendar{width:min(360px,92vw);margin:8vh auto auto;padding:18px;border:2px solid var(--line);border-radius:20px;background:var(--bg);box-shadow:0 8px 32px #0005}
+.streak-calendar h2{margin:6px 0}
+.calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.calendar-grid span,.calendar-grid b{display:grid;place-items:center;min-height:38px}
+.calendar-grid span{border-radius:50%;font-size:14px}
+.calendar-grid .active-day{background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g);font-weight:900}
+.calendar-grid .today{outline:2px solid var(--g)}
+.calendar-note{font-size:14px}
 .about{margin-top:18px;border-top:2px solid var(--line)}
 .about a{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;padding:10px;border-bottom:5px solid #0004;border-radius:16px;color:#fff;text-decoration:none;font-weight:900}
 .yt{background:#e62117}
@@ -173,7 +183,7 @@ button:has(> .spk){display:inline-flex;align-items:center;justify-content:center
 </style>
 </head>
 <body>
-<header><span>🔥 <span id="st">0</span></span><button data-hearts>❤️ <span class="hp">10</span></button><button data-gear aria-label="Settings">⚙️</button></header>
+<header><button class="streak-trigger" data-streak aria-label="Open streak calendar">🔥 <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time">❤️ <span class="hp">10</span></button><button data-gear aria-label="Settings">⚙️</button></header>
 <main id="m">Loading lessons…</main>
 <nav><button data-tab="learn">🏠<br>Lessons</button><button data-tab="script">က<br>Script</button><button data-tab="review">🔁<br>Revision</button></nav>
 
@@ -219,6 +229,14 @@ let S={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMist
 const fresh=()=>({streak:0,day:'',hearts:S.maxHearts,heartDay:'',done:{},skip:{},skill:{},weak:{},sec:{},heartAt:0,prefs:{theme:'light',color:'blue',size:'17',read:''}});
 let P=fresh();
 try{Object.assign(P,JSON.parse(localStorage.getItem('lingo')))}catch{}
+P.activity||={};
+if(P.day&&P.streak&&!Object.keys(P.activity).length){
+  const [year,month,date]=P.day.split('-').map(Number),start=new Date(year,month-1,date);
+  for(let i=0;i<Math.max(0,+P.streak||0);i++){
+    const day=new Date(start);day.setDate(day.getDate()-i);
+    P.activity[`${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`]=1;
+  }
+}
 const maxHearts=()=>Math.max(10,S.maxHearts);
 const heartWait=()=>Math.max(1,Math.ceil((P.heartAt+S.heartMinutes*6e4-Date.now())/6e4));
 function roll(){
@@ -247,9 +265,41 @@ function touchStreak(){
   else if(diff===1)P.streak=Math.max(0,+P.streak||0)+1;
   else P.streak=1;
   P.day=today;
+  P.activity||={};
+  P.activity[today]=1;
   save();
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.id);toast.id=setTimeout(()=>e.hidden=true,3500)}
+const durationText=ms=>{
+  const mins=Math.max(0,Math.ceil(ms/6e4)),hours=Math.floor(mins/60),left=mins%60;
+  return hours?`${hours} hr${hours===1?'':'s'}${left?` ${left} min`:''}`:`${mins} min`;
+};
+function showHeartInfo(){
+  roll();save();
+  const max=maxHearts(),missing=Math.max(0,max-P.hearts);
+  const step=Math.max(1,S.heartMinutes)*6e4;
+  const untilNext=missing?Math.max(0,P.heartAt+step-Date.now()):0;
+  const untilFull=missing?untilNext+(missing-1)*step:0;
+  $('#sheet').innerHTML=`<div id="card" class="menu"><h2>❤️ Hearts: ${P.hearts} / ${max}</h2>${missing
+    ?`<p>Next heart in <b>${durationText(untilNext)}</b>.</p><p>Full hearts in <b>${durationText(untilFull)}</b>.</p>`
+    :'<p>Your hearts are full.</p>'}<button data-shut>Close</button></div>`;
+  $('#sheet').hidden=false;
+}
+let streakMonthOffset=0;
+function showStreakCalendar(){
+  const now=new Date(),month=new Date(now.getFullYear(),now.getMonth()+streakMonthOffset,1);
+  const year=month.getFullYear(),monthIndex=month.getMonth(),today=dayKey();
+  const count=new Date(year,monthIndex+1,0).getDate(),first=(month.getDay()+6)%7;
+  const keyFor=date=>`${year}-${String(monthIndex+1).padStart(2,'0')}-${String(date).padStart(2,'0')}`;
+  const cells=Array(first).fill('<span aria-hidden="true"></span>');
+  for(let date=1;date<=count;date++){
+    const key=keyFor(date),active=!!P.activity?.[key],classes=[active?'active-day':'',key===today?'today':''].filter(Boolean).join(' ');
+    cells.push(`<span class="${classes}"${active?' aria-label="'+date+' studied"':''}>${date}</span>`);
+  }
+  const streak=activeStreak();
+  $('#sheet').innerHTML=`<div class="streak-calendar"><div class="calendar-nav"><button data-month="-1" aria-label="Previous month">‹</button><h2>${month.toLocaleString(undefined,{month:'long',year:'numeric'})}</h2><button data-month="1" aria-label="Next month"${streakMonthOffset>=0?' disabled':''}>›</button></div><p>🔥 <b>${streak} day${streak===1?'':'s'}</b> current streak</p><div class="calendar-grid">${['M','T','W','T','F','S','S'].map(day=>`<b>${day}</b>`).join('')}${cells.join('')}</div><p class="calendar-note">${P.activity?.[today]?'You studied today—keep it going!':'Complete a lesson or script practice today to continue your streak.'}</p><button data-shut>Close</button></div>`;
+  $('#sheet').hidden=false;
+}
 
 /* HOOK: swap in your own sounds or animations here ('correct', 'wrong', 'complete') */
 function fx(name){
@@ -568,9 +618,11 @@ async function restore(text){
   P={...fresh(),...o};$('#sheet').hidden=true;render();toast('Progress restored.');
 }
 async function reset(){
-  if(!await ask('Reset progress?','Streak, hearts and lessons on this phone will be erased.',['Reset'],'danger'))return;
+  if(!await ask('Reset progress?','Lesson progress and hearts on this phone will be reset. Your current streak and streak calendar will be kept.',['Reset'],'danger'))return;
   if(!await ask('Are you sure?','This can’t be undone. Copy your code first if you might want it back.',['Erase everything'],'danger'))return;
-  try{localStorage.setItem('lingo',JSON.stringify(fresh()))}catch{}
+  roll();
+  const keep={streak:P.streak,day:P.day,activity:P.activity||{}};
+  try{localStorage.setItem('lingo',JSON.stringify({...fresh(),...keep}))}catch{}
   location.reload();
 }
 
@@ -718,6 +770,8 @@ document.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.tab){tab=d.tab;render();scrollTo(0,0)}
+  else if('streak' in d){streakMonthOffset=0;showStreakCalendar()}
+  else if(d.month){streakMonthOffset=Math.min(0,streakMonthOffset+(+d.month));showStreakCalendar()}
   else if(d.node)popover(b);
   else if(d.act){
     const p=$('#pop'),l=D.units[p.dataset.i].lessons[p.dataset.j];closePop();
@@ -733,7 +787,7 @@ document.onclick=e=>{
   else if(d.m)pairTap(b);
   else if('skipq' in d)skipQ();
   else if('gear' in d)settings();
-  else if('hearts' in d)toast(P.hearts>=maxHearts()?'Your hearts are full.':`Next heart in ${heartWait()} min.`);
+  else if('hearts' in d)showHeartInfo();
   else if(d.pref){const [k,v]=d.pref.split(':');P.prefs[k]=v;applyPrefs();save();settings();refresh()}
   else if(d.color){P.prefs.color=d.color;applyPrefs();save();settings()}
   else if('read' in d){P.prefs.read=d.read;save();settings();refresh()}
