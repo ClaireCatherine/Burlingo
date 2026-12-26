@@ -922,9 +922,11 @@
     {
      "char": "က",
      "ipa": "/ka̰/",
-     "roman": "ka",
+     "roman": "ka.",
      "example": "ကား",
-     "meaning": "car"
+     "meaning": "car",
+     "mlish": "kah",
+     "akari": "ka̰"
     },
     {
      "char": "ခ",
