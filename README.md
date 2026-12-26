@@ -29,7 +29,9 @@ In tips and script examples, use `**bold**`, `*italic*` or `_italic_`,
 `__underline__`, `~~strikethrough~~`, and `||spoiler||`. Styles can be nested;
 put a backslash before a formatting symbol to show it literally. Start a line
 with `# `, `## `, or `### ` for a heading, or `-# ` for smaller text.
-The existing formatting buttons remain available.
+The formatting buttons remain available. Basic HTML formatting tags such as
+`<b>`, `<i>`, `<u>`, `<mark>`, `<h1>`, and `<br>` are also supported without
+attributes; other HTML is displayed as text.
 
 Older lesson data is grouped into one lesson per unit when opened in the editor.
 Its three existing sections and learner progress are preserved. Previously empty

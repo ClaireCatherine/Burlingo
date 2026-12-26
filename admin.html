@@ -65,6 +65,7 @@ summary img,.grid img{width:28px;height:28px;object-fit:contain;vertical-align:m
 input[type=checkbox]{display:inline;flex:none;width:22px;height:22px;padding:0;margin:0 8px 0 0;vertical-align:middle}
 .line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
 .tips{width:100%;max-width:480px;text-align:left;font-weight:500}
+.tips b,.tips strong,.script-example-preview b,.script-example-preview strong{font-weight:900}
 .tips .x{float:right}
 .tips .small{font-size:14px}
 .tips .big{font-size:23px;line-height:1.75}
@@ -245,7 +246,7 @@ function field(o,n,k,kind){
   if(k==='direction')return `<label>Translation direction<select ${at}><option value="en-my"${v!=='my-en'?' selected':''}>English to Burmese</option><option value="my-en"${v==='my-en'?' selected':''}>Burmese to English</option></select></label>`;
   if(kind==='letters'&&k==='examples'){
     const examples=String(v||[o.example,o.meaning].filter(Boolean).join(' = '));
-    return `<div class="f"><label>${LABEL.examples}<textarea ${at} rows="4" placeholder="Add Burmese and English examples. Put each example on a new line.">${esc(examples)}</textarea></label><div class="script-example-tools" aria-label="Example formatting">${MARKS.map(([tag,label])=>`<button type="button" data-mk="${tag}" aria-label="Apply ${tag==='b'?'bold':tag==='i'?'italic':tag==='u'?'underline':tag==='y'?'yellow highlight':tag==='g'?'green highlight':tag==='bl'?'blue highlight':tag==='p'?'purple highlight':'red text'}" title="${tag}">${label}</button>`).join('')}</div><small>Select text in the field, then choose a style. Use a new line for each example.</small><div class="script-example-preview" data-example-preview="${n}">${rich(examples)}</div></div>`;
+    return `<div class="f"><label>${LABEL.examples}<textarea ${at} rows="4" placeholder="Add Burmese and English examples. Put each example on a new line.">${esc(examples)}</textarea></label><div class="script-example-tools" aria-label="Example formatting">${MARKS.map(([tag,label])=>`<button type="button" data-mk="${tag}" aria-label="Apply ${MARK_NAMES[tag]}" title="${MARK_NAMES[tag]}">${label}</button>`).join('')}</div><small>Select text in the field, then choose a style. Use a new line for each example.</small><div class="script-example-preview" data-example-preview="${n}">${rich(examples)}</div></div>`;
   }
   if(k==='pairs')return `<label>${LABEL.pairs}<textarea ${at}>${esc((o.pairs||[]).map(x=>x.join(' = ')).join('\n'))}</textarea></label>`;
   if(k==='img')return `<div class="f">${LABEL.img}<input ${at} value="${esc(v)}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`;
@@ -370,7 +371,8 @@ function block(b){
 }
 const tipsOpen=new WeakSet(),dlgOpen=new WeakSet(),readsOpen=new WeakSet();
 const TIP_NEW={text:()=>({type:'text',size:'normal',text:''}),table:()=>({type:'table',header:true,rows:[['',''],['','']]}),example:()=>({type:'example',my:'',roman:'',meaning:'',audio:''})};
-const MARKS=[['b','<b>B</b>'],['i','<i>I</i>'],['u','<u>U</u>'],['r','<span class="r">Red</span>'],['y','🟨'],['g','🟩'],['bl','🟦'],['p','🟪']];
+const MARKS=[['b','<b>B</b>'],['i','<i>I</i>'],['u','<u>U</u>'],['r','🟥'],['y','🟨'],['g','🟩'],['bl','🟦'],['p','🟪']];
+const MARK_NAMES={b:'bold',i:'italic',u:'underline',r:'red text',y:'yellow highlight',g:'green highlight',bl:'blue highlight',p:'purple highlight'};
 function tipField(b,n,k){
   const at=f=>`data-tn="${n}" data-bk="${k}" data-tf="${f}"`;
   const chk=(f,label)=>`<label><input type="checkbox" ${at(f)}${b[f]?' checked':''}>${label}</label>`;
@@ -386,8 +388,8 @@ function tipsUI(l,n){
   return `<details data-tp="${n}"${tipsOpen.has(l)?' open':''}><summary><span>📝 Tips (${list.length})</span></summary>
 <details><summary><span>Formatting shortcuts</span></summary>
 <p>**bold**, *italic* or _italic_, __underline__, ~~strikethrough~~, ||spoiler||. Combine styles, such as ***bold italic***. Add \\ before a symbol to show it literally.</p>
-<p>Start a line with #, ## or ### and a space for headings, or -# and a space for smaller text. You can also use the formatting buttons.</p></details>
-<div class="bar">${MARKS.map(([k,label])=>`<button data-mk="${k}">${label}</button>`).join('')}</div>
+<p>Start a line with #, ## or ### and a space for headings, or -# and a space for smaller text. Basic HTML formatting tags without attributes also work.</p></details>
+<div class="bar">${MARKS.map(([k,label])=>`<button type="button" data-mk="${k}" aria-label="Apply ${MARK_NAMES[k]}" title="${MARK_NAMES[k]}">${label}</button>`).join('')}</div>
 ${list.map((b,k)=>tipField(b,n,k)).join('')}
 <div class="au">${Object.keys(TIP_NEW).map(kind=>`<button data-a="tadd" data-n="${n}" data-bk="${kind}">+ ${kind}</button>`).join('')}</div>
 <p>Preview</p><div class="tips pv">${list.map(block).join('')}</div></details>`;

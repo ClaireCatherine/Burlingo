@@ -7,6 +7,16 @@ function rich(text, highlights) {
     '__': ['<u>', '</u>'], '~~': ['<s>', '</s>'],
     '||': ['<button type="button" class="rich-spoiler" data-spoiler aria-label="Reveal spoiler" aria-pressed="false"><span aria-hidden="true">', '</span></button>']
   };
+  const htmlTags = {
+    b: ['<b>', '</b>'], strong: ['<strong>', '</strong>'],
+    i: ['<i>', '</i>'], em: ['<em>', '</em>'], u: ['<u>', '</u>'],
+    s: ['<s>', '</s>'], del: ['<del>', '</del>'], strike: ['<s>', '</s>'],
+    mark: ['<mark>', '</mark>'], small: ['<small>', '</small>'],
+    sub: ['<sub>', '</sub>'], sup: ['<sup>', '</sup>'],
+    h1: ['<span class="rich-heading-1">', '</span>'],
+    h2: ['<span class="rich-heading-2">', '</span>'],
+    h3: ['<span class="rich-heading-3">', '</span>']
+  };
   const markers = ['**', '__', '~~', '||', '*', '_'];
   const plain = value => {
     const parts = pattern ? value.split(pattern) : [value];
@@ -15,6 +25,7 @@ function rich(text, highlights) {
   const render = nodes => nodes.map(node => {
     if (node.text != null) return plain(node.text);
     if (node.legacy) return TAGS[node.legacy][node.closing ? 1 : 0];
+    if (node.html) return node.html === 'br' ? '<br>' : htmlTags[node.html][node.closing ? 1 : 0];
     const content = render(node.children);
     return node.closed ? styles[node.marker][0] + content + styles[node.marker][1] : esc(node.marker) + content;
   }).join('');
@@ -39,6 +50,10 @@ function rich(text, highlights) {
       const legacy = line.slice(i).match(/^\[(\/?)(bl|b|i|u|r|y|g|p)\]/);
       if (legacy) {
         current.children.push({ legacy: legacy[2], closing: !!legacy[1] }); i += legacy[0].length; continue;
+      }
+      const html = line.slice(i).match(/^<(\/?)(b|strong|i|em|u|s|del|strike|mark|small|sub|sup|h1|h2|h3|br)\s*(\/?)>/i);
+      if (html && !(html[2].toLowerCase() === 'br' && html[1]) && !(html[3] && html[2].toLowerCase() !== 'br')) {
+        current.children.push({ html: html[2].toLowerCase(), closing: !!html[1] }); i += html[0].length; continue;
       }
       const marker = markers.find(value => line.startsWith(value, i) && i + value.length < line.length && !/\s/.test(line[i + value.length]));
       if (marker && stack.length < 33) {

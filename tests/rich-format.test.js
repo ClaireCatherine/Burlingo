@@ -19,6 +19,13 @@ for (const file of ['admin.html', 'index.html']) {
     assert.equal(rich('***bold italic*** __**underline bold**__'),
       '<b><i>bold italic</i></b> <u><b>underline bold</b></u>');
     assert.equal(rich('[i]**bold**[/i]'), '<i><b>bold</b></i>');
+    assert.equal(rich('A <b>bold</b> <i>italic</i> <u>underlined</u> <br> line'),
+      'A <b>bold</b> <i>italic</i> <u>underlined</u> <br> line');
+    assert.equal(rich('<strong>**both**</strong> <H2>Title</H2>'),
+      '<strong><b>both</b></strong> <span class="rich-heading-2">Title</span>');
+    assert.equal(rich('[b]rude[/b]'), '<b>rude</b>');
+    assert.equal(rich('<img src=x onerror=alert(1)> <b onclick=alert(1)>'),
+      '&#60;img src=x onerror=alert(1)&#62; &#60;b onclick=alert(1)&#62;');
     assert.equal(rich('**x**\n**unfinished'), '<b>x</b><br>**unfinished');
     assert.equal(rich('**bold**', ['bold']), '<b><mark data-say="bold">bold</mark></b>');
     assert.equal(rich('**<script>**'), '<b>&#60;script&#62;</b>');
