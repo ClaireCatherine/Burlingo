@@ -24,8 +24,8 @@
 <meta name="twitter:image" content="https://clairecatherine.github.io/Burlingo/burlingo-link-logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
 <style>
-:root{--g:#01579B;--gd:#014477;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}}
+:root{--g:#01579B;--gd:#014477;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5;--progress:#9a5700}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f;--progress:#ffd05a}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.85 Nunito,"Noto Sans Myanmar",sans-serif;text-align:center}
@@ -79,7 +79,6 @@ svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .node{position:relative;display:flex;align-items:center;justify-content:center;color:#fff}
 .node img{width:52px;height:52px;object-fit:contain}
 .done{background:#ffc800;border-color:#cd9a00}
-.open{box-shadow:0 0 0 6px var(--bg),0 0 0 11px color-mix(in srgb,var(--g) 40%,transparent)}
 .skip{background:var(--bg);border:4px dashed var(--g);color:var(--gd)}
 .lock{filter:grayscale(1);opacity:.7}
 .badge{position:absolute;right:-6px;bottom:-8px;width:30px;height:30px;border:2px solid var(--line);border-radius:50%;background:var(--bg);color:var(--gd);font:900 14px/26px Nunito,sans-serif}
@@ -144,11 +143,11 @@ mark.p{background:#ffd0e6}
 .review-start{margin-top:16px;text-align:center}
 .review-start p{margin:0 0 8px;font-size:.85em}
 .lsn{display:inline-flex;align-items:center;justify-content:center;margin:4px auto 10px;padding:10px 14px;min-width:0}
-:root[data-theme=dark]{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}
-:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f;--progress:#ffd05a}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5;--progress:#9a5700}
 ruby{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 5px;ruby-align:center}
 rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin-bottom:3px;padding:0 2px;color:#8a9aa5;white-space:nowrap}
-.ring{display:block;width:104px;height:104px;margin:0 auto 6px;padding:7px;border-radius:50%;background:conic-gradient(var(--g) var(--p),var(--line) 0)}
+.ring{display:block;width:104px;height:104px;margin:0 auto 6px;padding:7px;border-radius:50%;background:conic-gradient(var(--progress) var(--p),var(--line) 0)}
 .ring .node{margin:0}
 .ask{display:flex;align-items:flex-end;gap:8px;margin-bottom:16px;text-align:left}
 .bunny{font-size:54px;line-height:1}
@@ -377,7 +376,8 @@ function learn(){
       if(s!=='lock')locked=false;
       if(s!=='done')left=true;
       const pct=s==='done'?100:Math.min(100,100*(P.sec[l.id]||0)/secCount(l));
-      return `<div><span class="ring" style="--p:${pct}%"><button class="node ${s}" data-node="${i},${j}" data-s="${s}" aria-label="${esc(l.title)}, ${{done:'completed',skip:'skipped',open:'current',lock:'locked'}[s]}">${icon(l.icon||def)}<i class="badge">${{done:'✓',skip:'⏭',open:'',lock:'🔒'}[s]}</i></button></span>${esc(l.title)}${s==='skip'?'<br><small>Skipped</small>':''}</div>`;
+      const progress=s==='open'?`, ${Math.min(P.sec[l.id]||0,secCount(l))} of ${secCount(l)} sections completed`:'';
+      return `<div><span class="ring" style="--p:${pct}%"><button class="node ${s}" data-node="${i},${j}" data-s="${s}" aria-label="${esc(l.title)}, ${{done:'completed',skip:'skipped',open:'current',lock:'locked'}[s]}${progress}">${icon(l.icon||def)}<i class="badge">${{done:'✓',skip:'⏭',open:'',lock:'🔒'}[s]}</i></button></span>${esc(l.title)}${s==='skip'?'<br><small>Skipped</small>':''}</div>`;
     }).join('');
     const btn=S.allowJump&&left?`<button data-jump="${i}" data-lock="${locked?1:''}">${locked?'Jump here':'Test out'}</button>`:'';
     return `<div class="unit"><span class="ui">${icon(u.icon||'📘')}</span><div><small>Unit ${i+1}</small>${esc(u.title)}</div>${btn}</div><div class="row">${nodes}</div>`;
