@@ -1,6 +1,9 @@
 # Burlingo
 ​A retro Duolingo-style Burmese language learning site with a built-in mobile lesson editor.
 
+Learners can open the book icon to search all Word Bank entries by Burmese,
+meaning, or reading and play their audio.
+
 In the editor, Lessons is organized as **Skill → Unit → Lesson → Section → Exercise**.
 Open an item to edit it, use the breadcrumbs or browser Back to return, and add
 as many sections to a lesson as needed. Word Bank, Script and Rules each have

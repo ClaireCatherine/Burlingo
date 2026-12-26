@@ -178,6 +178,18 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .social-logo{display:flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;overflow:hidden;border-radius:6px;background:#fff}
 .social-logo img{flex:none;width:26px;height:26px;object-fit:contain}
 .social-logo img.discord-logo{width:42px;height:42px}
+.dictionary{width:100%;max-width:480px;margin:0 auto;padding:16px;text-align:left}
+.dictionary-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dictionary-head h2{margin:0}
+.dictionary-search{display:flex;gap:8px;margin:12px 0}
+.dictionary-search input{flex:1;min-width:0}
+.dictionary-search button{flex:none}
+.dictionary-entry{margin:10px 0;padding:12px;border:2px solid var(--line);border-radius:14px}
+.dictionary-word{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:1.15em}
+.dictionary-word strong{min-width:0;overflow-wrap:anywhere}
+.dictionary-entry p{margin:4px 0;line-height:1.5;overflow-wrap:anywhere}
+.dictionary-reading{font-size:.85em}
+.dictionary-count{font-size:.85em}
 .spk{display:block;width:24px;height:24px;object-fit:contain}
 .lsn .spk{width:46px;height:46px}
 #msg .spk{width:20px;height:20px}
@@ -185,7 +197,7 @@ button:has(> .spk){display:inline-flex;align-items:center;justify-content:center
 </style>
 </head>
 <body>
-<header><button class="streak-trigger" data-streak aria-label="Open streak calendar">🔥 <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time">❤️ <span class="hp">10</span></button><button data-gear aria-label="Settings">⚙️</button></header>
+<header><button data-dictionary aria-label="Open dictionary">📖</button><button class="streak-trigger" data-streak aria-label="Open streak calendar">🔥 <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time">❤️ <span class="hp">10</span></button><button data-gear aria-label="Settings">⚙️</button></header>
 <main id="m">Loading lessons…</main>
 <nav><button data-tab="learn">🏠<br>Lessons</button><button data-tab="script">က<br>Script</button><button data-tab="review">🔁<br>Revision</button></nav>
 
@@ -526,6 +538,28 @@ function say(text,path,asked){
   clip=new Audio(path);
   clip.play().catch(e=>{if(e.name!=='AbortError')tts()});
 }
+function dictionaryResults(query=''){
+  const term=query.normalize('NFC').toLocaleLowerCase().trim();
+  const entries=(D.mediaBank||[]).map((entry,index)=>({entry,index})).filter(({entry})=>
+    !term||['text','gloss','roman','ipa','mlish','akari'].some(key=>String(entry[key]||'').normalize('NFC').toLocaleLowerCase().includes(term)));
+  $('#dictionaryCount').textContent=`${entries.length} ${entries.length===1?'entry':'entries'}`;
+  $('#dictionaryResults').innerHTML=entries.length?entries.map(({entry,index})=>`<article class="dictionary-entry">
+    <div class="dictionary-word"><strong lang="my">${esc(entry.text)}</strong><button type="button" data-dictionary-play="${index}" aria-label="Play ${esc(entry.text)}">${spk()}</button></div>
+    <p>${esc(entry.gloss||'Meaning not added yet.')}</p>
+    ${[['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s Romanization']].filter(([key])=>entry[key]).map(([key,label])=>`<p class="dictionary-reading"><b>${label}:</b> ${esc(entry[key])}</p>`).join('')}
+  </article>`).join(''):'<p>No words found.</p>';
+}
+function showDictionary(){
+  const sh=$('#sheet');
+  sh.innerHTML=`<div class="dictionary"><div class="dictionary-head"><h2>📖 Dictionary</h2><button type="button" data-shut aria-label="Close dictionary">✕</button></div>
+    <form class="dictionary-search" role="search"><input id="dictionarySearch" type="search" aria-label="Search dictionary" placeholder="Search Burmese or English" autocomplete="off"><button type="submit">Search</button></form>
+    <div id="dictionaryCount" class="dictionary-count" aria-live="polite"></div><div id="dictionaryResults"></div></div>`;
+  sh.hidden=false;sh.scrollTop=0;
+  const input=$('#dictionarySearch');
+  input.oninput=()=>dictionaryResults(input.value);
+  sh.querySelector('form').onsubmit=e=>{e.preventDefault();dictionaryResults(input.value)};
+  dictionaryResults();
+}
 function show(c){
   const s=$('#sheet');
   const examples=String(c.examples??[c.example,c.meaning].filter(Boolean).join(' = '));
@@ -784,6 +818,8 @@ document.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.tab){tab=d.tab;render();scrollTo(0,0)}
+  else if('dictionary' in d){if(D)showDictionary();else toast('Lessons are still loading.')}
+  else if('dictionaryPlay' in d){const entry=D.mediaBank[+d.dictionaryPlay];if(entry)say(entry.text,entry.audio,true)}
   else if('streak' in d){streakMonthOffset=0;showStreakCalendar()}
   else if(d.month){streakMonthOffset=Math.min(0,streakMonthOffset+(+d.month));showStreakCalendar()}
   else if(d.node)popover(b);
