@@ -18,7 +18,7 @@
 .theme input[type=checkbox]:checked::after{left:25px}
 .palette{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin:0 auto 8px}
 .palette button{min-height:34px;padding:3px 9px;font-size:13px}
-.palette button[aria-pressed=true]{background:var(--g);border-color:var(--gd);color:#fff}
+.palette button[aria-pressed=true]{background:var(--g);border-color:var(--gd);color:var(--on-g,#fff)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;padding:12px 12px 120px;background:var(--bg);color:var(--ink);font:700 15px/1.8 Nunito,"Noto Sans Myanmar",sans-serif}
@@ -33,7 +33,7 @@ input,textarea,select{display:block;width:100%;font:inherit;color:inherit;backgr
 textarea{min-height:96px}
 button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:6px 12px;min-height:42px}
 .add{width:100%;border-style:dashed}
-.go{background:var(--g);border-color:var(--gd);color:#fff;font-weight:900}
+.go{background:var(--g);border-color:var(--gd);color:var(--on-g,#fff);font-weight:900}
 footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;gap:8px;padding:10px;background:var(--bar);backdrop-filter:blur(8px);border-top:2px solid var(--line)}
 footer button{flex:1}
 dialog{width:min(440px,calc(100% - 24px));border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);color:var(--ink);font:inherit}
@@ -55,7 +55,7 @@ nav button{white-space:nowrap}
 .edit-tools input{min-height:44px}
 .edit-tools .au button{flex:1}
 #searchEmpty{padding:12px;border:1px dashed var(--line);border-radius:12px;text-align:center}
-.on{background:var(--g);border-color:var(--gd);color:#fff}
+.on{background:var(--g);border-color:var(--gd);color:var(--on-g,#fff)}
 .f{margin:10px 0}
 .au{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
@@ -679,7 +679,7 @@ async function upload(f,inp){
 /* ---------- settings and messages ---------- */
 const COLORS={
   blue:{label:'Blue',value:'#01579B',dark:'#014477'},
-  yellow:{label:'Yellow',value:'#FF6F00',dark:'#C45100'},
+  yellow:{label:'Yellow',value:'#FFDC3C',dark:'#806400',ink:'#302600'},
   green:{label:'Green',value:'#2E7D32',dark:'#205923'},
   orange:{label:'Orange',value:'#EF6C00',dark:'#BF5500'},
   purple:{label:'Purple',value:'#5E35B1',dark:'#45268A'},
@@ -691,6 +691,7 @@ const applyEditorColor=name=>{
   const [key,color]=Object.entries(COLORS).find(([key])=>key===name)||['blue',COLORS.blue];
   root.style.setProperty('--g',color.value);
   root.style.setProperty('--gd',color.dark);
+  root.style.setProperty('--on-g',color.ink||'#fff');
   $('#palette').innerHTML=Object.entries(COLORS).map(([id,item])=>`<button type="button" data-color="${id}" aria-pressed="${id===key}">${item.label}</button>`).join('');
 };
 const theme=t=>{root.dataset.theme=t;sw.checked=t==='dark'};
