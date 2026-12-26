@@ -436,7 +436,7 @@ function next(){
     if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">${spk()}</button><details><summary>Can’t hear it?</summary>${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
     h+=shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${txt(o)}</button>`).join('');
   }else if(X.type==='picture'){
-    h+=`<div class="pics">${shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${icon(imgOf(o)||'🖼️')}<span>${ruby(o)}</span></button>`).join('')}</div>`;
+    h+=`<div class="pics">${shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${icon(X.pictureImages?.[o]||imgOf(o)||'🖼️')}<span>${ruby(o)}</span></button>`).join('')}</div>`;
   }else if(X.type==='match'){
     const order=()=>shuffle(X.pairs.map((x,i)=>i)),right=order();
     h+=`<div class="pairs">${order().map((i,r)=>`<button class="opt" data-m="0:${i}">${ruby(X.pairs[i][0])}</button><button class="opt" data-m="1:${right[r]}">${esc(X.pairs[right[r]][1])}</button>`).join('')}</div>`;
@@ -479,7 +479,7 @@ function grade(ok,answer,skipped){
   $('#msg').innerHTML=ok?'Correct!':(skipped?'Skipped. ':'')+'Answer: '+(L.script?esc(answer):ruby(answer));
   const text=X.key||mm(answer)||mm(X.prompt);
   const path=X.key?X.clip||clipFor(text):X.answerAudio||(mm(answer)?'':X.audio)||clipFor(text,X);
-  if(X.type!=='match'&&(text||path)){
+  if(X.type!=='match'&&X.direction!=='my-en'&&(text||path)){
     const b=document.createElement('button');
     b.innerHTML=spk();b.setAttribute('aria-label','Play');b.onclick=()=>say(text,path,true);
     $('#msg').append(' ',b);
@@ -900,11 +900,11 @@ document.onclick=e=>{
   else if('prompt' in d){const t=mm(X.prompt);say(t,X.audio||clipFor(t,X),true)}
   else if('o' in d){
     pick=[d.o];$('#q .on')?.classList.remove('on');b.classList.add('on');
-    if(!L.script&&!X.listen&&mm(d.o))say(mm(d.o),clipFor(d.o,X));
+    if(!L.script&&!X.listen&&X.direction!=='my-en'&&mm(d.o))say(mm(d.o),clipFor(d.o,X));
   }
   else if(d.t){
     const i=+d.t,n=pick.indexOf(i);
-    if(n<0){pick.push(i);playWord(bank[i])}else pick.splice(n,1);
+    if(n<0){pick.push(i);if(X.direction!=='my-en')playWord(bank[i])}else pick.splice(n,1);
     $('#line').innerHTML=pick.map(i=>`<button class="tile" data-t="${i}">${ruby(bank[i])}</button>`).join('');
     document.querySelectorAll('#q>.tile').forEach(x=>x.classList.toggle('used',pick.includes(+x.dataset.t)));
   }

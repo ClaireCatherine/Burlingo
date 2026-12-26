@@ -21,6 +21,10 @@ New units have one automatically numbered lesson with three sections. Lessons
 and sections are numbered automatically; add exercises inside each section.
 Existing extra lessons remain available, but new lessons cannot be added.
 
+For word bank, multiple choice, image choice, and text-entry exercises, select
+the translation direction. Burmese-to-English exercises use Burmese question
+audio and silent English answers. Image choices can have individual pictures.
+
 Older lesson data is grouped into one lesson per unit when opened in the editor.
 Its three existing sections and learner progress are preserved. Previously empty
 sections that repeated the unit's exercises continue to do so until exercises are

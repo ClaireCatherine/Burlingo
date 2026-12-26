@@ -183,8 +183,9 @@ const NEW={
 const CHILD={script:'letters'};
 const NOUN={units:'skill',lessons:'unit',courseLessons:'lesson',sections:'section',exercises:'exercise',script:'letter group',letters:'letter',media:'entry'};
 const SOUND=['audio','answerAudio'];
-const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image'};
+const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image (4 pictures)'};
 const TYPES={multiple_choice:['type','prompt','options','answer',...SOUND],word_bank:['type','prompt','tiles','answer',...SOUND],type_answer:['type','prompt','answers','hint',...SOUND],picture_answer:['type','prompt','img','answers','hint',...SOUND],match:['type','prompt','pairs'],picture:['type','prompt','options','answer']};
+const TRANSLATION_TYPES=['multiple_choice','word_bank','type_answer','picture'];
 const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','roman','ipa','mlish','akari','examples','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
 const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',examples:'Examples (Burmese and English)',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
 const LISTS=['options','tiles','answers'];
@@ -230,9 +231,12 @@ function iconUI(o,n){
 }
 const tileRows=(o,n)=>[...new Set(o.tiles?.length?o.tiles:String(o.answer||'').split(/\s+/).filter(Boolean))].map(t=>
   audioUI(esc(t),`data-n="${n}" data-tile="${esc(t)}"`,o.tileAudio?.[t],D.mediaBank.find(m=>akey(m.text)===akey(t))?.audio)).join('');
+const pictureRows=(o,n)=>[...new Set(o.options||[])].map(option=>
+  `<div class="f">Picture for ${esc(option)}<input data-n="${n}" data-k="img" data-picture-option="${esc(option)}" value="${esc(o.pictureImages?.[option]||'')}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`).join('');
 function field(o,n,k,kind){
   const at=`data-n="${n}" data-k="${k}"`,v=o[k]??'';
   if(k==='icon')return iconUI(o,n);
+  if(k==='direction')return `<label>Translation direction<select ${at}><option value="en-my"${v!=='my-en'?' selected':''}>English to Burmese</option><option value="my-en"${v==='my-en'?' selected':''}>Burmese to English</option></select></label>`;
   if(kind==='letters'&&k==='examples'){
     const examples=String(v||[o.example,o.meaning].filter(Boolean).join(' = '));
     return `<div class="f"><label>${LABEL.examples}<textarea ${at} rows="4" placeholder="Add Burmese and English examples. Put each example on a new line.">${esc(examples)}</textarea></label><div class="script-example-tools" aria-label="Example formatting">${MARKS.map(([tag,label])=>`<button type="button" data-mk="${tag}" aria-label="Apply ${tag==='b'?'bold':tag==='i'?'italic':tag==='u'?'underline':tag==='y'?'yellow highlight':tag==='g'?'green highlight':tag==='bl'?'blue highlight':tag==='p'?'purple highlight':'red text'}" title="${tag}">${label}</button>`).join('')}</div><small>Select text in the field, then choose a style. Use a new line for each example.</small><div class="script-example-preview" data-example-preview="${n}">${rich(examples)}</div></div>`;
@@ -240,7 +244,7 @@ function field(o,n,k,kind){
   if(k==='pairs')return `<label>${LABEL.pairs}<textarea ${at}>${esc((o.pairs||[]).map(x=>x.join(' = ')).join('\n'))}</textarea></label>`;
   if(k==='img')return `<div class="f">${LABEL.img}<input ${at} value="${esc(v)}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`;
   if(k==='type')return `<label>Type<select ${at}>${(kind==='media'?['word','phrase','sentence']:Object.keys(TYPES)).map(t=>`<option value="${t}"${t===v?' selected':''}>${TYPE_LABEL[t]||t}</option>`).join('')}</select></label>`;
-  if(SOUND.includes(k))return audioUI(kind==='exercises'&&k==='audio'?'Prompt audio':LABEL[k],at,v);
+  if(SOUND.includes(k))return audioUI(kind==='exercises'&&k==='audio'?(o.direction==='my-en'?'Burmese question audio':'Prompt audio'):LABEL[k],at,v);
   return `<label>${LABEL[k]}${LISTS.includes(k)?`<textarea ${at}>${esc([].concat(v).join('\n'))}</textarea>`:`<input ${at} value="${esc(v)}">`}</label>`;
 }
 function items(arr,kind){
@@ -248,10 +252,17 @@ function items(arr,kind){
     const n=refs.push({arr,i,o,kind})-1;
     const tick=kind==='media'?`<input type="checkbox" data-tick="${n}"${ticked.has(o)?' checked':''} aria-label="Tick">`:'';
     let h=`<details data-n="${n}"${opened.has(o)?' open':''}><summary>${tick}<span>${i+1}. ${esc(o.title??o.prompt??o.text??o.char)}</span><button data-n="${n}" data-a="up" aria-label="Move up">↑</button><button data-n="${n}" data-a="down" aria-label="Move down">↓</button><button data-n="${n}" data-a="del" aria-label="Delete">🗑</button></summary>`;
-    h+=(kind==='exercises'?TYPES[o.type]||TYPES.multiple_choice:FIELDS[kind]).map(k=>field(o,n,k,kind)).join('');
-    if(kind==='exercises'&&['multiple_choice','word_bank'].includes(o.type))h+=wordTagsUI(o,n);
+    let fields=kind==='exercises'?[...(TYPES[o.type]||TYPES.multiple_choice)]:FIELDS[kind];
+    if(kind==='exercises'&&TRANSLATION_TYPES.includes(o.type)){
+      fields.splice(1,0,'direction');
+      if(o.type==='picture')fields.push('audio');
+      if(o.direction==='my-en')fields=fields.filter(k=>k!=='answerAudio');
+    }
+    h+=fields.map(k=>field(o,n,k,kind)).join('');
+    if(kind==='exercises'&&TRANSLATION_TYPES.includes(o.type))h+=wordTagsUI(o,n);
     if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n)+dialogueUI(o,n);
-    if(kind==='exercises'&&o.type==='word_bank')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
+    if(kind==='exercises'&&o.type==='word_bank'&&o.direction!=='my-en')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
+    if(kind==='exercises'&&o.type==='picture')h+=`<details class="pictures"><summary><span>Pictures for choices</span></summary><p>Add an emoji or upload an image for each choice. If blank, the matching Word Bank image is used.</p><div>${pictureRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
     return h+'</details>';
@@ -441,7 +452,8 @@ function readsUI(l,n){
 const ed=$('#ed');
 ed.addEventListener('toggle',e=>{const o=refs[e.target.dataset.n]?.o;if(o)e.target.open?opened.add(o):opened.delete(o)},true);
 function assign(r,ds,v){
-  if(ds.tile!=null){r.o.tileAudio||={};v.trim()?r.o.tileAudio[ds.tile]=v.trim():delete r.o.tileAudio[ds.tile]}
+  if(ds.pictureOption!=null){r.o.pictureImages||={};v.trim()?r.o.pictureImages[ds.pictureOption]=v.trim():delete r.o.pictureImages[ds.pictureOption]}
+  else if(ds.tile!=null){r.o.tileAudio||={};v.trim()?r.o.tileAudio[ds.tile]=v.trim():delete r.o.tileAudio[ds.tile]}
   else if(ds.k==='pairs')r.o.pairs=v.split('\n').map(x=>x.split('=').map(y=>y.trim())).filter(x=>x[0]&&x[1]);
   else if(ds.k==='section'){const n=parseInt(v,10);r.o.section=Number.isFinite(n)?Math.min(3,Math.max(1,n)):undefined}
   else r.o[ds.k]=LISTS.includes(ds.k)?v.split('\n').map(x=>x.trim()).filter(Boolean):v.trim();
@@ -473,7 +485,7 @@ ed.oninput=e=>{
   else if(ds.tick){t.checked?ticked.add(refs[ds.tick].o):ticked.delete(refs[ds.tick].o)}
   else if(ds.n){
     const r=refs[ds.n];assign(r,ds,t.value);
-    if(ds.k==='type')render();
+    if(ds.k==='type'||ds.k==='direction')render();
     else if(ds.k==='examples'){
       const preview=t.closest('.f').querySelector('.script-example-preview');
       preview.innerHTML=rich(t.value);
@@ -486,7 +498,8 @@ ed.oninput=e=>{
         crumb.textContent=t.value||`${['Skill','Unit','Lesson','Section'][depth]} ${number}`;
       }else box.querySelector('summary span').textContent=`${r.i+1}. ${t.value}`;
     }
-    else if((ds.k==='tiles'||ds.k==='answer')&&r.o.type==='word_bank')t.closest('details').querySelector('.tiles>div').innerHTML=tileRows(r.o,ds.n);
+    else if((ds.k==='tiles'||ds.k==='answer')&&r.o.type==='word_bank'&&r.o.direction!=='my-en')t.closest('details').querySelector('.tiles>div').innerHTML=tileRows(r.o,ds.n);
+    else if(ds.k==='options'&&r.o.type==='picture')t.closest('details').querySelector('.pictures>div').innerHTML=pictureRows(r.o,ds.n);
   }
 };
 ed.onclick=e=>{
@@ -766,6 +779,23 @@ async function removeUnusedIcons(){
   return removed;
 }
 
+function tilesCoverAnswer(answer,tiles){
+  const words=norm(answer).split(' ').filter(Boolean),parts=tiles.map(t=>norm(t).split(' ').filter(Boolean)),used=new Set();
+  function match(i){
+    if(i===words.length)return true;
+    const seen=new Set();
+    for(let n=0;n<parts.length;n++){
+      const part=parts[n],key=part.join(' ');
+      if(used.has(n)||!part.length||seen.has(key)||!part.every((word,j)=>words[i+j]===word))continue;
+      seen.add(key);
+      used.add(n);
+      if(match(i+part.length))return true;
+      used.delete(n);
+    }
+    return false;
+  }
+  return words.length>0&&match(0);
+}
 function problem(){
   for(const [i,u] of D.units.entries())for(const [j,l] of u.lessons.entries()){
     if(!l.lessonGroups.length)return `Skill ${i+1}, unit ${j+1}: add a lesson.`;
@@ -781,12 +811,11 @@ function problem(){
     if(['multiple_choice','picture'].includes(x.type)&&!(x.options?.length>1&&x.options.includes(x.answer)))return at+'needs 2 or more options, and the correct answer must match one exactly.';
     if(['type_answer','picture_answer'].includes(x.type)&&!x.answers?.length)return at+'add an accepted answer.';
     if(x.type==='picture_answer'&&!x.img)return at+'upload or enter an image for the picture-answer question.';
-    if(['multiple_choice','word_bank'].includes(x.type)&&x.wordTags!=null&&!Array.isArray(x.wordTags))return at+'reset the tappable Burmese word selection.';
-    if(['multiple_choice','word_bank'].includes(x.type)&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>typeof tag!=='string'||!D.mediaBank.some(m=>m.text===tag)))return at+'choose tappable Burmese words from the Word Bank.';
-    if(['multiple_choice','word_bank'].includes(x.type)&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>!x.prompt?.includes(tag)))return at+'remove or update tappable Burmese words that are not in the question.';
+    if(TRANSLATION_TYPES.includes(x.type)&&x.wordTags!=null&&!Array.isArray(x.wordTags))return at+'reset the tappable Burmese word selection.';
+    if(TRANSLATION_TYPES.includes(x.type)&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>typeof tag!=='string'||!D.mediaBank.some(m=>m.text===tag)))return at+'choose tappable Burmese words from the Word Bank.';
+    if(TRANSLATION_TYPES.includes(x.type)&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>!x.prompt?.includes(tag)))return at+'remove or update tappable Burmese words that are not in the question.';
     if(x.type==='word_bank'){
-      const t=[...x.tiles||[]];
-      if(!x.answer||t.length&&!x.answer.split(/\s+/).every(w=>t.includes(w)&&t.splice(t.indexOf(w),1)))return at+'the tiles must cover every word of the correct answer.';
+      if(!x.answer||x.tiles?.length&&!tilesCoverAnswer(x.answer,x.tiles))return at+'the tiles must cover the correct answer in order.';
     }
         }
       }
