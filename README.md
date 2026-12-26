@@ -4,8 +4,9 @@
 Learners can open the book icon to search all Word Bank entries by Burmese,
 meaning, or reading and play their audio.
 
-Revision lets learners choose a practice style and select lessons individually,
-by unit, or with the quick-select buttons. Review mistakes do not cost hearts.
+Revision lets learners choose a practice style and select completed lessons
+individually, by unit, or with the quick-select buttons. Lessons completed by
+test-out also qualify. Review mistakes do not cost hearts.
 
 In the editor, Lessons is organized as **Skill → Unit → Lesson → Section → Exercise**.
 Open an item to edit it, use the breadcrumbs or browser Back to return, and add

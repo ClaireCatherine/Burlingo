@@ -622,7 +622,7 @@ function popover(btn){
   const [i,j]=key.split(','),s=btn.dataset.s,l=D.units[i].lessons[j],lock=s==='lock'?' disabled':'';
   const p=document.createElement('div');p.id='pop';Object.assign(p.dataset,{key,i,j});
   const pending=P.done[l.id]&&P.sec[l.id]>0&&P.sec[l.id]<secCount(l);
-  p.innerHTML=`${S.allowSkip&&(s==='open'||lock)?'<button class="pk" data-act="skip">Skip ⏭</button>':''}<h3>${esc(l.title)}</h3><small>${{done:pending?'New sections available':'Completed',skip:'Skipped',open:`Section ${Math.min((P.sec[l.id]||0)+1,secCount(l))} of ${secCount(l)}`,lock:'Locked for now'}[s]}</small><button class="go" data-act="start"${lock}>${s==='done'&&!pending?'Practice again':'Start'}</button><button class="review"${lock}>Review all</button><button class="pi" data-act="tips">ⓘ Tips</button>`;
+  p.innerHTML=`${S.allowSkip&&(s==='open'||lock)?'<button class="pk" data-act="skip">Skip ⏭</button>':''}<h3>${esc(l.title)}</h3><small>${{done:pending?'New sections available':'Completed',skip:'Skipped',open:`Section ${Math.min((P.sec[l.id]||0)+1,secCount(l))} of ${secCount(l)}`,lock:'Locked for now'}[s]}</small><button class="go" data-act="start"${lock}>${s==='done'&&!pending?'Practice again':'Start'}</button><button data-act="review"${P.done[l.id]?'':' disabled'}>Review all</button><button class="pi" data-act="tips">ⓘ Tips</button>`;
   $('#m').append(p);
   const r=btn.getBoundingClientRect(),m=$('#m').getBoundingClientRect(),c=r.left+r.width/2-m.left;
   const left=Math.max(8,Math.min(c-p.offsetWidth/2,m.width-p.offsetWidth-8));
@@ -707,28 +707,35 @@ function showTips(l){
 /* ---------- revision (uses editor lessons only) ---------- */
 const STYLES={reviewWordBank:'Word-bank recall',reviewListening:'Listening drill',reviewMatch:'Script and meaning match',reviewMixed:'Mixed quick quiz'};
 const STYLE_ICONS={reviewWordBank:'🧩',reviewListening:'🎧',reviewMatch:'🔤',reviewMixed:'✨'};
-const FILTERS={all:()=>true,weak:l=>P.weak[l.id],skipped:l=>P.skip[l.id],completed:l=>P.done[l.id]};
+const FILTERS={all:()=>true,weak:l=>P.weak[l.id]};
 const sel=new Set();
 let style='reviewMixed',picked=false;
 const lessons=()=>D.units.flatMap(u=>u.lessons);
+const completedLessons=()=>lessons().filter(l=>P.done[l.id]);
 function revisionTab(){
-  if(!picked){picked=true;lessons().filter(FILTERS.completed).forEach(l=>sel.add(l.id))}
-  const styles=Object.keys(STYLES).filter(k=>S[k]),all=lessons();
+  const all=lessons(),completed=completedLessons(),eligible=new Set(completed.map(l=>l.id));
+  if(!picked){picked=true;completed.forEach(l=>sel.add(l.id))}
+  for(const id of sel)if(!eligible.has(id))sel.delete(id);
+  const styles=Object.keys(STYLES).filter(k=>S[k]);
   if(!styles.includes(style))style=styles[0];
-  const box=(attr,on)=>`<input type="checkbox" ${attr}${on?' checked':''}>`;
-  const count=all.filter(l=>sel.has(l.id)).length;
+  const box=(attr,on,disabled=false)=>`<input type="checkbox" ${attr}${on?' checked':''}${disabled?' disabled':''}>`;
+  const count=completed.filter(l=>sel.has(l.id)).length;
   return '<div class="revision"><div class="revision-intro"><h2>Revision</h2><p>Keep your Burmese fresh, one practice at a time.</p><span class="revision-heart">❤️ No hearts needed</span></div>'
     +'<h3>Choose a practice</h3><div class="review-styles">'+styles.map(k=>`<button class="review-style${k===style?' on':''}" data-style="${k}" aria-pressed="${k===style}"><span class="review-icon" aria-hidden="true">${STYLE_ICONS[k]}</span><span>${STYLES[k]}</span></button>`).join('')+'</div>'
     +(!style?'<p>All review styles are turned off.</p>':'')
-    +'<h3>Choose lessons</h3><p class="revision-hint">Quick select replaces your current selection.</p><div class="review-select">'
-    +Object.keys(FILTERS).map(k=>`<button data-filter="${k}">${k[0].toUpperCase()+k.slice(1)} (${all.filter(FILTERS[k]).length})</button>`).join('')+'</div>'
+    +'<h3>Choose lessons</h3><p class="revision-hint">Only completed lessons can be reviewed. Quick select replaces your current selection.</p><div class="review-select">'
+    +Object.keys(FILTERS).map(k=>`<button data-filter="${k}">${k==='all'?'All completed':'Needs practice'} (${completed.filter(FILTERS[k]).length})</button>`).join('')+'</div>'
     +(all.length?'':'<p>No lessons available yet.</p>')
-    +D.units.map((u,i)=>`<div class="rv"><label class="ru">${box(`data-unit="${i}"`,u.lessons.length&&u.lessons.every(l=>sel.has(l.id)))}<span>Unit ${i+1}: ${esc(u.title)}</span></label>${u.lessons.map(l=>`<label>${box(`data-lesson="${esc(l.id)}"`,sel.has(l.id))}<span class="review-lesson-name">${esc(l.title)}</span><span class="review-status">${P.done[l.id]?'Completed':P.skip[l.id]?'Skipped':''}${P.weak[l.id]?' ⚠️':''}</span></label>`).join('')}</div>`).join('')
+    +(all.length&&!completed.length?'<p>Complete a lesson to unlock Revision.</p>':'')
+    +D.units.map((u,i)=>{
+      const available=u.lessons.filter(l=>P.done[l.id]);
+      return `<div class="rv"><label class="ru">${box(`data-unit="${i}"`,available.length&&available.every(l=>sel.has(l.id)),!available.length)}<span>Unit ${i+1}: ${esc(u.title)}</span></label>${u.lessons.map(l=>`<label>${box(`data-lesson="${esc(l.id)}"`,sel.has(l.id),!P.done[l.id])}<span class="review-lesson-name">${esc(l.title)}</span><span class="review-status">${P.done[l.id]?`Completed${P.weak[l.id]?' ⚠️':''}`:'Finish to unlock'}</span></label>`).join('')}</div>`;
+    }).join('')
     +(style?`<div class="review-start"><p>${count} ${count===1?'lesson':'lessons'} selected</p><button class="go" data-review>Start review</button></div>`:'')+'</div>';
 }
 function review(){
-  const ls=lessons().filter(l=>sel.has(l.id));
-  if(!ls.length)return toast('Tick at least one lesson first.');
+  const ls=completedLessons().filter(l=>sel.has(l.id));
+  if(!ls.length)return toast('Select at least one completed lesson first.');
   const own=ls.flatMap(l=>l.exercises.map(x=>({...x,lid:l.id})));
   const pickBy={
     reviewWordBank:own.filter(x=>x.type==='word_bank'),
@@ -848,11 +855,14 @@ document.onclick=e=>{
   else if(d.act){
     const p=$('#pop'),l=D.units[p.dataset.i].lessons[p.dataset.j];closePop();
     if(d.act==='start')startLesson(l);
-    else if(d.act==='review')start(shuffle(l.exercises),{id:l.id,review:true});
+    else if(d.act==='review'){
+      if(!P.done[l.id])return toast('Complete this lesson to unlock Revision.');
+      start(shuffle(l.exercises),{id:l.id,review:true});
+    }
     else if(d.act==='tips')showTips(l);
     else skipLesson(l);
   }
-  else if(d.filter){sel.clear();lessons().filter(FILTERS[d.filter]).forEach(l=>sel.add(l.id));render()}
+  else if(d.filter){sel.clear();completedLessons().filter(FILTERS[d.filter]).forEach(l=>sel.add(l.id));render()}
   else if(d.style){style=d.style;render()}
   else if('review' in d)review();
   else if('listen' in d)playListen(true);
@@ -891,8 +901,8 @@ document.onkeydown=e=>{
 };
 document.onchange=async e=>{
   const t=e.target,{lesson,unit}=t.dataset;
-  if(lesson){t.checked?sel.add(lesson):sel.delete(lesson);render()}
-  else if(unit){D.units[unit].lessons.forEach(l=>t.checked?sel.add(l.id):sel.delete(l.id));render()}
+  if(lesson){t.checked&&P.done[lesson]?sel.add(lesson):sel.delete(lesson);render()}
+  else if(unit){D.units[unit].lessons.filter(l=>P.done[l.id]).forEach(l=>t.checked?sel.add(l.id):sel.delete(l.id));render()}
   else if(t.id==='file'&&t.files[0]){restore(await t.files[0].text());t.value=''}
 };
 
