@@ -347,7 +347,7 @@ function learn(){
       prev=s==='done'||s==='skip';
       if(s!=='lock')locked=false;
       if(s!=='done')left=true;
-      const pct=s==='done'?100:100*(P.sec[l.id]||0)/secCount();
+      const pct=s==='done'?100:Math.min(100,100*(P.sec[l.id]||0)/secCount(l));
       return `<div><span class="ring" style="--p:${pct}%"><button class="node ${s}" data-node="${i},${j}" data-s="${s}" aria-label="${esc(l.title)}, ${{done:'completed',skip:'skipped',open:'current',lock:'locked'}[s]}">${icon(l.icon||def)}<i class="badge">${{done:'✓',skip:'⏭',open:'',lock:'🔒'}[s]}</i></button></span>${esc(l.title)}${s==='skip'?'<br><small>Skipped</small>':''}</div>`;
     }).join('');
     const btn=S.allowJump&&left?`<button data-jump="${i}" data-lock="${locked?1:''}">${locked?'Jump here':'Test out'}</button>`:'';
@@ -461,12 +461,12 @@ function finish(){
   if(testing){skipBefore(L.test);D.units[L.test].lessons.forEach(l=>{P.done[l.id]=1;delete P.skip[l.id]})}
   if(sec!=null){
     P.sec[L.id]=Math.max(P.sec[L.id]||0,sec+1);
-    if(P.sec[L.id]>=secCount()){P.done[L.id]=1;delete P.skip[L.id]}
+    if(P.sec[L.id]>=L.sectionCount){P.done[L.id]=1;delete P.skip[L.id]}
   }
   L.seen.forEach(id=>{if(!L.bad.has(id))delete P.weak[id]});
   if(L.script)P.hearts=Math.min(maxHearts(),P.hearts+1);
   touchStreak();
-  end(testing?'🎉 Unit complete!':L.review?'🎉 Review complete!':sec!=null?`🎉 Section ${sec+1} of ${secCount()} done!`:'🎉 Lesson complete!',`Streak: ${P.streak} day${P.streak===1?'':'s'}${L.script?'<br>+1 heart':''}`);
+  end(testing?'🎉 Unit complete!':L.review?'🎉 Review complete!':sec!=null?`🎉 Section ${sec+1} of ${L.sectionCount} done!`:'🎉 Lesson complete!',`Streak: ${P.streak} day${P.streak===1?'':'s'}${L.script?'<br>+1 heart':''}`);
   fx('complete');
 }
 
@@ -570,7 +570,8 @@ function popover(btn){
   closePop();if(again)return;
   const [i,j]=key.split(','),s=btn.dataset.s,l=D.units[i].lessons[j],lock=s==='lock'?' disabled':'';
   const p=document.createElement('div');p.id='pop';Object.assign(p.dataset,{key,i,j});
-  p.innerHTML=`${S.allowSkip&&(s==='open'||lock)?'<button class="pk" data-act="skip">Skip ⏭</button>':''}<h3>${esc(l.title)}</h3><small>${{done:'Completed',skip:'Skipped',open:`Section ${Math.min((P.sec[l.id]||0)+1,secCount())} of ${secCount()}`,lock:'Locked for now'}[s]}</small><button class="go" data-act="start"${lock}>${s==='done'?'Practice again':'Start'}</button><button class="review"${lock}>Review all</button><button class="pi" data-act="tips"${l.tips?.length?'':' disabled'}>ⓘ Tips</button>`;
+  const pending=P.done[l.id]&&P.sec[l.id]>0&&P.sec[l.id]<secCount(l);
+  p.innerHTML=`${S.allowSkip&&(s==='open'||lock)?'<button class="pk" data-act="skip">Skip ⏭</button>':''}<h3>${esc(l.title)}</h3><small>${{done:pending?'New sections available':'Completed',skip:'Skipped',open:`Section ${Math.min((P.sec[l.id]||0)+1,secCount(l))} of ${secCount(l)}`,lock:'Locked for now'}[s]}</small><button class="go" data-act="start"${lock}>${s==='done'&&!pending?'Practice again':'Start'}</button><button class="review"${lock}>Review all</button><button class="pi" data-act="tips"${l.tips?.length?'':' disabled'}>ⓘ Tips</button>`;
   $('#m').append(p);
   const r=btn.getBoundingClientRect(),m=$('#m').getBoundingClientRect(),c=r.left+r.width/2-m.left;
   const left=Math.max(8,Math.min(c-p.offsetWidth/2,m.width-p.offsetWidth-8));
@@ -579,8 +580,9 @@ function popover(btn){
 }
 function startLesson(l){
   if(P.hearts<1)return toast(`Out of hearts. Next one in ${heartWait()} min.`);
-  const n=secCount(),k=P.done[l.id]?Math.random()*n|0:Math.min(P.sec[l.id]||0,n-1);
-  start(sectionQuiz(l,k),{id:l.id,section:k});
+  const n=secCount(l),done=P.sec[l.id]||0;
+  const k=P.done[l.id]&&(!done||done>=n)?Math.random()*n|0:Math.min(done,n-1);
+  start(sectionQuiz(l,k),{id:l.id,section:k,sectionCount:n});
 }
 async function skipLesson(l){
   if(await ask('Skip this lesson?','It won’t count as completed. You can still do it later.',['Skip it'])){P.skip[l.id]=1;render()}
@@ -733,10 +735,16 @@ function ruby(text){
   }
   return out;
 }
-const secCount=()=>3;
+const unitSections=l=>l.lessonGroups?.flatMap(g=>g.sections)||null;
+const secCount=l=>Math.max(1,unitSections(l)?.length??3);
 const imgOf=t=>wordMeta[akey(t)]?.img||'';
 function sectionQuiz(l,k){
-  const n=secCount();let j=0;
+  const sections=unitSections(l);
+  if(sections){
+    const section=sections[k],own=section?.exercises||[];
+    return (own.length?own:section?.legacyFallback?l.exercises:[]).map(x=>({...x,lid:l.id}));
+  }
+  const n=secCount(l);let j=0;
   const own=l.exercises.filter(x=>(x.section?Math.min(x.section,n)-1:j++%n)===k).map(x=>({...x,lid:l.id}));
   return own.length?own:l.exercises.map(x=>({...x,lid:l.id}));
 }
