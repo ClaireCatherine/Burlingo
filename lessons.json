@@ -26,8 +26,8 @@
   "version": "3.1"
  },
  "leaderboard": {
-  "enabled": false,
-  "url": "",
+  "enabled": true,
+  "url": "https://script.google.com/macros/s/AKfycbziXp31aBX8RU28O1stluvAy0Fob1hfFMoXkHhqgF66f1K8Obd4tIbmN2JGQh3a4ygQnw/exec",
   "top": 20
  },
  "mediaBank": [
