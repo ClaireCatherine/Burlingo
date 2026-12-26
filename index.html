@@ -140,6 +140,7 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .frow .go{flex:1}
 #skipq{min-width:92px}
 .menu .chips button{display:inline-block;width:auto;margin:0}
+.read-choice{display:inline-flex;align-items:center;gap:4px}
 .about{margin-top:18px;border-top:2px solid var(--line)}
 .about a{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;padding:10px;border-bottom:5px solid #0004;border-radius:16px;color:#fff;text-decoration:none;font-weight:900}
 .yt{background:#e62117}
@@ -281,7 +282,7 @@ function learn(){
 }
 const scriptTab=()=>'<button class="go" data-practice="all">Practice letters</button>'+D.script.map((g,i)=>
   `<h2>${esc(g.title)}</h2><div class="grid">${g.letters.map((c,j)=>
-    `<button class="let" data-letter="${i},${j}"><b>${esc(c.char)}</b><small>${readingInfoButton(P.prefs.read)}${esc(c[P.prefs.read]||c.roman)}</small><i style="--p:${(P.skill[c.char]||0)*20}%"></i></button>`
+    `<button class="let" data-letter="${i},${j}"><b>${esc(c.char)}</b><small>${esc(c[P.prefs.read]||c.roman)}</small><i style="--p:${(P.skill[c.char]||0)*20}%"></i></button>`
   ).join('')}</div><button data-practice="${i}">Learn these ${g.letters.length}</button>`).join('');
 
 function render(){
@@ -321,7 +322,7 @@ function next(){
     ?`<h2>${esc(X.prompt||'Type the word for this picture')}</h2><div class="type-picture">${icon(X.img||'🖼️')}</div>`
     :`<div class="ask"><span class="bunny">🐰</span><div class="bubble">${!L.script&&(t||X.audio)?`<button data-prompt aria-label="Play">${spk()}</button> `:''}${questionText(X.prompt||'Tap the matching pairs',X,txt)}</div></div>`;
   if(X.type==='multiple_choice'){
-    if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">${spk()}</button><details><summary>Can’t hear it?</summary>${readingInfoButton(P.prefs.read)}${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
+    if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">${spk()}</button><details><summary>Can’t hear it?</summary>${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
     h+=shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${txt(o)}</button>`).join('');
   }else if(X.type==='picture'){
     h+=`<div class="pics">${shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${icon(imgOf(o)||'🖼️')}<span>${ruby(o)}</span></button>`).join('')}</div>`;
@@ -454,8 +455,8 @@ function say(text,path,asked){
 function show(c){
   const s=$('#sheet');
   s.innerHTML=`<div id="card"><p>Trace the letter with your finger</p><canvas width="300" height="300"></canvas>
-  <h2>${esc(c.ipa)} ${readingInfoButton('ipa')}<button id="hear" aria-label="Play sound">${spk()}</button></h2>
-  <p>${readingInfoButton(P.prefs.read==='ipa'?'':P.prefs.read)}${esc(c[P.prefs.read]||c.roman)}<br>${esc(c.example)} = ${esc(c.meaning)}</p>
+  <h2>${esc(c.ipa)} <button id="hear" aria-label="Play sound">${spk()}</button></h2>
+  <p>${esc(c[P.prefs.read]||c.roman)}<br>${esc(c.example)} = ${esc(c.meaning)}</p>
   <button id="wipe">Clear</button> <button id="shut">Done</button></div>`;
   s.hidden=false;
   const cv=s.querySelector('canvas'),g=cv.getContext('2d'),font=px=>`${px}px "Noto Sans Myanmar",sans-serif`;
@@ -561,7 +562,7 @@ function rich(text,hl){
 }
 function block(b){
   if(b.type==='table')return `<div class="tw"><table>${(b.rows||[]).map((r,i)=>{const c=b.header&&!i?'th':'td';return `<tr>${r.map(x=>`<${c}>${rich(x,b.highlight)}</${c}>`).join('')}</tr>`}).join('')}</table></div>`;
-  if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">${spk()}</button><div><b>${ruby(b.my??'')}</b><br><i>${readingInfoButton(P.prefs.read)}${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
+  if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">${spk()}</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
   return `<p class="${esc(b.size)}${b.bold?' bold':''}${b.italic?' ital':''}${b.box?' callout':''}">${rich(b.text??'',b.highlight)}</p>`;
 }
 function showTips(l){
@@ -621,7 +622,7 @@ function settings(){
   <h3>Theme</h3><div class="chips">${['light','dark','auto'].map(v=>chip(`data-pref="theme:${v}"`,p.theme===v,v[0].toUpperCase()+v.slice(1))).join('')}</div>
   <h3>Theme color</h3><div class="chips">${Object.entries(COLORS).map(([key,color])=>`<button data-color="${key}" class="${p.color===key?'on':''}" aria-pressed="${p.color===key}">${color.label}</button>`).join('')}</div>
   <h3>Text size</h3><div class="chips">${[['15','Small'],['17','Normal'],['20','Large'],['23','Huge']].map(([v,t])=>chip(`data-pref="size:${v}"`,p.size===v,t)).join('')}</div>
-  <h3>Show above Burmese</h3><div class="chips">${[['','Off'],['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s']].map(([v,t])=>chip(`data-read="${v}"`,(p.read||'')===v,t)).join('')}</div>
+  <h3>Show above Burmese</h3><div class="chips">${[['','Off'],['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s']].map(([v,t])=>`<span class="read-choice">${readingInfoButton(v)}${chip(`data-read="${v}"`,(p.read||'')===v,t)}</span>`).join('')}</div>
   <button data-save>💾 Save and backup</button>
   <div class="about"><p>${esc(S.aboutText)}</p><p>Follow me</p>
   <a class="yt" href="${link(S.youtubeUrl)}" target="_blank" rel="noopener"><svg class="social-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8Z"/><path fill="#e62117" d="m9.6 15.5 6.2-3.5-6.2-3.5z"/></svg>${esc(S.youtubeName)}</a>
@@ -644,13 +645,11 @@ let readKeys=[];
 function ruby(text){
   const f=P.prefs.read,s=String(text??'');
   if(!f)return esc(s);
-  let out='',i=0,infoAdded=false;
+  let out='',i=0;
   while(i<s.length){
     const hit=readKeys.find(([k,m])=>m[f]&&s.startsWith(k,i)&&!/[\u102B-\u103E]/.test(s[i+k.length]||''));
     if(!hit){out+=esc(s[i++]);continue}
-    const info=!infoAdded?readingInfoButton(f):'';
-    infoAdded=true;
-    out+=`<ruby>${esc(hit[0])}<rt>${info}${esc(hit[1][f])}</rt></ruby>`;
+    out+=`<ruby>${esc(hit[0])}<rt>${esc(hit[1][f])}</rt></ruby>`;
     i+=hit[0].length;
   }
   return out;
