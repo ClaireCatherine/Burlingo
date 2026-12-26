@@ -6,7 +6,7 @@
 <title>Burlingo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
 <style>
-:root{--g:#58cc02;--gd:#46a302;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5}
+ :root{--g:#00b4d8;--gd:#0090b0;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -39,7 +39,7 @@ button:active{transform:translateY(2px);border-bottom-width:3px}
 .used{visibility:hidden}
 input{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
 #foot{padding:4px 16px 16px}
-#foot.good{background:#d7ffb8;color:#316b00}
+#foot.good{background:#d4f4fb;color:#00667d}
 #foot.bad{background:#ffdfe0;color:#b00020}
 #foot.bad .go{background:#ea2b2b;border-color:#b31f1f}
 #card{margin:auto;padding:16px}
@@ -55,13 +55,13 @@ svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .unit{display:flex;align-items:center;gap:10px;margin-top:20px;text-align:left}
 .unit>div{flex:1;line-height:1.3}
 .unit small{display:block;opacity:.85}
-.unit button{color:#46a302;background:#fff;border-color:#bfe89a;font-size:14px}
+.unit button{color:#0090b0;background:#fff;border-color:#a9e4f2;font-size:14px}
 .ui{display:flex;font-size:30px;line-height:1}
 .ui svg,.ui img{width:34px;height:34px;object-fit:contain}
 .node{position:relative;display:flex;align-items:center;justify-content:center;color:#fff}
 .node img{width:52px;height:52px;object-fit:contain}
 .done{background:#ffc800;border-color:#cd9a00}
-.open{box-shadow:0 0 0 6px var(--bg),0 0 0 11px #58cc0266}
+.open{box-shadow:0 0 0 6px var(--bg),0 0 0 11px #00b4d866}
 .skip{background:var(--bg);border:4px dashed var(--g);color:var(--gd)}
 .lock{filter:grayscale(1);opacity:.7}
 .badge{position:absolute;right:-6px;bottom:-8px;width:30px;height:30px;border:2px solid var(--line);border-radius:50%;background:var(--bg);color:var(--gd);font:900 14px/26px Nunito,sans-serif}
@@ -84,11 +84,6 @@ button:disabled{opacity:.45}
 #pop button{display:block;width:100%;margin-top:8px}
 #pop .pk{position:absolute;top:10px;right:10px;width:auto;margin:0;padding:2px 10px;font-size:13px}
 #pop .pi{width:auto;margin-left:auto;font-size:14px}
-.wpop{position:fixed;left:50%;bottom:108px;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));padding:12px 14px;border:2px solid #1cb0f6;border-radius:16px;background:var(--bg);box-shadow:0 10px 26px #0005;text-align:left;z-index:6}
-.wpop-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.wpop b{font-size:20px}
-.wpop small{display:block;opacity:.85;line-height:1.4}
-.wpop-gloss{margin-top:4px;font-weight:900}
 .tips{width:100%;max-width:480px;text-align:left;font-weight:500}
 .tips .x{float:right}
 .tips .small{font-size:14px}
@@ -99,7 +94,7 @@ mark{padding:0 3px;border-radius:5px;background:#ffe58a;color:#3c3c3c}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th,td{padding:6px 8px;border:2px solid var(--line)}
-th{background:#58cc0222}
+th{background:#00b4d822}
 .ex{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px;border:2px solid var(--line);border-radius:14px}
 mark.g{background:#c8f7a8}
 mark.bl{background:#bfe4ff}
@@ -180,7 +175,7 @@ function dayDiff(a,b){
 let D,L,X,pick,bank,tab='learn';
 
 /* ---------- saved progress ---------- */
-let S={allowSkip:true,allowJump:true,maxHearts:10,xpPerPractice:5,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
+let S={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
 const fresh=()=>({streak:0,day:'',hearts:S.maxHearts,heartDay:'',done:{},skip:{},skill:{},weak:{},sec:{},heartAt:0,prefs:{theme:'auto',size:'17',read:''}});
 let P=fresh();
 try{Object.assign(P,JSON.parse(localStorage.getItem('lingo')))}catch{}
@@ -295,7 +290,6 @@ function foot(cls,msg,label,fn){
   $('#skipq').hidden=label!=='Check';
 }
 function next(){
-  closeWordPop();
   const testing=L.test!=null;
   if(testing&&L.miss>S.testOutMistakes)return end('Not this time','Practice the lessons, then take the test again.');
   if(!testing&&!L.script&&!L.review&&P.hearts<1)return end('Out of hearts',`Next heart in ${heartWait()} min. Practicing the script also earns one.`);
@@ -360,12 +354,11 @@ function grade(ok,answer,skipped){
   }
 }
 function end(title,html){
-  closeWordPop();
   $('#q').inert=false;$('#q').className='';
   $('#q').innerHTML=`<h1>${title}</h1><p>${html}</p>`;
   foot('','','Continue',quit);
 }
-function quit(){closeWordPop();clip?.pause();$('#run').hidden=true;render()}
+function quit(){clip?.pause();$('#run').hidden=true;render()}
 function skipBefore(i){D.units.slice(0,i).forEach(u=>u.lessons.forEach(l=>{if(!P.done[l.id])P.skip[l.id]=1}))}
 function finish(){
   const testing=L.test!=null,sec=L.section;
@@ -396,19 +389,7 @@ const audioBank=Object.create(null),wordMeta=Object.create(null);
 let clip;
 const mm=s=>(String(s).match(/[\u1000-\u109F][\u1000-\u109F\s]*/)||[''])[0].trim();
 const clipFor=(t,x)=>x?.tileAudio?.[t]||audioBank[akey(t)]||'';
-function closeWordPop(){document.querySelector('.wpop')?.remove()}
-function showWordPop(raw){
-  const w=mm(raw)||String(raw||'').trim();
-  if(!w)return;
-  closeWordPop();
-  const m=wordMeta[akey(w)]||{};
-  const meta=[m.roman&&`Transliteration: ${m.roman}`,m.ipa&&`IPA: ${m.ipa}`,m.mlish&&`Myanglish: ${m.mlish}`].filter(Boolean).join(' · ');
-  const p=document.createElement('div');
-  p.className='wpop';
-  p.innerHTML=`<div class="wpop-top"><b>${esc(w)}</b><button data-wplay="${esc(w)}" aria-label="Play">${spk()}</button></div>${meta?`<small>${esc(meta)}</small>`:''}${m.gloss?`<div class="wpop-gloss">${esc(m.gloss)}</div>`:''}`;
-  document.body.append(p);
-  say(w,m.audio||clipFor(w),true);
-}
+function playWord(raw){const w=mm(raw)||String(raw||'').trim();if(w)say(w,wordMeta[akey(w)]?.audio||clipFor(w),true)}
 function say(text,path,asked){
   clip?.pause();window.speechSynthesis?.cancel();
   const tts=()=>{
@@ -432,7 +413,7 @@ function show(c){
     g.clearRect(0,0,300,300);
     g.font=font(180);g.font=font(Math.min(180,180*250/g.measureText(c.char).width));
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8885';g.fillText(c.char,150,150);
-    g.lineWidth=12;g.lineCap=g.lineJoin='round';g.strokeStyle='#58cc02';
+    g.lineWidth=12;g.lineCap=g.lineJoin='round';g.strokeStyle='#00b4d8';
   };
   paint();document.fonts?.load(font(180),c.char).then(paint);
   const at=e=>[e.offsetX*300/cv.clientWidth,e.offsetY*300/cv.clientHeight];
@@ -630,11 +611,8 @@ function skipQ(){grade(false,X.type==='match'?X.pairs.map(x=>x.join(' = ')).join
 
 /* ---------- taps and keys ---------- */
 document.onclick=e=>{
-  const wp=e.target.closest('[data-wplay]');
-  if(wp){const w=wp.dataset.wplay;return say(w,wordMeta[akey(w)]?.audio||clipFor(w),true)}
   const w=e.target.closest('[data-say],mark');
   if(w){const t=w.dataset.say||w.textContent;return say(t,w.dataset.src||clipFor(t),true)}
-  if(!e.target.closest('.wpop'))closeWordPop();
   if(!e.target.closest('#pop,.node'))closePop();
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
@@ -663,11 +641,11 @@ document.onclick=e=>{
   else if('prompt' in d){const t=mm(X.prompt);say(t,X.audio||clipFor(t,X),true)}
   else if('o' in d){
     pick=[d.o];$('#q .on')?.classList.remove('on');b.classList.add('on');
-    if(!L.script&&!X.listen&&mm(d.o)){say(mm(d.o),clipFor(d.o,X));showWordPop(d.o)}
+    if(!L.script&&!X.listen&&mm(d.o))say(mm(d.o),clipFor(d.o,X));
   }
   else if(d.t){
     const i=+d.t,n=pick.indexOf(i);
-    if(n<0){pick.push(i);showWordPop(bank[i])}else pick.splice(n,1);
+    if(n<0){pick.push(i);playWord(bank[i])}else pick.splice(n,1);
     $('#line').innerHTML=pick.map(i=>`<button class="tile" data-t="${i}">${ruby(bank[i])}</button>`).join('');
     document.querySelectorAll('#q>.tile').forEach(x=>x.classList.toggle('used',pick.includes(+x.dataset.t)));
   }

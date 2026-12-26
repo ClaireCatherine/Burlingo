@@ -4,15 +4,10 @@
   "allowSkip": true,
   "allowJump": true,
   "maxHearts": 20,
-  "xpPerLesson": 10,
-  "perfectBonus": 5,
-  "xpPerPractice": 5,
-  "testOutXp": 10,
   "testOutQuestions": 6,
   "testOutMistakes": 1,
   "allowRevision": true,
   "reviewQuestions": 10,
-  "xpPerReview": 5,
   "reviewWordBank": true,
   "reviewListening": true,
   "reviewMatch": true,
@@ -24,11 +19,6 @@
   "youtubeUrl": "https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB",
   "discordUrl": "https://discord.gg/2jrHyCCfz8",
   "version": "3.1"
- },
- "leaderboard": {
-  "enabled": false,
-  "url": "",
-  "top": 20
  },
  "mediaBank": [
   {
@@ -596,7 +586,7 @@
        }
       }
      ],
-     "notes": [],
+     "tips": [],
      "dialogue": {
       "title": "",
       "intro": "",
@@ -675,7 +665,6 @@
        "hint": "The opposite of yes"
       }
      ],
-     "notes": [],
      "dialogue": {
       "title": "",
       "intro": "",
@@ -817,7 +806,6 @@
        "hint": "It swims, or it’s a number"
       }
      ],
-     "notes": [],
      "dialogue": {
       "title": "",
       "intro": "",
@@ -896,7 +884,6 @@
        "hint": "A compliment"
       }
      ],
-     "notes": [],
      "dialogue": {
       "title": "",
       "intro": "",

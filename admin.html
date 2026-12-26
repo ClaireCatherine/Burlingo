@@ -6,14 +6,17 @@
 <title>Burlingo editor</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Noto+Sans+Myanmar&display=swap">
 <style>
-:root{--g:#58cc02;--gd:#46a302;--bg:#f4f8fc;--ink:#24343d;--line:#cad6e0;--bg-img:url("./bg-editor.jpg");--card:rgba(244,248,252,.92);--bar:rgba(244,248,252,.96);--scrim:rgba(255,255,255,.18)}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111d24;--ink:#eef5f9;--line:#2d424e;--bg-img:url("./bg-editor-dark.jpg");--card:rgba(17,29,36,.92);--bar:rgba(17,29,36,.96);--scrim:rgba(10,17,21,.22)}}
+:root{--g:#00b4d8;--gd:#0090b0;--bg:#f4f8fc;--ink:#24343d;--line:#cad6e0;--card:rgba(244,248,252,.92);--bar:rgba(244,248,252,.96)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111d24;--ink:#eef5f9;--line:#2d424e;--card:rgba(17,29,36,.92);--bar:rgba(17,29,36,.96)}
+.theme{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.theme input[type=checkbox]{appearance:none;position:relative;width:52px;height:30px;margin:0;border:0;border-radius:15px;background:#9aa9b4}
+.theme input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.theme input[type=checkbox]:checked{background:#0090b0}
+.theme input[type=checkbox]:checked::after{left:25px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;padding:12px 12px 120px;background:var(--bg) var(--bg-img) center/cover fixed no-repeat;color:var(--ink);font:700 15px/1.8 Nunito,"Noto Sans Myanmar",sans-serif}
-body::before{content:"";position:fixed;inset:0;background:var(--scrim);pointer-events:none;z-index:0}
-body>*{position:relative;z-index:1;max-width:600px;margin-inline:auto}
-h1,h2,h3{text-shadow:0 1px 10px var(--scrim)}
+body{margin:0;padding:12px 12px 120px;background:var(--bg);color:var(--ink);font:700 15px/1.8 Nunito,"Noto Sans Myanmar",sans-serif}
+body>*{max-width:600px;margin-inline:auto}
 details{background:var(--card);backdrop-filter:blur(6px);border:2px solid var(--line);border-radius:14px;padding:8px;margin:8px 0}
 summary{display:flex;align-items:center;gap:4px}
 summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -27,7 +30,10 @@ button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--
 .go{background:var(--g);border-color:var(--gd);color:#fff;font-weight:900}
 footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;gap:8px;padding:10px;background:var(--bar);backdrop-filter:blur(8px);border-top:2px solid var(--line)}
 footer button{flex:1}
-#toast{position:fixed;left:12px;right:12px;bottom:84px;z-index:3;padding:12px;border-radius:12px;background:#2e7d00;color:#fff}
+dialog{width:min(440px,calc(100% - 24px));border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);color:var(--ink);font:inherit}
+dialog::backdrop{background:#0008}
+dialog audio{display:block;width:100%;margin:12px 0}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;z-index:3;padding:12px;border-radius:12px;background:#00798f;color:#fff}
 #toast.bad{background:#b3261e}
 #toast.busy{background:#333}
 #toast.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}
@@ -53,7 +59,7 @@ mark{padding:0 3px;border-radius:5px;background:#ffe58a;color:#3c3c3c}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th,td{padding:6px 8px;border:2px solid var(--line)}
-th{background:#58cc0222}
+th{background:#00b4d822}
 .ex{display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
 mark.g{background:#c8f7a8}
 mark.bl{background:#bfe4ff}
@@ -70,13 +76,13 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
 .rw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0;padding-bottom:8px;border-bottom:2px solid var(--line)}
 .rw b{grid-column:1/-1;font-size:18px}
 .rw input{padding:6px}
-.mnote{margin:10px 0;padding:12px;border-left:5px solid #1cb0f6;border-radius:12px;background:#1cb0f616;text-align:left}
 .dlg-line{margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
-.dlg-line b{color:#46a302}
+.dlg-line b{color:#0090b0}
 </style>
 </head>
 <body>
 <h1>Burlingo editor</h1>
+<label class="theme">☀️ Light<input type="checkbox" id="dark">Dark 🌙</label>
 <details id="cfg">
   <summary><span>⚙️ GitHub settings</span></summary>
   <label>Repo owner<input id="owner" autocapitalize="off"></label>
@@ -85,174 +91,27 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
   <label>Fine-grained access token<input id="token" type="password" autocomplete="off"></label>
   <p>Saved only in this browser. Limit the token to this one repo, with Contents: Read and write.</p>
   <div class="au">
-    <button id="bg-light">⬆ Light BG</button>
-    <button id="bg-dark">⬆ Dark BG</button>
     <button id="forget">Forget token</button>
   </div>
 </details>
-<nav id="tabs"><button data-tab="lessons">Lessons</button><button data-tab="bank">Word bank</button><button data-tab="script">Script</button><button data-tab="rules">Rules</button><button data-tab="board">Leaderboard</button></nav>
+<nav id="tabs"><button data-tab="lessons">Lessons</button><button data-tab="bank">Word bank</button><button data-tab="script">Script</button><button data-tab="rules">Rules</button></nav>
 <main id="ed">Loading…</main>
 <footer><button id="dl">Download / Copy JSON</button><button id="pub" class="go">Publish to GitHub</button></footer>
 <input type="file" id="pick" hidden>
+<dialog id="recordDialog" aria-labelledby="recordTitle">
+  <h2 id="recordTitle">Record audio</h2>
+  <p id="recordStatus" role="status">Requesting microphone access…</p>
+  <audio id="recordPreview" controls hidden></audio>
+  <label id="recordNameLabel" hidden>File name (extension added automatically)
+    <input id="recordName" autocomplete="off">
+  </label>
+  <div class="au">
+    <button id="recordCancel" type="button">Cancel</button>
+    <button id="recordStop" type="button" hidden>Stop recording</button>
+    <button id="recordSave" type="button" class="go" hidden>Upload recording</button>
+  </div>
+</dialog>
 <div id="toast" role="status" hidden></div>
-<script type="text/plain" id="gs">
-/**
- * Burlingo weekly leaderboard: Google Apps Script Web App
- *
- * SETUP (on a phone, turn on "Desktop site" in Chrome)
- * 1. script.google.com > New project. Replace all the code with this file and Save.
- * 2. Choose the function "setup", press Run and allow access.
- *    The log shows your new Sheet's link and your ADMIN KEY. Keep the key private.
- * 3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
- * 4. Copy the URL ending in /exec. It goes in admin.html > Leaderboard settings.
- * After changing this code: Deploy > Manage deployments > Edit > New version
- * (that keeps the same URL).
- *
- * SHEET "Scores": week | username | xp | uid | updated
- *
- * API
- * GET  ?action=ping
- * GET  ?week=2026-W52                  -> {ok, week, scores:[{username, xp}]}
- * POST {username, week, xp, uid}       -> {ok, xp}   uid = random id kept on the phone
- * POST {action, key, week, username}   admin: "list" | "reset" | "hide" | "unhide"
- *                                      ("reset" with week "all" clears every week)
- * Send POST bodies with no Content-Type header (Apps Script can't answer a preflight).
- */
-const TOP = 50;          // most rows returned
-const MAX_XP = 5000;     // highest believable XP in one week
-const GAP_SECONDS = 10;  // minimum time between posts from one phone
-const PER_MINUTE = 60;   // posts per minute from everyone together
-const MAX_ROWS = 5000;   // safety cap for the sheet
-
-function setup() {
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('SHEET_ID');
-  const ss = id ? SpreadsheetApp.openById(id)
-    : SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.create('Burlingo Leaderboard');
-  props.setProperty('SHEET_ID', ss.getId());
-  const sheet = ss.getSheetByName('Scores') || ss.insertSheet('Scores');
-  sheet.getRange('A:B').setNumberFormat('@');
-  sheet.getRange('D:D').setNumberFormat('@');
-  if (!sheet.getLastRow()) sheet.appendRow(['week', 'username', 'xp', 'uid', 'updated']);
-  if (!props.getProperty('ADMIN_KEY')) props.setProperty('ADMIN_KEY', Utilities.getUuid());
-  Logger.log('Sheet: ' + ss.getUrl());
-  Logger.log('ADMIN KEY: ' + props.getProperty('ADMIN_KEY'));
-}
-
-function doGet(e) {
-  try {
-    const p = (e && e.parameter) || {};
-    const week = p.week || isoWeek_(Date.now());
-    if (p.action === 'ping') {
-      sheet_();
-      return json_({ ok: true, app: 'burlingo', week });
-    }
-    return json_({ ok: true, week, scores: top_(week) });
-  } catch (err) {
-    return json_(fail_(err.message));
-  }
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  try {
-    const data = JSON.parse(e.postData.contents);
-    lock.waitLock(5000);
-    return json_(data.action ? admin_(data) : submit_(data));
-  } catch (err) {
-    return json_(fail_(err.message));
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function submit_(d) {
-  const name = String(d.username || '').normalize('NFC').replace(/\s+/g, ' ').trim();
-  const week = String(d.week || '');
-  const uid = String(d.uid || '');
-  const xp = d.xp;
-  if (name.length < 2 || name.length > 24 || /^[=+\-@']|[<>\u0000-\u001f]|https?:|www\./i.test(name))
-    return fail_('Use a nickname of 2 to 24 characters, with no links');
-  if (!/^[a-z0-9-]{6,40}$/i.test(uid)) return fail_('Missing device id');
-  if (![-1, 0, 1].some(n => isoWeek_(Date.now() + n * 864e5) === week)) return fail_('That week is closed');
-  if (!Number.isInteger(xp) || xp < 0 || xp > MAX_XP) return fail_('XP is out of range');
-  const key = name.toLowerCase();
-  if (hidden_().includes(key)) return fail_('This nickname is not allowed');
-
-  const cache = CacheService.getScriptCache();
-  const minute = 'min' + Math.floor(Date.now() / 60000);
-  const count = Number(cache.get(minute)) || 0;
-  if (cache.get(uid) || count >= PER_MINUTE) return fail_('Too many updates, try again shortly');
-  cache.put(uid, '1', GAP_SECONDS);
-  cache.put(minute, String(count + 1), 120);
-
-  const sheet = sheet_();
-  const rows = sheet.getDataRange().getValues();
-  let mine = 0;
-  for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][0]) !== week) continue;
-    if (String(rows[i][3]) === uid) mine = i;
-    else if (String(rows[i][1]).toLowerCase() === key) return fail_('That nickname is taken this week');
-  }
-  if (!mine && rows.length > MAX_ROWS) return fail_('The board is full');
-  const best = Math.max(xp, mine ? Number(rows[mine][2]) || 0 : 0);
-  const row = [week, name, best, uid, new Date()];
-  if (mine) sheet.getRange(mine + 1, 1, 1, 5).setValues([row]);
-  else sheet.appendRow(row);
-  return { ok: true, xp: best };
-}
-
-function admin_(d) {
-  const props = PropertiesService.getScriptProperties();
-  if (!d.key || d.key !== props.getProperty('ADMIN_KEY')) return fail_('Wrong admin key');
-  const week = String(d.week || isoWeek_(Date.now()));
-  const name = String(d.username || '').trim().toLowerCase();
-  let hidden = hidden_();
-  if (d.action === 'hide' && name && !hidden.includes(name)) hidden.push(name);
-  if (d.action === 'unhide') hidden = hidden.filter(n => n !== name);
-  props.setProperty('HIDDEN', JSON.stringify(hidden));
-  if (d.action === 'reset') {
-    const sheet = sheet_();
-    const rows = sheet.getDataRange().getValues();
-    for (let i = rows.length - 1; i > 0; i--)
-      if (week === 'all' || String(rows[i][0]) === week) sheet.deleteRow(i + 1);
-  }
-  return { ok: true, week, hidden, scores: top_(week) };
-}
-
-function top_(week) {
-  const hidden = hidden_();
-  return sheet_().getDataRange().getValues().slice(1)
-    .filter(r => String(r[0]) === week && !hidden.includes(String(r[1]).toLowerCase()))
-    .map(r => ({ username: String(r[1]), xp: Number(r[2]) || 0 }))
-    .sort((a, b) => b.xp - a.xp)
-    .slice(0, TOP);
-}
-
-function hidden_() {
-  return JSON.parse(PropertiesService.getScriptProperties().getProperty('HIDDEN') || '[]');
-}
-function sheet_() {
-  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
-  if (!id) throw new Error('Run setup() first');
-  return SpreadsheetApp.openById(id).getSheetByName('Scores');
-}
-function isoWeek_(ms) {
-  const d = new Date(ms);
-  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
-  const year = t.getUTCFullYear();
-  const week = Math.ceil(((t - Date.UTC(year, 0, 1)) / 864e5 + 1) / 7);
-  return year + '-W' + String(week).padStart(2, '0');
-}
-function fail_(error) {
-  return { ok: false, error };
-}
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-</script>
-
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -279,15 +138,9 @@ function icon(v){
 }
 const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[.,!?'’"“”။၊]/g,'').replace(/\s+/g,' ').trim();
 const akey=s=>norm(s).replace(/ /g,'');
-function isoWeek(){
-  const d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
-  t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
-  const y=t.getUTCFullYear();
-  return y+'-W'+String(Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,'0');
-}
 const NEW={
   units:()=>({id:uid(),title:'New unit',icon:'',lessons:[]}),
-  lessons:()=>({id:uid(),title:'New lesson',icon:'',exercises:[],notes:[],dialogue:{title:'',intro:'',lines:[]}}),
+  lessons:()=>({id:uid(),title:'New lesson',icon:'',exercises:[],tips:[],dialogue:{title:'',intro:'',lines:[]}}),
   exercises:()=>({type:'multiple_choice',prompt:'',options:[],answer:''}),
   script:()=>({title:'New group',letters:[]}),
   letters:()=>({char:'',ipa:'',roman:'',example:'',meaning:''}),
@@ -297,21 +150,19 @@ const CHILD={units:'lessons',lessons:'exercises',script:'letters'};
 const NOUN={units:'unit',lessons:'lesson',exercises:'exercise',script:'letter group',letters:'letter',media:'entry'};
 const SOUND=['audio','answerAudio'];
 const TYPES={multiple_choice:['type','section','prompt','options','answer',...SOUND],word_bank:['type','section','prompt','tiles','answer',...SOUND],type_answer:['type','section','prompt','answers','hint',...SOUND],match:['type','section','prompt','pairs'],picture:['type','section','prompt','options','answer']};
-const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','ipa','roman','mlish','akari','example','meaning','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
-const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Romanization',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
+const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','roman','ipa','mlish','akari','example','meaning','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
+const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
 const LISTS=['options','tiles','answers'];
-const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,xpPerLesson:10,perfectBonus:5,xpPerPractice:5,testOutXp:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,xpPerReview:5,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
-const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',xpPerLesson:'XP for a lesson',perfectBonus:'Bonus XP for no mistakes',xpPerPractice:'XP for script practice',testOutXp:'XP for passing a unit test',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',sections:'Sections in each lesson (fixed to 3)',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',xpPerReview:'XP for a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
+const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
+const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',sections:'Sections in each lesson (fixed to 3)',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
 const EMOJI='👋 💬 🙏 🍚 🍜 🍵 🥤 🍎 🏠 🚌 🛒 💰 👪 🐘 🐶 🌞 🌙 ⏰ 📚 ✏️ 🔤 🔢 🎵 ❤️'.split(' ');
-const GS=$('#gs').textContent.trim();
 const local={};
-let D,sha,refs=[],dirty=false,view='lessons',ticked=new WeakSet(),players=null,upTo,lbKey='';
-try{lbKey=localStorage.getItem('lingo-lbkey')||''}catch{}
+let D,sha,refs=[],dirty=false,view='lessons',ticked=new WeakSet(),upTo,recording=null;
 const opened=new WeakSet();
 
 /* ---------- form ---------- */
 function audioUI(label,attrs,v,bank=''){
-  return `<div class="f">${label}<input ${attrs} value="${esc(v)}" data-bank="${esc(bank)}" placeholder="${bank?'uses '+esc(bank):'audio/name.mp3'}" autocapitalize="off"><div class="au"><button data-a="play">▶ Play</button><button data-a="upload">⬆ Upload MP3</button></div></div>`;
+  return `<div class="f">${label}<input ${attrs} value="${esc(v)}" data-bank="${esc(bank)}" placeholder="${bank?'uses '+esc(bank):'audio/name.mp3'}" autocapitalize="off"><div class="au"><button data-a="play">▶ Play</button><button data-a="record">🎙 Record</button><button data-a="upload">⬆ Upload audio</button></div></div>`;
 }
 function iconUI(o,n){
   const v=o.icon||'';
@@ -334,7 +185,7 @@ function items(arr,kind){
     const tick=kind==='media'?`<input type="checkbox" data-tick="${n}"${ticked.has(o)?' checked':''} aria-label="Tick">`:'';
     let h=`<details data-n="${n}"${opened.has(o)?' open':''}><summary>${tick}<span>${i+1}. ${esc(o.title??o.prompt??o.text??o.char)}</span><button data-n="${n}" data-a="up" aria-label="Move up">↑</button><button data-n="${n}" data-a="down" aria-label="Move down">↓</button><button data-n="${n}" data-a="del" aria-label="Delete">🗑</button></summary>`;
     h+=(kind==='exercises'?TYPES[o.type]||TYPES.multiple_choice:FIELDS[kind]).map(k=>field(o,n,k,kind)).join('');
-    if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n)+notesUI(o,n)+dialogueUI(o,n);
+    if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n)+dialogueUI(o,n);
     if(kind==='exercises'&&o.type==='word_bank')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
@@ -346,39 +197,21 @@ function bankView(){
   return `<h2>Word and audio bank</h2><p>A tile, option or prompt with the same text plays this audio. To add tiles, tick entries and choose an exercise.</p><select id="target" aria-label="Word bank exercise">${wbList().map((t,i)=>`<option value="${i}">${esc(t.label)}</option>`).join('')}</select><div class="au"><button data-a="ins">Add ticked as tiles</button><button data-a="ans">Use ticked as answer</button></div>`+items(D.mediaBank,'media');
 }
 function rulesView(){
-  return '<h2>Skip, jump and XP rules</h2>'+Object.entries(RULES).map(([k,label])=>{
+  return '<h2>Rules and review</h2>'+Object.entries(RULES).map(([k,label])=>{
     if(k==='sections')return `<label>${label}<input type="number" min="3" max="3" data-set="sections" value="3" readonly></label>`;
     return typeof DEFAULTS[k]==='boolean'
       ?`<label><input type="checkbox" data-set="${k}"${D.settings[k]?' checked':''}>${label}</label>`
       :`<label>${label}<input type="${typeof DEFAULTS[k]==='string'?'text':'number'}" data-set="${k}" value="${esc(D.settings[k])}"></label>`;
   }).join('');
 }
-function boardView(){
-  const c=D.leaderboard;
-  return `<h2>Weekly leaderboard</h2>
-<label><input type="checkbox" data-lb="enabled"${c.enabled?' checked':''}>Show the shared board to learners</label>
-<label>Web App URL<input data-lb="url" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off"></label>
-<label>Players shown (up to 50)<input type="number" min="1" max="50" data-lb="top" value="${esc(c.top)}"></label>
-<button data-a="ping">Test connection</button><p>Learners see changes after you publish.</p>
-<h3>Reset and hide</h3>
-<label>Admin key (stays on this phone)<input type="password" id="lbkey" value="${esc(lbKey)}" autocomplete="off"></label>
-<div class="au"><button data-a="list">Show players</button><button data-a="reset">Reset this week</button><button data-a="wipe">Reset all weeks</button></div>
-${players?players.scores.map(p=>`<div class="line"><span>${esc(p.username)} (${+p.xp} XP)</span><button data-a="hide" data-u="${esc(p.username)}">Hide</button></div>`).join('')+players.hidden.map(u=>`<div class="line"><span>${esc(u)} (hidden)</span><button data-a="unhide" data-u="${esc(u)}">Unhide</button></div>`).join('')||'<p>No players this week.</p>':''}
-<details><summary><span>Setup steps and Code.gs</span></summary>
-<ol><li>Turn on “Desktop site” in Chrome, open script.google.com, start a new project and paste in Code.gs.</li>
-<li>Run <b>setup</b> once and allow access. The log shows your Sheet link and admin key.</li>
-<li>Choose Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone.</li>
-<li>Paste the /exec URL above, test it, tick the box and publish.</li></ol>
-<button data-a="gs">Copy Code.gs</button><textarea readonly>${esc(GS)}</textarea></details>`;
-}
 function render(){
   refs=[];
-  const views={lessons:()=>'<h2>Skill tree</h2>'+items(D.units,'units'),bank:bankView,script:()=>'<h2>Script letters</h2>'+items(D.script,'script'),rules:rulesView,board:boardView};
+  const views={lessons:()=>'<h2>Skill tree</h2>'+items(D.units,'units'),bank:bankView,script:()=>'<h2>Script letters</h2>'+items(D.script,'script'),rules:rulesView};
   $('#ed').innerHTML=views[view]();
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===view));
 }
 
-/* ---------- tips builder, Mango-style notes, end-of-lesson dialogue, readings ---------- */
+/* ---------- tips builder, end-of-lesson dialogue, readings ---------- */
 const P={prefs:{}},ruby=esc;
 const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
 function rich(text,hl){
@@ -392,7 +225,7 @@ function block(b){
   if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">🔊</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
   return `<p class="${esc(b.size)}${b.bold?' bold':''}${b.italic?' ital':''}${b.box?' callout':''}">${rich(b.text??'',b.highlight)}</p>`;
 }
-const tipsOpen=new WeakSet(),notesOpen=new WeakSet(),dlgOpen=new WeakSet(),readsOpen=new WeakSet();
+const tipsOpen=new WeakSet(),dlgOpen=new WeakSet(),readsOpen=new WeakSet();
 const TIP_NEW={text:()=>({type:'text',size:'normal',text:''}),table:()=>({type:'table',header:true,rows:[['',''],['','']]}),example:()=>({type:'example',my:'',roman:'',meaning:'',audio:''})};
 const MARKS=[['b','<b>B</b>'],['i','<i>I</i>'],['u','<u>U</u>'],['r','<span class="r">Red</span>'],['y','🟨'],['g','🟩'],['bl','🟦'],['p','🟪']];
 function tipField(b,n,k){
@@ -402,7 +235,7 @@ function tipField(b,n,k){
   let h=`<div class="tb"><div class="au"><b>${b.type}</b>${act('tup','↑')}${act('tdown','↓')}${act('tdel','🗑')}</div>`;
   if(b.type==='text')h+=`<select ${at('size')} aria-label="Text size">${['small','normal','big'].map(v=>`<option${(b.size||'normal')===v?' selected':''}>${v}</option>`).join('')}</select>${chk('bold','Bold')}${chk('italic','Italic')}${chk('box','In a box')}<textarea ${at('text')} placeholder="Write here">${esc(b.text)}</textarea>`;
   else if(b.type==='table')h+=chk('header','First row is a header')+`<div class="tg" style="grid-template-columns:repeat(${b.rows[0]?.length||1},1fr)">${b.rows.map((r,i)=>r.map((c,j)=>`<input type="text" ${at(i+','+j)} value="${esc(c)}">`).join('')).join('')}</div><div class="au">${act('radd','+ Row')}${act('cadd','+ Column')}${act('rdel','− Row')}${act('cdel','− Column')}</div>`;
-  else h+=[['my','Burmese'],['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s romanization'],['meaning','Meaning']].map(([f,label])=>`<input type="text" ${at(f)} value="${esc(b[f])}" placeholder="${label}">`).join('')+audioUI('Audio',at('audio'),b.audio);
+  else h+=[['my','Burmese'],['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s Romanization'],['meaning','Meaning']].map(([f,label])=>`<input type="text" ${at(f)} value="${esc(b[f])}" placeholder="${label}">`).join('')+audioUI('Audio',at('audio'),b.audio);
   return h+'</div>';
 }
 function tipsUI(l,n){
@@ -412,24 +245,6 @@ function tipsUI(l,n){
 ${list.map((b,k)=>tipField(b,n,k)).join('')}
 <div class="au">${Object.keys(TIP_NEW).map(kind=>`<button data-a="tadd" data-n="${n}" data-bk="${kind}">+ ${kind}</button>`).join('')}</div>
 <p>Preview</p><div class="tips pv">${list.map(block).join('')}</div></details>`;
-}
-function noteCard(nt){
-  return `<div class="mnote"><b>${esc(nt.title||'Cultural / Grammar Note')}</b><p>${rich(nt.body||'')}</p>${nt.my?`<div><b>${esc(nt.my)}</b>${nt.roman?` — <i>${esc(nt.roman)}</i>`:''}${nt.meaning?`<br>${esc(nt.meaning)}`:''}</div>`:''}</div>`;
-}
-function notesUI(l,n){
-  const list=Array.isArray(l.notes)?l.notes:[];
-  return `<details data-nt="${n}"${notesOpen.has(l)?' open':''}><summary><span>📌 Mango-style Notes (${list.length})</span></summary>
-${list.map((nt,k)=>`<div class="tb">
-  <div class="au"><b>Note ${k+1}</b><button data-a="ntup" data-n="${n}" data-nk="${k}">↑</button><button data-a="ntdown" data-n="${n}" data-nk="${k}">↓</button><button data-a="ntdel" data-n="${n}" data-nk="${k}">🗑</button></div>
-  <label>Note title<input data-nn="${n}" data-nk="${k}" data-nf="title" value="${esc(nt.title)}" placeholder="e.g. Politeness particle (ရှင် / ခင်ဗျာ)"></label>
-  <label>Explanation<textarea data-nn="${n}" data-nk="${k}" data-nf="body" placeholder="Why speakers say it this way…">${esc(nt.body)}</textarea></label>
-  <label>Example (Burmese)<input data-nn="${n}" data-nk="${k}" data-nf="my" value="${esc(nt.my)}"></label>
-  <label>Romanization<input data-nn="${n}" data-nk="${k}" data-nf="roman" value="${esc(nt.roman)}"></label>
-  <label>Meaning<input data-nn="${n}" data-nk="${k}" data-nf="meaning" value="${esc(nt.meaning)}"></label>
-  ${audioUI('Note audio',`data-nn="${n}" data-nk="${k}" data-nf="audio"`,nt.audio)}
-</div>`).join('')}
-<button class="add" data-a="ntadd" data-n="${n}">+ Add note</button>
-<p>Preview</p><div class="pv">${list.map(noteCard).join('')||'<small>No notes yet.</small>'}</div></details>`;
 }
 function dialogueUI(l,n){
   const dlg=l.dialogue||={title:'',intro:'',lines:[]};
@@ -441,7 +256,7 @@ function dialogueUI(l,n){
     <div class="au"><b>Line ${k+1}</b><button data-a="dlup" data-n="${n}" data-dk="${k}">↑</button><button data-a="dldown" data-n="${n}" data-dk="${k}">↓</button><button data-a="dldel" data-n="${n}" data-dk="${k}">🗑</button></div>
     <label>Speaker<input data-dn="${n}" data-dk="${k}" data-df="speaker" value="${esc(ln.speaker)}" placeholder="e.g. Aung / Mya"></label>
     <label>Burmese<input data-dn="${n}" data-dk="${k}" data-df="my" value="${esc(ln.my)}"></label>
-    <label>Romanization<input data-dn="${n}" data-dk="${k}" data-df="roman" value="${esc(ln.roman)}"></label>
+    <label>Transliteration<input data-dn="${n}" data-dk="${k}" data-df="roman" value="${esc(ln.roman)}"></label>
     <label>Meaning<input data-dn="${n}" data-dk="${k}" data-df="meaning" value="${esc(ln.meaning)}"></label>
     ${audioUI('Line audio',`data-dn="${n}" data-dk="${k}" data-df="audio"`,ln.audio)}
   </div>`).join('')}
@@ -464,13 +279,6 @@ function tipAct(a,l,k){
   else if(a==='cdel'&&b.rows[0].length>1)b.rows.forEach(r=>r.pop());
   dirty=true;render();
 }
-function noteAct(a,l,k){
-  const list=l.notes=Array.isArray(l.notes)?l.notes:[],i=+k;
-  if(a==='ntadd')list.push({title:'',body:'',my:'',roman:'',meaning:'',audio:''});
-  else if(a==='ntdel'){if(!confirm('Delete this note?'))return;list.splice(i,1)}
-  else if(a==='ntup'||a==='ntdown'){const j=i+(a==='ntup'?-1:1);if(!list[j])return;[list[i],list[j]]=[list[j],list[i]]}
-  dirty=true;render();
-}
 function dlgAct(a,l,k){
   const dlg=l.dialogue||(l.dialogue={title:'',intro:'',lines:[]});
   const list=dlg.lines=Array.isArray(dlg.lines)?dlg.lines:[],i=+k;
@@ -489,8 +297,8 @@ function mark(k){
   f.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function readsUI(l,n){
-  const words=[...new Set(JSON.stringify([l.exercises,l.tips||[],l.notes||[],l.dialogue||{}]).match(/[\u1000-\u109F]+/g)||[])].filter(w=>/[\u1000-\u1021]/.test(w));
-  const F=[['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s'],['gloss','Meaning']];
+  const words=[...new Set(JSON.stringify([l.exercises,l.tips||[],l.dialogue||{}]).match(/[\u1000-\u109F]+/g)||[])].filter(w=>/[\u1000-\u1021]/.test(w));
+  const F=[['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s Romanization'],['gloss','Meaning']];
   return `<details data-rd="${n}"${readsOpen.has(l)?' open':''}><summary><span>🔤 Readings for this lesson (${words.length} words)</span></summary>${words.map(w=>{
     const m=D.mediaBank.find(x=>akey(x.text)===akey(w));
     return `<div class="rw"><b>${esc(w)}</b>${F.map(([f,label])=>`<input data-w="${esc(w)}" data-f="${f}" value="${esc(m?.[f])}" placeholder="${label}" aria-label="${label}">`).join('')}</div>`;
@@ -510,12 +318,6 @@ function assign(r,ds,v){
 ed.oninput=e=>{
   const t=e.target,ds=t.dataset;
   if(ds.tn!=null){const l=refs[ds.tn].o;tipSet(l,ds,t.type==='checkbox'?t.checked:t.value);t.closest('details').querySelector('.pv').innerHTML=l.tips.map(block).join('')}
-  else if(ds.nn!=null){
-    const l=refs[ds.nn].o;l.notes||=[];
-    const nt=l.notes[ds.nk]||(l.notes[ds.nk]={title:'',body:'',my:'',roman:'',meaning:'',audio:''});
-    nt[ds.nf]=t.value;dirty=true;
-    t.closest('details').querySelector('.pv').innerHTML=l.notes.map(noteCard).join('');
-  }
   else if(ds.dn!=null){
     const l=refs[ds.dn].o;const dlg=l.dialogue||(l.dialogue={title:'',intro:'',lines:[]});
     if(ds.dk!=null){
@@ -536,8 +338,6 @@ ed.oninput=e=>{
     if(ds.set==='sections'){D.settings.sections=3;t.value='3';return}
     D.settings[ds.set]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;dirty=true;
   }
-  else if(ds.lb){D.leaderboard[ds.lb]=t.type==='checkbox'?t.checked:ds.lb==='top'?+t.value:t.value.trim();dirty=true}
-  else if(t.id==='lbkey'){lbKey=t.value.trim();localStorage.setItem('lingo-lbkey',lbKey)}
   else if(ds.tick){t.checked?ticked.add(refs[ds.tick].o):ticked.delete(refs[ds.tick].o)}
   else if(ds.n){
     const r=refs[ds.n];assign(r,ds,t.value);
@@ -553,18 +353,12 @@ ed.onclick=e=>{
   e.preventDefault();
   const a=b.dataset.a,inp=b.closest('.f')?.querySelector('input');
   if(a==='play')play(inp.value||inp.dataset.bank);
+  else if(a==='record')startRecording(inp);
   else if(a==='upload'){upTo=inp;$('#pick').accept=/icon|img/.test(inp.dataset.k)?'image/*':'audio/*';$('#pick').click()}
   else if(/^(t(add|up|down|del)|[rc](add|del))$/.test(a))tipAct(a,refs[b.dataset.n].o,b.dataset.bk);
-  else if(/^nt(add|up|down|del)$/.test(a))noteAct(a,refs[b.dataset.n].o,b.dataset.nk);
   else if(/^dl(add|up|down|del)$/.test(a))dlgAct(a,refs[b.dataset.n].o,b.dataset.dk);
   else if(a==='icon'){refs[b.dataset.n].o.icon=b.dataset.v;dirty=true;render()}
   else if(a==='ins'||a==='ans')insert(a==='ans');
-  else if(a==='ping')lb();
-  else if(a==='list')lb('list');
-  else if(a==='hide'||a==='unhide')lb(a,{username:b.dataset.u});
-  else if(a==='reset'){if(confirm('Delete every score for this week?'))lb('reset')}
-  else if(a==='wipe'){if(confirm('Delete every score from every week?')&&confirm('This can’t be undone. Delete them all?'))lb('reset',{week:'all'})}
-  else if(a==='gs')(navigator.clipboard?.writeText(GS)||Promise.reject()).then(()=>toast('Code.gs copied.'),()=>toast('Copy blocked. Long-press in the box to copy.','bad'));
   else{
     const {arr,i,kind}=refs[b.dataset.n];
     if(a==='add'){const o=NEW[kind]();arr.push(o);opened.add(o)}
@@ -573,12 +367,12 @@ ed.onclick=e=>{
     dirty=true;render();
   }
 };
-ed.addEventListener('toggle',e=>{for(const [attr,open] of [['tp',tipsOpen],['nt',notesOpen],['dg',dlgOpen],['rd',readsOpen]]){const o=refs[e.target.dataset[attr]]?.o;if(o)e.target.open?open.add(o):open.delete(o)}},true);
+ed.addEventListener('toggle',e=>{for(const [attr,open] of [['tp',tipsOpen],['dg',dlgOpen],['rd',readsOpen]]){const o=refs[e.target.dataset[attr]]?.o;if(o)e.target.open?open.add(o):open.delete(o)}},true);
 ed.addEventListener('focusin',e=>{const t=e.target;if(t.dataset.tn!=null&&(t.tagName==='TEXTAREA'||t.type==='text'))lastBox=t});
 ed.addEventListener('mousedown',e=>{if(e.target.closest('[data-mk]'))e.preventDefault()});
 $('#tabs').onclick=e=>{const v=e.target.dataset.tab;if(v&&D){view=v;render();scrollTo(0,0)}};
 
-/* ---------- word bank, audio, uploads, leaderboard ---------- */
+/* ---------- word bank, audio, uploads ---------- */
 function insert(asAnswer){
   const t=wbList()[$('#target').value],picked=D.mediaBank.filter(m=>ticked.has(m));
   if(!t||!picked.length)return toast('Tick some entries and choose a word bank exercise.','bad');
@@ -594,31 +388,107 @@ function play(p){
   if(!p)return toast('No audio file set yet.','bad');
   new Audio(local[p]||p).play().catch(()=>toast('Couldn’t play '+p+'. Upload it, or wait for GitHub Pages to update.','bad'));
 }
-$('#bg-light').onclick=()=>{upTo='__bg_light__';$('#pick').accept='image/*';$('#pick').click()};
-$('#bg-dark').onclick=()=>{upTo='__bg_dark__';$('#pick').accept='image/*';$('#pick').click()};
+const recordDialog=$('#recordDialog'),recordStatus=$('#recordStatus'),recordPreview=$('#recordPreview'),recordName=$('#recordName');
+function clearRecordingPreview(){
+  recordPreview.pause();
+  recordPreview.removeAttribute('src');
+  recordPreview.hidden=true;
+  $('#recordNameLabel').hidden=true;
+  $('#recordStop').hidden=true;
+  $('#recordSave').hidden=true;
+}
+function stopRecordingStream(session){
+  const stream=session.stream;
+  session.stream=null;
+  stream?.getTracks().forEach(track=>track.stop());
+}
+function cancelRecording(){
+  const session=recording;
+  if(session){
+    session.cancelled=true;
+    if(session.recorder&&session.recorder.state!=='inactive')session.recorder.stop();
+    stopRecordingStream(session);
+    if(session.url)URL.revokeObjectURL(session.url);
+    recording=null;
+  }
+  clearRecordingPreview();
+  if(recordDialog.open)recordDialog.close();
+}
+async function startRecording(input){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)
+    return toast('Audio recording is not supported by this browser.','bad');
+  if(recording)return;
+  const session={input,cancelled:false,stream:null,recorder:null,chunks:[],url:''};
+  recording=session;
+  clearRecordingPreview();
+  recordStatus.textContent='Requesting microphone access…';
+  $('#recordCancel').disabled=false;
+  $('#recordSave').disabled=false;
+  if(!recordDialog.open)recordDialog.showModal();
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(recording!==session||session.cancelled){stream.getTracks().forEach(track=>track.stop());return}
+    session.stream=stream;
+    const formats=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+    const mimeType=formats.find(mime=>MediaRecorder.isTypeSupported?.(mime))||'';
+    session.recorder=new MediaRecorder(stream,mimeType?{mimeType}:{});
+    const mime=String(session.recorder.mimeType||mimeType||'audio/webm').toLowerCase();
+    session.extension=mime.includes('ogg')?'ogg':mime.includes('mp4')?'m4a':'webm';
+    session.recorder.ondataavailable=e=>{if(e.data.size)session.chunks.push(e.data)};
+    session.recorder.onerror=e=>{
+      if(recording!==session)return;
+      toast(e.error?.message||'Recording failed.','bad');
+      cancelRecording();
+    };
+    session.recorder.onstop=()=>{
+      stopRecordingStream(session);
+      if(recording!==session||session.cancelled)return;
+      session.blob=new Blob(session.chunks,{type:session.recorder.mimeType||mimeType||'audio/webm'});
+      if(!session.blob.size){toast('No audio was recorded. Try again.','bad');cancelRecording();return}
+      session.url=URL.createObjectURL(session.blob);
+      recordPreview.src=session.url;
+      recordPreview.hidden=false;
+      $('#recordNameLabel').hidden=false;
+      recordName.value=`recording-${new Date().toISOString().replace(/[:.]/g,'-')}`;
+      recordName.placeholder='recording';
+      recordStatus.textContent='Listen to the recording, rename it, or cancel.';
+      $('#recordStop').hidden=true;
+      $('#recordSave').hidden=false;
+      recordName.focus();
+    };
+    session.recorder.start();
+    recordStatus.textContent='Recording… Keep this page open.';
+    $('#recordStop').hidden=false;
+  }catch(error){
+    if(recording!==session)return;
+    stopRecordingStream(session);
+    recording=null;
+    clearRecordingPreview();
+    if(recordDialog.open)recordDialog.close();
+    toast(error.name==='NotAllowedError'?'Microphone access was denied. Allow microphone access and try again.':`Couldn’t start recording: ${error.message}`,'bad');
+  }
+}
+$('#recordStop').onclick=()=>{if(recording?.recorder?.state==='recording')recording.recorder.stop()};
+$('#recordCancel').onclick=cancelRecording;
+$('#recordSave').onclick=async()=>{
+  const session=recording,name=recordName.value.trim();
+  if(!session?.blob)return;
+  if(!name)return toast('Enter a file name for the recording.','bad');
+  const file=new File([session.blob],`${name}.${session.extension}`,{type:session.blob.type});
+  $('#recordSave').disabled=true;
+  $('#recordCancel').disabled=true;
+  recordStatus.textContent='Uploading recording…';
+  if(await upload(file,session.input))cancelRecording();
+  else{$('#recordSave').disabled=false;$('#recordCancel').disabled=false;recordStatus.textContent='Listen to the recording, rename it, or cancel.'}
+};
+recordDialog.addEventListener('cancel',e=>{e.preventDefault();cancelRecording()});
 $('#pick').onchange=e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(upTo==='__bg_light__')uploadBg(f,'bg-editor.jpg');
-  else if(upTo==='__bg_dark__')uploadBg(f,'bg-editor-dark.jpg');
-  else upload(f,upTo);
+  upload(f,upTo);
 };
-async function uploadBg(f,path){
-  const url=URL.createObjectURL(f);
-  local[path]=url;
-  document.documentElement.style.setProperty('--bg-img',`url("${url}")`);
-  if(!(cfg.owner&&cfg.repo&&cfg.token))return toast(`Previewing ${path} locally. Add GitHub settings to upload it.`);
-  toast('Uploading '+path+'…','busy');
-  try{
-    const content=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(f)});
-    const branch=cfg.branch||'main';
-    const old=await gh('?ref='+encodeURIComponent(branch),{},path).catch(err=>{if(err.status!==404)throw err});
-    await gh('',{method:'PUT',body:JSON.stringify({message:'Upload '+path,content,branch,sha:old?.sha})},path);
-    toast('Uploaded '+path+'.');
-  }catch(err){toast(err.message,'bad')}
-}
 async function upload(f,inp){
-  if(!(cfg.owner&&cfg.repo&&cfg.token)){$('#cfg').open=true;scrollTo(0,0);return toast('Fill in the GitHub settings first, then upload.','bad')}
-  const ds={...inp.dataset},tipL=refs[ds.tn]?.o,noteL=refs[ds.nn]?.o,dlgL=refs[ds.dn]?.o,ref=refs[ds.n];
+  if(!(cfg.owner&&cfg.repo&&cfg.token)){$('#cfg').open=true;scrollTo(0,0);toast('Fill in the GitHub settings first, then upload.','bad');return false}
+  const ds={...inp.dataset},tipL=refs[ds.tn]?.o,dlgL=refs[ds.dn]?.o,ref=refs[ds.n];
   const m=f.name.match(/\.\w+$/),ext=m?m[0].toLowerCase():'';
   const base=f.name.slice(0,m?m.index:undefined).toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||uid();
   const cur=inp.value.trim(),branch=cfg.branch||'main';
@@ -627,31 +497,23 @@ async function upload(f,inp){
   try{
     const content=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(f)});
     const old=await gh('?ref='+encodeURIComponent(branch),{},path).catch(err=>{if(err.status!==404)throw err});
-    if(old&&!confirm(path+' is already in your repo. Replace it?'))return toast('Upload cancelled.');
+    if(old&&!confirm(path+' is already in your repo. Replace it?')){toast('Upload cancelled.');return false}
     await gh('',{method:'PUT',body:JSON.stringify({message:'Upload '+path,content,branch,sha:old?.sha})},path);
     local[path]=URL.createObjectURL(f);
     if(ds.tn!=null)tipSet(tipL,ds,path);
-    else if(ds.nn!=null){noteL.notes[ds.nk][ds.nf]=path;dirty=true}
-    else if(ds.dn!=null){noteL=dlgL;noteL.dialogue.lines[ds.dk][ds.df]=path;dirty=true}
+    else if(ds.dn!=null){dlgL.dialogue.lines[ds.dk][ds.df]=path;dirty=true}
     else assign(ref,ds,path);
     inp.value=path;
     if(ds.k==='icon')render();
     toast('Uploaded '+path+'. Publish to save the link.');
-  }catch(err){toast(err.message,'bad')}
-}
-async function lb(action,extra){
-  const url=D.leaderboard.url;
-  if(!url)return toast('Add the Web App URL first.','bad');
-  toast('Contacting the leaderboard…','busy');
-  try{
-    const r=await(await fetch(action?url:url+'?action=ping',action?{method:'POST',body:JSON.stringify({action,key:lbKey,week:isoWeek(),...extra})}:{cache:'no-store'})).json();
-    if(!r.ok)throw Error(r.error);
-    if(action){players={scores:r.scores,hidden:r.hidden};if(view==='board')render()}
-    toast(action?'Done.':'Connected to your leaderboard.');
-  }catch(e){toast(e.name==='Error'?e.message:'Couldn’t reach the Web App. Check the URL and that access is set to Anyone.','bad')}
+    return true;
+  }catch(err){toast(err.message,'bad');return false}
 }
 
 /* ---------- settings and messages ---------- */
+const sw=$('#dark'),theme=t=>{document.documentElement.dataset.theme=t;sw.checked=t==='dark'};
+theme(localStorage.getItem('lingo-ed-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+sw.onchange=()=>{const t=sw.checked?'dark':'light';localStorage.setItem('lingo-ed-theme',t);theme(t)};
 const cfg={owner:'',repo:'',branch:'main',token:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('lingo-gh')))}catch{}
 const keep=()=>localStorage.setItem('lingo-gh',JSON.stringify(cfg));
@@ -679,6 +541,29 @@ const remote=()=>gh('?ref='+encodeURIComponent(cfg.branch||'main')).catch(e=>{if
 const enc=s=>btoa(Array.from(new TextEncoder().encode(s),c=>String.fromCharCode(c)).join(''));
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const json=()=>JSON.stringify(D,null,1);
+function referencedIcons(value,paths=new Set()){
+  if(typeof value==='string'){
+    const match=value.match(/(?:^|\/)(icons\/[\w.-]+)$/);
+    if(match)paths.add(match[1]);
+  }else if(Array.isArray(value))value.forEach(x=>referencedIcons(x,paths));
+  else if(value&&typeof value==='object')Object.values(value).forEach(x=>referencedIcons(x,paths));
+  return paths;
+}
+async function removeUnusedIcons(){
+  const branch=cfg.branch||'main',used=referencedIcons(D);
+  const files=await gh('?ref='+encodeURIComponent(branch),{},'icons').catch(err=>{
+    if(err.status===404)return [];
+    throw err;
+  });
+  if(!Array.isArray(files))throw Error('GitHub did not return the icons directory.');
+  let removed=0;
+  for(const file of files){
+    if(file.type!=='file'||!file.path?.startsWith('icons/')||used.has(file.path))continue;
+    await gh('',{method:'DELETE',body:JSON.stringify({message:'Remove unused icon',sha:file.sha,branch})},file.path);
+    removed++;
+  }
+  return removed;
+}
 
 function problem(){
   for(const [i,u] of D.units.entries())for(const [j,l] of u.lessons.entries())for(const [k,x] of l.exercises.entries()){
@@ -692,10 +577,9 @@ function problem(){
       if(!x.answer||t.length&&!x.answer.split(/\s+/).every(w=>t.includes(w)&&t.splice(t.indexOf(w),1)))return at+'the tiles must cover every word of the correct answer.';
     }
   }
-  if(D.script.some(g=>g.letters.some(c=>!c.char||!c.roman)))return 'Every script letter needs a letter and a romanization.';
+  if(D.script.some(g=>g.letters.some(c=>!c.char||!c.roman)))return 'Every script letter needs a letter and a Transliteration.';
   if(D.mediaBank.some(m=>!m.text))return 'Every word bank entry needs Burmese text.';
   if(D.settings.maxHearts<1||D.settings.testOutQuestions<1)return 'Rules: hearts and test questions must be at least 1.';
-  if(D.leaderboard.enabled&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(D.leaderboard.url))return 'The leaderboard is on, so add its Web App URL (it ends in /exec).';
 }
 
 /* ---------- save buttons ---------- */
@@ -720,7 +604,10 @@ $('#pub').onclick=async e=>{
     if(cur&&cur.sha!==sha&&!confirm('lessons.json on GitHub may differ from what you loaded here. Overwrite it?'))return toast('Publish cancelled.');
     const res=await gh('',{method:'PUT',body:JSON.stringify({message:'Update lessons from editor',content:enc(json()),branch:cfg.branch||'main',sha:cur?.sha})});
     sha=res.content.sha;dirty=false;
-    toast('Published! GitHub Pages usually updates within a few minutes.');
+    try{
+      const removed=await removeUnusedIcons();
+      toast(`Published! Removed ${removed} unused icon${removed===1?'':'s'}. GitHub Pages usually updates within a few minutes.`);
+    }catch(err){toast(`Lessons published, but unused icons could not be removed: ${err.message}`,'bad')}
   }catch(err){toast(err.message,'bad')}
   finally{btn.disabled=false}
 };
@@ -736,14 +623,18 @@ async function load(){
 load()
   .catch(()=>(toast('Couldn’t load lessons.json, so the editor starts empty.','bad'),{}))
   .then(d=>{
-    D=d;D.units||=[];D.script||=[];D.mediaBank||=[];
-    D.settings={...DEFAULTS,...D.settings,sections:3};
-    D.leaderboard={enabled:false,url:'',top:20,...D.leaderboard};
+    D=d;
+    const dataFields=new Set(['version','settings','mediaBank','units','script']);
+    Object.keys(D).forEach(k=>{if(!dataFields.has(k))delete D[k]});
+    D.units||=[];D.script||=[];D.mediaBank||=[];
+    D.settings=Object.fromEntries(Object.entries(DEFAULTS).map(([k,v])=>[k,D.settings?.[k]??v]));
+    D.settings.sections=3;
+    const lessonFields=new Set(['id','title','icon','exercises','tips','dialogue','dialogues']);
     D.units.forEach(u=>{
       u.id||=uid();
       u.lessons.forEach(l=>{
+        Object.keys(l).forEach(k=>{if(!lessonFields.has(k))delete l[k]});
         l.id||=uid();
-        l.notes||=[];
         l.dialogue||={title:'',intro:'',lines:[]};
       });
     });
