@@ -173,9 +173,8 @@ const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[.,!?'’"“”
 const akey=s=>norm(s).replace(/ /g,'');
 const NEW={
   units:()=>({id:uid(),title:'New skill',icon:'',lessons:[]}),
-  lessons:()=>({id:uid(),title:'New unit',icon:'',lessonGroups:[],tips:[],dialogue:{title:'',intro:'',lines:[]}}),
-  courseLessons:()=>({id:uid(),title:'New lesson',sections:[]}),
-  sections:()=>({id:uid(),title:'',exercises:[]}),
+  lessons:()=>({id:uid(),title:'New unit',icon:'',lessonGroups:[{id:uid(),sections:Array.from({length:3},()=>({id:uid(),exercises:[]}))}],tips:[],dialogue:{title:'',intro:'',lines:[]}}),
+  sections:()=>({id:uid(),exercises:[]}),
   exercises:()=>({type:'multiple_choice',prompt:'',options:[],answer:''}),
   script:()=>({title:'New group',letters:[]}),
   letters:()=>({char:'',ipa:'',roman:'',examples:''}),
@@ -186,7 +185,7 @@ const NOUN={units:'skill',lessons:'unit',courseLessons:'lesson',sections:'sectio
 const SOUND=['audio','answerAudio'];
 const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image'};
 const TYPES={multiple_choice:['type','prompt','options','answer',...SOUND],word_bank:['type','prompt','tiles','answer',...SOUND],type_answer:['type','prompt','answers','hint',...SOUND],picture_answer:['type','prompt','img','answers','hint',...SOUND],match:['type','prompt','pairs'],picture:['type','prompt','options','answer']};
-const FIELDS={units:['title','icon'],lessons:['title','icon'],courseLessons:['title'],sections:['title'],script:['title'],letters:['char','roman','ipa','mlish','akari','examples','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
+const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','roman','ipa','mlish','akari','examples','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
 const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',examples:'Examples (Burmese and English)',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
 const LISTS=['options','tiles','answers'];
 const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.2'};
@@ -279,17 +278,17 @@ function rulesView(){
 function hierarchyList(arr,kind){
   return `<div class="hierarchy-list">${arr.map((o,i)=>{
     const n=refs.push({arr,i,o,kind})-1;
-    const label=`${NOUN[kind][0].toUpperCase()+NOUN[kind].slice(1)} ${i+1}${o.title?': '+o.title:''}`;
-    return `<div class="hierarchy-card" data-card><button class="open-item" data-a="open" data-n="${n}">${esc(label)} →</button><button class="move-item" data-a="up" data-n="${n}" aria-label="Move up">↑</button><button class="move-item" data-a="down" data-n="${n}" aria-label="Move down">↓</button><button class="move-item" data-a="del" data-n="${n}" aria-label="Delete">🗑</button></div>`;
-  }).join('')}<button class="add" data-a="add" data-n="${refs.push({arr,kind})-1}">+ Add ${NOUN[kind]}</button></div>`;
+    const label=`${NOUN[kind][0].toUpperCase()+NOUN[kind].slice(1)} ${i+1}${!['courseLessons','sections'].includes(kind)&&o.title?': '+o.title:''}`;
+    return `<div class="hierarchy-card" data-card><button class="open-item" data-a="open" data-n="${n}">${esc(label)} →</button>${kind==='courseLessons'?'':`<button class="move-item" data-a="up" data-n="${n}" aria-label="Move up">↑</button><button class="move-item" data-a="down" data-n="${n}" aria-label="Move down">↓</button><button class="move-item" data-a="del" data-n="${n}" aria-label="Delete">🗑</button>`}</div>`;
+  }).join('')}${kind==='courseLessons'?'':`<button class="add" data-a="add" data-n="${refs.push({arr,kind})-1}">+ Add ${NOUN[kind]}</button>`}</div>`;
 }
 function hierarchyView(){
   const [skill,unit,lesson,section]=hierarchy;
   const arrays=hierarchyArrays();
-  const crumbs=[['Skills',-1],...hierarchy.map((o,i)=>[o.title||`${['Skill','Unit','Lesson','Section'][i]} ${(arrays[i]?.indexOf(o)??0)+1}`,i])];
+  const crumbs=[['Skills',-1],...hierarchy.map((o,i)=>[i<2&&o.title?o.title:`${['Skill','Unit','Lesson','Section'][i]} ${(arrays[i]?.indexOf(o)??0)+1}`,i])];
   let html=`<div class="breadcrumbs">${crumbs.map(([label,i])=>`<button type="button" data-a="crumb" data-level="${i}">${esc(label)}</button>`).join(' › ')}</div>`;
   const current=hierarchy.at(-1),kind=['units','lessons','courseLessons','sections'][hierarchy.length-1];
-  if(current){
+  if(current&&hierarchy.length<=2){
     const n=refs.push({o:current,kind,i:0})-1;
     html+=`<details class="hierarchy-settings" data-n="${n}" open><summary><span>${esc(['Skill','Unit','Lesson','Section'][hierarchy.length-1])} settings</span></summary>${FIELDS[kind].map(k=>field(current,n,k,kind)).join('')}${kind==='lessons'?readsUI(current,n)+tipsUI(current,n)+dialogueUI(current,n):''}</details>`;
   }
@@ -868,8 +867,9 @@ load()
             sections[index].exercises.push(copy);
           });
           sections.forEach(section=>{if(!section.exercises.length)section.legacyFallback=true});
-          l.lessonGroups=[{id:uid(),title:'Lesson 1',sections}];
+          l.lessonGroups=[{id:uid(),sections}];
         }
+        if(!l.lessonGroups.length)l.lessonGroups.push({id:uid(),sections:Array.from({length:3},()=>({id:uid(),exercises:[]}))});
       });
     });
     routeEditor();render();

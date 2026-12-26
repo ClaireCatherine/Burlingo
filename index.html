@@ -571,7 +571,7 @@ function popover(btn){
   const [i,j]=key.split(','),s=btn.dataset.s,l=D.units[i].lessons[j],lock=s==='lock'?' disabled':'';
   const p=document.createElement('div');p.id='pop';Object.assign(p.dataset,{key,i,j});
   const pending=P.done[l.id]&&P.sec[l.id]>0&&P.sec[l.id]<secCount(l);
-  p.innerHTML=`${S.allowSkip&&(s==='open'||lock)?'<button class="pk" data-act="skip">Skip ⏭</button>':''}<h3>${esc(l.title)}</h3><small>${{done:pending?'New sections available':'Completed',skip:'Skipped',open:`Section ${Math.min((P.sec[l.id]||0)+1,secCount(l))} of ${secCount(l)}`,lock:'Locked for now'}[s]}</small><button class="go" data-act="start"${lock}>${s==='done'&&!pending?'Practice again':'Start'}</button><button class="review"${lock}>Review all</button><button class="pi" data-act="tips"${l.tips?.length?'':' disabled'}>ⓘ Tips</button>`;
+  p.innerHTML=`${S.allowSkip&&(s==='open'||lock)?'<button class="pk" data-act="skip">Skip ⏭</button>':''}<h3>${esc(l.title)}</h3><small>${{done:pending?'New sections available':'Completed',skip:'Skipped',open:`Section ${Math.min((P.sec[l.id]||0)+1,secCount(l))} of ${secCount(l)}`,lock:'Locked for now'}[s]}</small><button class="go" data-act="start"${lock}>${s==='done'&&!pending?'Practice again':'Start'}</button><button class="review"${lock}>Review all</button><button class="pi" data-act="tips">ⓘ Tips</button>`;
   $('#m').append(p);
   const r=btn.getBoundingClientRect(),m=$('#m').getBoundingClientRect(),c=r.left+r.width/2-m.left;
   const left=Math.max(8,Math.min(c-p.offsetWidth/2,m.width-p.offsetWidth-8));
@@ -648,7 +648,8 @@ function block(b){
 }
 function showTips(l){
   const sh=$('#sheet');
-  sh.innerHTML=`<div id="card" class="tips"><button class="x" data-shut aria-label="Close">✕</button><h2>Tips: ${esc(l.title)}</h2>${l.tips.map(block).join('')}<button class="go" data-shut>Got it</button></div>`;
+  const tips=Array.isArray(l.tips)?l.tips:[];
+  sh.innerHTML=`<div id="card" class="tips"><button class="x" data-shut aria-label="Close">✕</button><h2>Tips: ${esc(l.title)}</h2>${tips.length?tips.map(block).join(''):'<p>Sorry, tips haven’t been added yet.</p>'}<button class="go" data-shut>Got it</button></div>`;
   sh.hidden=false;sh.scrollTop=0;
 }
 

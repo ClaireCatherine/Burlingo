@@ -6,6 +6,10 @@ Open an item to edit it, use the breadcrumbs or browser Back to return, and add
 as many sections to a lesson as needed. Word Bank, Script and Rules each have
 their own editor view.
 
+New units have one automatically numbered lesson with three sections. Lessons
+and sections are numbered automatically; add exercises inside each section.
+Existing extra lessons remain available, but new lessons cannot be added.
+
 Older lesson data is grouped into one lesson per unit when opened in the editor.
 Its three existing sections and learner progress are preserved. Previously empty
 sections that repeated the unit's exercises continue to do so until exercises are
