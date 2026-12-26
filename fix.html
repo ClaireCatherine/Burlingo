@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fix my editor</title>
+<body style="max-width:440px;margin:auto;padding:24px;font:17px/1.6 system-ui">
+<h1>Editor fix</h1>
+<p>Removes the Mango-style notes (any note text moves into Tips), replaces the background uploads with a light/dark switch, names the Word Bank fields Transliteration, IPA, Myanglish and Akari’s Romanization, fixes dialogue audio upload and turns green to cyan blue.</p>
+<button id="go" style="font:inherit;font-weight:700;padding:12px 24px;border-radius:12px">Apply fix</button>
+<p id="log" role="status"></p>
+<script>
+const log=m=>document.getElementById('log').textContent=m;
+const CSS=`.theme{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.theme input[type=checkbox]{appearance:none;position:relative;width:52px;height:30px;margin:0;border:0;border-radius:15px;background:#9aa9b4}
+.theme input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.theme input[type=checkbox]:checked{background:#0090b0}
+.theme input[type=checkbox]:checked::after{left:25px}
+`;
+const SWITCH=`$('#pick').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)upload(f,upTo)};
+const sw=$('#dark'),theme=t=>{document.documentElement.dataset.theme=t;sw.checked=t==='dark'};
+theme(localStorage.getItem('lingo-ed-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+sw.onchange=()=>{const t=sw.checked?'dark':'light';localStorage.setItem('lingo-ed-theme',t);theme(t)};
+`;
+const MOVE=`if(l.notes?.length){l.tips=[...(Array.isArray(l.tips)?l.tips:[]),...l.notes.flatMap(x=>[{type:'text',size:'big',bold:true,text:x.title||'Note'},...(x.body?[{type:'text',text:x.body}]:[]),...(x.my?[{type:'example',my:x.my,roman:x.roman||'',meaning:x.meaning||'',audio:x.audio||''}]:[])])];dirty=true}
+        delete l.notes;`;
+
+document.getElementById('go').onclick=async()=>{
+  const c=JSON.parse(localStorage.getItem('lingo-gh')||'{}'),branch=c.branch||'main';
+  if(!c.token)return log('Open admin.html on this phone first and enter your GitHub settings.');
+  const api=async(path,method,body)=>{
+    const r=await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${path}${method?'':'?ref='+branch}`,{method,body:body&&JSON.stringify({...body,branch}),cache:'no-store',headers:{Authorization:'Bearer '+c.token,'Content-Type':'application/json'}});
+    const j=await r.json();
+    if(!r.ok)throw Error(j.message);
+    return j;
+  };
+  const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),x=>x.charCodeAt(0)));
+  const enc=s=>btoa(Array.from(new TextEncoder().encode(s),x=>String.fromCharCode(x)).join(''));
+  const cyan=s=>[['#58cc02','#00b4d8'],['#46a302','#0090b0'],['#2e7d00','#00798f'],['#d7ffb8','#d4f4fb'],['#316b00','#00667d'],['#bfe89a','#a9e4f2']].reduce((t,[from,to])=>t.split(from).join(to),s);
+  try{
+    log('Working…');
+    const admin=await api('admin.html');
+    let s=dec(admin.content);
+    const cut=(find,put=()=>'')=>{
+      const next=s.replace(find,put);
+      if(next===s)throw Error('admin.html has changed since this fix was written. Nothing was changed.');
+      s=next;
+    };
+    if(!s.includes('id="dark"')){
+    cut(/@media\(prefers-color-scheme:dark\)\{:root\{([^}]*)\}\}/,(m,vars)=>':root[data-theme=dark]{'+vars+'}');
+    cut('</style>',()=>CSS+'</style>');
+    cut('<h1>Burlingo editor</h1>',()=>'<h1>Burlingo editor</h1>\n<label class="theme">☀️ Light<input type="checkbox" id="dark">Dark 🌙</label>');
+    cut(/\s*<button id="bg-light">[^<]*<\/button>\s*<button id="bg-dark">[^<]*<\/button>/);
+    cut(/\$\('#bg-light'\)\.onclick[\s\S]*?(?=async function upload\()/,()=>SWITCH);
+    cut('+notesUI(o,n)');
+    cut(/function noteCard\(nt\)\{[\s\S]*?(?=function dialogueUI\()/);
+    cut(/function noteAct\([\s\S]*?(?=function dlgAct\()/);
+    cut(/[ \t]*else if\(\/\^nt\(add[^\n]*\n/);
+    cut(/else if\(ds\.nn!=null\)\{[\s\S]*?(?=else if\(ds\.dn!=null\))/);
+    cut("['nt',notesOpen],");
+    cut('notes:[],');
+    cut('l.notes||=[];',()=>MOVE);
+    cut('noteL=dlgL;noteL.dialogue',()=>'dlgL.dialogue');
+    }
+    const swap=(a,b)=>s=s.split(a).join(b);
+    swap("roman:'Romanization'","roman:'Transliteration'");
+    swap('<label>Romanization<input data-dn','<label>Transliteration<input data-dn');
+    swap('Akari’s romanization','Akari’s Romanization');
+    if(!s.includes("roman:'Transliteration'"))throw Error('The Word Bank labels are not where this fix expects. Nothing was changed.');
+    if(cyan(s)!==dec(admin.content))await api('admin.html','PUT',{message:'Editor fixes: theme switch, Word Bank labels, no Mango-style notes',content:enc(cyan(s)),sha:admin.sha});
+    const index=await api('index.html'),page=dec(index.content);
+    if(cyan(page)!==page)await api('index.html','PUT',{message:'Cyan blue colors',content:enc(cyan(page)),sha:index.sha});
+    try{const me=await api('fix.html');await api('fix.html','DELETE',{message:'Remove one-time fix page',sha:me.sha})}catch{}
+    log('Done. Wait a minute, then reload your editor.');
+  }catch(e){log('Stopped: '+e.message)}
+};
+</script>
+</body>
+</html>
