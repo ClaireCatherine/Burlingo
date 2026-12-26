@@ -206,6 +206,14 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .dictionary-entry p{margin:4px 0;line-height:1.5;overflow-wrap:anywhere}
 .dictionary-reading{font-size:.85em}
 .dictionary-count{font-size:.85em}
+.backup{width:100%;max-width:480px;margin:0 auto;padding:16px;text-align:left;line-height:1.5}
+.backup h2{margin:0}
+.backup h3{margin:0 0 6px}
+.backup p{margin:6px 0}
+.backup-panel{margin:14px 0;padding:14px;border:2px solid var(--line);border-radius:16px}
+.backup button{width:100%;margin-top:8px}
+.backup textarea{min-height:80px;margin-top:8px}
+.backup-note{font-size:.88em}
 .spk{display:block;width:24px;height:24px;object-fit:contain}
 .lsn .spk{width:46px;height:46px}
 #msg .spk{width:20px;height:20px}
@@ -213,7 +221,7 @@ button:has(> .spk){display:inline-flex;align-items:center;justify-content:center
 </style>
 </head>
 <body>
-<header><button data-dictionary aria-label="Open dictionary">📖</button><button class="streak-trigger" data-streak aria-label="Open streak calendar">🔥 <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time">❤️ <span class="hp">10</span></button><button data-gear aria-label="Settings">⚙️</button></header>
+<header><button data-dictionary aria-label="Open dictionary">📖</button><button class="streak-trigger" data-streak aria-label="Open streak calendar">🔥 <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time">❤️ <span class="hp">10</span></button><button data-save aria-label="Save or restore progress">💾</button><button data-gear aria-label="Settings">⚙️</button></header>
 <main id="m">Loading lessons…</main>
 <nav><button data-tab="learn">🏠<br>Lessons</button><button data-tab="script">က<br>Script</button><button data-tab="review">🔁<br>Revision</button></nav>
 
@@ -649,30 +657,42 @@ async function jump(i,locked){
 const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
 function drawer(){
-  $('#sheet').innerHTML=`<div id="card" class="menu"><h2>Save and backup</h2><p>Progress saves on this phone automatically.</p>
-  <button class="go" data-copy>Copy code</button><button data-dl>Download .json</button>
-  <textarea id="imp" placeholder="Paste a backup code"></textarea><button data-imp>Import code</button>
-  <label class="btn">Import file<input type="file" id="file" accept=".json,application/json" hidden></label>
-  <button class="danger" data-reset>Reset progress</button><button data-shut>Close</button></div>`;
-  $('#sheet').hidden=false;
+  $('#sheet').innerHTML=`<div class="backup"><h2>💾 Save &amp; restore</h2>
+  <p>Progress saves in this browser on this device. It doesn’t automatically sync to another device and can be lost if browser data is cleared.</p>
+  <section class="backup-panel"><h3>Back up your progress</h3><p class="backup-note">Save a file or copy a code somewhere safe. Use it to restore your progress later or on another device.</p>
+  <button class="go" data-dl>Download backup file</button><button data-copy>Copy backup code</button>
+  <div id="copyFallback" hidden><label for="copyText">Copy this code and keep it safe:</label><textarea id="copyText" readonly></textarea></div></section>
+  <section class="backup-panel"><h3>Restore progress</h3><p class="backup-note">Choose your backup file, or paste your backup code below. Restoring replaces the progress currently on this device.</p>
+  <button data-import-file>Choose backup file</button><input type="file" id="file" accept=".json,application/json" hidden>
+  <label for="imp">Backup code</label><textarea id="imp" placeholder="Paste your backup code here"></textarea><button data-imp>Restore from code</button></section>
+  <section class="backup-panel"><h3>Reset progress</h3><p class="backup-note">Reset lesson progress and hearts on this device. Your streak and calendar stay.</p><button class="danger" data-reset>Reset progress</button></section>
+  <button data-shut>Close</button></div>`;
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;
 }
 function copyCode(){
+  roll();
   const code='BURLINGO1.'+b64(JSON.stringify(P));
   (navigator.clipboard?.writeText(code)||Promise.reject()).then(
-    ()=>toast('Code copied.'),
-    ()=>{$('#imp').value=code;$('#imp').select();toast('Copy the code from the box.')});
+    ()=>toast('Backup code copied. Keep it somewhere safe.'),
+    ()=>{const box=$('#copyFallback'),text=$('#copyText');if(!box||!text)return;box.hidden=false;text.value=code;text.focus();text.select();toast('Copy the code from the box.')});
 }
 function download(){
+  roll();
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));
   a.download='burlingo-save.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast('Backup file download started. Keep it somewhere safe.');
 }
 async function restore(text){
   let o;
   try{const m=text.match(/BURLINGO1\.([A-Za-z0-9+\/=]+)/);o=JSON.parse(m?unb64(m[1]):text)}catch{}
   if(typeof o?.streak!=='number'||!o.done)return toast('That isn’t a Burlingo code or save file.');
   if(!await ask('Replace your progress?',`This save has a ${+o.streak}-day streak. It overwrites the progress on this phone.`,['Import']))return;
-  P={...fresh(),...o};$('#sheet').hidden=true;render();toast('Progress restored.');
+  const next={...fresh(),...o,prefs:{...fresh().prefs,...o.prefs}};
+  try{localStorage.setItem('lingo',JSON.stringify(next))}
+  catch{return toast('Couldn’t save restored progress. Please check your browser storage.')}
+  P=next;applyPrefs();$('#sheet').hidden=true;render();toast('Progress restored.');
 }
 async function reset(){
   if(!await ask('Reset progress?','Lesson progress and hearts on this phone will be reset. Your current streak and streak calendar will be kept.',['Reset'],'danger'))return;
@@ -769,7 +789,7 @@ function settings(){
   <h3>Theme color</h3><div class="chips">${Object.entries(COLORS).map(([key,color])=>`<button data-color="${key}" class="${p.color===key?'on':''}" aria-pressed="${p.color===key}">${color.label}</button>`).join('')}</div>
   <h3>Text size</h3><div class="chips">${[['15','Small'],['17','Normal'],['20','Large'],['23','Huge']].map(([v,t])=>chip(`data-pref="size:${v}"`,p.size===v,t)).join('')}</div>
   <h3>Show above Burmese</h3><div class="chips">${[['','Off'],['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s']].map(([v,t])=>`<span class="read-choice">${readingInfoButton(v)}${chip(`data-read="${v}"`,(p.read||'')===v,t)}</span>`).join('')}</div>
-  <button data-save>💾 Save and backup</button>
+  <button data-save>💾 Save &amp; restore progress</button>
   <div class="about"><p>${esc(S.aboutText)}</p><p>Follow me</p>
   <a class="yt" href="${link(S.youtubeUrl)}" target="_blank" rel="noopener"><span class="social-logo"><img src="./youtube-logo.png" alt=""></span>${esc(S.youtubeName)}</a>
   <a class="dc" href="${link(S.discordUrl)}" target="_blank" rel="noopener"><span class="social-logo"><img class="discord-logo" src="./discord-logo.png" alt=""></span>Join the Discord server</a>
@@ -889,9 +909,10 @@ document.onclick=e=>{
     document.querySelectorAll('#q>.tile').forEach(x=>x.classList.toggle('used',pick.includes(+x.dataset.t)));
   }
   else if('quit' in d)quit();
-  else if('save' in d)drawer();
+  else if('save' in d){if(D)drawer();else toast('Lessons are still loading.')}
   else if('copy' in d)copyCode();
   else if('dl' in d)download();
+  else if('importFile' in d)$('#file').click();
   else if('imp' in d)restore($('#imp').value);
   else if('reset' in d)reset();
   else if('shut' in d)$('#sheet').hidden=true;
@@ -904,7 +925,13 @@ document.onchange=async e=>{
   const t=e.target,{lesson,unit}=t.dataset;
   if(lesson){t.checked&&P.done[lesson]?sel.add(lesson):sel.delete(lesson);render()}
   else if(unit){D.units[unit].lessons.filter(l=>P.done[l.id]).forEach(l=>t.checked?sel.add(l.id):sel.delete(l.id));render()}
-  else if(t.id==='file'&&t.files[0]){restore(await t.files[0].text());t.value=''}
+  else if(t.id==='file'&&t.files[0]){
+    const file=t.files[0];t.value='';
+    let text;
+    try{text=await file.text()}
+    catch{return toast('Couldn’t read this file. Please try again.')}
+    await restore(text);
+  }
 };
 
 /* ---------- load ---------- */

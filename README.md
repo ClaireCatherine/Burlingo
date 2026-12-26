@@ -4,6 +4,10 @@
 Learners can open the book icon to search all Word Bank entries by Burmese,
 meaning, or reading and play their audio.
 
+The save icon opens backup and restore. Progress normally saves in the current
+browser; learners can download a backup file or copy a code to transfer it to
+another device. Restoring replaces the current device's progress.
+
 Revision lets learners choose a practice style and select completed lessons
 individually, by unit, or with the quick-select buttons. Lessons completed by
 test-out also qualify. Review mistakes do not cost hearts.
