@@ -6,13 +6,16 @@
 <title>Burlingo editor</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Noto+Sans+Myanmar&display=swap">
 <style>
-:root{--g:#00b4d8;--gd:#0090b0;--bg:#f4f8fc;--ink:#24343d;--line:#cad6e0;--card:rgba(244,248,252,.92);--bar:rgba(244,248,252,.96)}
+:root{--g:#01579B;--gd:#014477;--bg:#f4f8fc;--ink:#24343d;--line:#cad6e0;--card:rgba(244,248,252,.92);--bar:rgba(244,248,252,.96)}
 :root[data-theme=dark]{color-scheme:dark;--bg:#111d24;--ink:#eef5f9;--line:#2d424e;--card:rgba(17,29,36,.92);--bar:rgba(17,29,36,.96)}
 .theme{display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .theme input[type=checkbox]{appearance:none;position:relative;width:52px;height:30px;margin:0;border:0;border-radius:15px;background:#9aa9b4}
 .theme input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
-.theme input[type=checkbox]:checked{background:#0090b0}
+.theme input[type=checkbox]:checked{background:var(--g)}
 .theme input[type=checkbox]:checked::after{left:25px}
+.palette{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin:0 auto 8px}
+.palette button{min-height:34px;padding:3px 9px;font-size:13px}
+.palette button[aria-pressed=true]{background:var(--g);border-color:var(--gd);color:#fff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;padding:12px 12px 120px;background:var(--bg);color:var(--ink);font:700 15px/1.8 Nunito,"Noto Sans Myanmar",sans-serif}
@@ -33,6 +36,11 @@ footer button{flex:1}
 dialog{width:min(440px,calc(100% - 24px));border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);color:var(--ink);font:inherit}
 dialog::backdrop{background:#0008}
 dialog audio{display:block;width:100%;margin:12px 0}
+.word-tags{margin:10px 0;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.word-tags>label{margin:0 0 6px}
+.word-tags .au{align-items:center}
+.word-tags select{flex:1;min-width:0}
+.word-tag-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--g);border-radius:999px}
 #toast{position:fixed;left:12px;right:12px;bottom:84px;z-index:3;padding:12px;border-radius:12px;background:#00798f;color:#fff}
 #toast.bad{background:#b3261e}
 #toast.busy{background:#333}
@@ -40,6 +48,10 @@ dialog audio{display:block;width:100%;margin:12px 0}
 @keyframes spin{to{transform:rotate(1turn)}}
 nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 nav button{white-space:nowrap}
+.edit-tools{position:sticky;top:0;z-index:1;padding:8px 0;background:var(--bar);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.edit-tools input{min-height:44px}
+.edit-tools .au button{flex:1}
+#searchEmpty{padding:12px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 .on{background:var(--g);border-color:var(--gd);color:#fff}
 .f{margin:10px 0}
 .au{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -54,12 +66,12 @@ input[type=checkbox]{display:inline;flex:none;width:22px;height:22px;padding:0;m
 .tips .small{font-size:14px}
 .tips .big{font-size:23px;line-height:1.75}
 .tips .bold{font-weight:900}
-.callout{padding:12px;border:2px solid #1cb0f6;border-radius:14px;background:#1cb0f61a}
+.callout{padding:12px;border:2px solid var(--g);border-radius:14px;background:color-mix(in srgb,var(--g) 10%,transparent)}
 mark{padding:0 3px;border-radius:5px;background:#ffe58a;color:#3c3c3c}
 .tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
 th,td{padding:6px 8px;border:2px solid var(--line)}
-th{background:#00b4d822}
+th{background:color-mix(in srgb,var(--g) 13%,transparent)}
 .ex{display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
 mark.g{background:#c8f7a8}
 mark.bl{background:#bfe4ff}
@@ -77,12 +89,13 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
 .rw b{grid-column:1/-1;font-size:18px}
 .rw input{padding:6px}
 .dlg-line{margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
-.dlg-line b{color:#0090b0}
+.dlg-line b{color:var(--gd)}
 </style>
 </head>
 <body>
 <h1>Burlingo editor</h1>
 <label class="theme">☀️ Light<input type="checkbox" id="dark">Dark 🌙</label>
+<div id="palette" class="palette" aria-label="Theme color"></div>
 <details id="cfg">
   <summary><span>⚙️ GitHub settings</span></summary>
   <label>Repo owner<input id="owner" autocapitalize="off"></label>
@@ -95,6 +108,11 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
   </div>
 </details>
 <nav id="tabs"><button data-tab="lessons">Lessons</button><button data-tab="bank">Word bank</button><button data-tab="script">Script</button><button data-tab="rules">Rules</button></nav>
+<section class="edit-tools" aria-label="Editor tools">
+  <input id="editorSearch" type="search" placeholder="Search lessons, prompts, and words" aria-label="Search current editor view">
+  <div class="au"><button id="expandItems" type="button">Expand all</button><button id="collapseItems" type="button">Collapse all</button></div>
+</section>
+<p id="searchEmpty" hidden>No matches in this section.</p>
 <main id="ed">Loading…</main>
 <footer><button id="dl">Download / Copy JSON</button><button id="pub" class="go">Publish to GitHub</button></footer>
 <input type="file" id="pick" hidden>
@@ -149,11 +167,12 @@ const NEW={
 const CHILD={units:'lessons',lessons:'exercises',script:'letters'};
 const NOUN={units:'unit',lessons:'lesson',exercises:'exercise',script:'letter group',letters:'letter',media:'entry'};
 const SOUND=['audio','answerAudio'];
-const TYPES={multiple_choice:['type','section','prompt','options','answer',...SOUND],word_bank:['type','section','prompt','tiles','answer',...SOUND],type_answer:['type','section','prompt','answers','hint',...SOUND],match:['type','section','prompt','pairs'],picture:['type','section','prompt','options','answer']};
+const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image'};
+const TYPES={multiple_choice:['type','section','prompt','options','answer',...SOUND],word_bank:['type','section','prompt','tiles','answer',...SOUND],type_answer:['type','section','prompt','answers','hint',...SOUND],picture_answer:['type','section','prompt','img','answers','hint',...SOUND],match:['type','section','prompt','pairs'],picture:['type','section','prompt','options','answer']};
 const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','roman','ipa','mlish','akari','example','meaning','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
 const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
 const LISTS=['options','tiles','answers'];
-const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.0'};
+const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.2'};
 const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',sections:'Sections in each lesson (fixed to 3)',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
 const EMOJI='👋 💬 🙏 🍚 🍜 🍵 🥤 🍎 🏠 🚌 🛒 💰 👪 🐘 🐶 🌞 🌙 ⏰ 📚 ✏️ 🔤 🔢 🎵 ❤️'.split(' ');
 const local={};
@@ -175,7 +194,7 @@ function field(o,n,k,kind){
   if(k==='icon')return iconUI(o,n);
   if(k==='pairs')return `<label>${LABEL.pairs}<textarea ${at}>${esc((o.pairs||[]).map(x=>x.join(' = ')).join('\n'))}</textarea></label>`;
   if(k==='img')return `<div class="f">${LABEL.img}<input ${at} value="${esc(v)}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`;
-  if(k==='type')return `<label>Type<select ${at}>${(kind==='media'?['word','phrase','sentence']:Object.keys(TYPES)).map(t=>`<option${t===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
+  if(k==='type')return `<label>Type<select ${at}>${(kind==='media'?['word','phrase','sentence']:Object.keys(TYPES)).map(t=>`<option value="${t}"${t===v?' selected':''}>${TYPE_LABEL[t]||t}</option>`).join('')}</select></label>`;
   if(SOUND.includes(k))return audioUI(kind==='exercises'&&k==='audio'?'Prompt audio':LABEL[k],at,v);
   return `<label>${LABEL[k]}${LISTS.includes(k)?`<textarea ${at}>${esc([].concat(v).join('\n'))}</textarea>`:`<input ${at} value="${esc(v)}">`}</label>`;
 }
@@ -185,12 +204,18 @@ function items(arr,kind){
     const tick=kind==='media'?`<input type="checkbox" data-tick="${n}"${ticked.has(o)?' checked':''} aria-label="Tick">`:'';
     let h=`<details data-n="${n}"${opened.has(o)?' open':''}><summary>${tick}<span>${i+1}. ${esc(o.title??o.prompt??o.text??o.char)}</span><button data-n="${n}" data-a="up" aria-label="Move up">↑</button><button data-n="${n}" data-a="down" aria-label="Move down">↓</button><button data-n="${n}" data-a="del" aria-label="Delete">🗑</button></summary>`;
     h+=(kind==='exercises'?TYPES[o.type]||TYPES.multiple_choice:FIELDS[kind]).map(k=>field(o,n,k,kind)).join('');
+    if(kind==='exercises'&&['multiple_choice','word_bank'].includes(o.type))h+=wordTagsUI(o,n);
     if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n)+dialogueUI(o,n);
     if(kind==='exercises'&&o.type==='word_bank')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
     return h+'</details>';
   }).join('')+`<button class="add" data-n="${refs.push({arr,kind})-1}" data-a="add">+ Add ${NOUN[kind]}</button>`;
+}
+function wordTagsUI(o,n){
+  const tags=Array.isArray(o.wordTags)?o.wordTags:[];
+  const words=[...new Map(D.mediaBank.filter(m=>/[\u1000-\u109F]/.test(m.text||'')).map(m=>[m.text,m])).values()];
+  return `<div class="word-tags"><label>Burmese tap-to-translate words</label><p>Select the exact word segments learners can tap in this question. Segmentation is manual, not guessed from spaces.</p><div class="au"><select data-word-tag-select="${n}" aria-label="Select a word from the Word Bank"><option value="">Choose a Burmese Word Bank entry</option>${words.filter(m=>!tags.includes(m.text)).map(m=>`<option value="${esc(m.text)}">${esc(m.text)}${m.gloss?' — '+esc(m.gloss):''}</option>`).join('')}</select><button type="button" data-a="word-tag-add" data-n="${n}">Add word</button></div>${tags.map((tag,i)=>`<span class="word-tag-chip">${esc(tag)}<button type="button" data-a="word-tag-remove" data-n="${n}" data-tag-index="${i}" aria-label="Remove ${esc(tag)}">×</button></span>`).join('')||'<small>No tap-to-translate words selected.</small>'}</div>`;
 }
 const wbList=()=>D.units.flatMap((u,i)=>u.lessons.flatMap((l,j)=>l.exercises.flatMap((x,k)=>x.type==='word_bank'?[{x,label:`U${i+1} L${j+1} #${k+1} ${x.prompt}`}]:[])));
 function bankView(){
@@ -209,6 +234,41 @@ function render(){
   const views={lessons:()=>'<h2>Skill tree</h2>'+items(D.units,'units'),bank:bankView,script:()=>'<h2>Script letters</h2>'+items(D.script,'script'),rules:rulesView};
   $('#ed').innerHTML=views[view]();
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===view));
+  filterEditor();
+}
+function filterEditor(){
+  const query=$('#editorSearch').value.trim().toLocaleLowerCase();
+  const entries=[...$('#ed').querySelectorAll('details[data-n]')];
+  entries.forEach(d=>d.hidden=false);
+  if(query){
+    entries.forEach(d=>{
+      const values=[...d.querySelectorAll('input,textarea,select')].map(el=>el.value||'').join(' ');
+      const matches=(d.textContent+' '+values).toLocaleLowerCase().includes(query);
+      d.hidden=!matches;
+      if(matches){
+        d.open=true;
+        const ref=refs[d.dataset.n];
+        if(ref?.o)opened.add(ref.o);
+        let parent=d.parentElement?.closest('details[data-n]');
+        while(parent){
+          parent.hidden=false;
+          parent.open=true;
+          const ancestor=refs[parent.dataset.n];
+          if(ancestor?.o)opened.add(ancestor.o);
+          parent=parent.parentElement?.closest('details[data-n]');
+        }
+      }
+    });
+  }
+  const roots=entries.filter(d=>!d.parentElement?.closest('details[data-n]')&&!d.hidden).length;
+  $('#searchEmpty').hidden=!query||roots>0;
+}
+function setEditorItemsOpen(open){
+  document.querySelectorAll('#ed details[data-n]').forEach(d=>{
+    d.open=open;
+    const ref=refs[d.dataset.n];
+    if(ref?.o)open?opened.add(ref.o):opened.delete(ref.o);
+  });
 }
 
 /* ---------- tips builder, end-of-lesson dialogue, readings ---------- */
@@ -352,7 +412,17 @@ ed.onclick=e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   e.preventDefault();
   const a=b.dataset.a,inp=b.closest('.f')?.querySelector('input');
-  if(a==='play')play(inp.value||inp.dataset.bank);
+  if(a==='word-tag-add'){
+    const n=b.dataset.n,r=refs[n],select=ed.querySelector(`[data-word-tag-select="${n}"]`),tag=select.value;
+    if(!tag)return;
+    r.o.wordTags=Array.isArray(r.o.wordTags)?r.o.wordTags:[];
+    if(!r.o.wordTags.includes(tag))r.o.wordTags.push(tag);
+    dirty=true;render();
+  }
+  else if(a==='word-tag-remove'){
+    const r=refs[b.dataset.n];r.o.wordTags.splice(+b.dataset.tagIndex,1);dirty=true;render();
+  }
+  else if(a==='play')play(inp.value||inp.dataset.bank);
   else if(a==='record')startRecording(inp);
   else if(a==='upload'){upTo=inp;$('#pick').accept=/icon|img/.test(inp.dataset.k)?'image/*':'audio/*';$('#pick').click()}
   else if(/^(t(add|up|down|del)|[rc](add|del))$/.test(a))tipAct(a,refs[b.dataset.n].o,b.dataset.bk);
@@ -371,6 +441,9 @@ ed.addEventListener('toggle',e=>{for(const [attr,open] of [['tp',tipsOpen],['dg'
 ed.addEventListener('focusin',e=>{const t=e.target;if(t.dataset.tn!=null&&(t.tagName==='TEXTAREA'||t.type==='text'))lastBox=t});
 ed.addEventListener('mousedown',e=>{if(e.target.closest('[data-mk]'))e.preventDefault()});
 $('#tabs').onclick=e=>{const v=e.target.dataset.tab;if(v&&D){view=v;render();scrollTo(0,0)}};
+$('#editorSearch').oninput=filterEditor;
+$('#expandItems').onclick=()=>setEditorItemsOpen(true);
+$('#collapseItems').onclick=()=>setEditorItemsOpen(false);
 
 /* ---------- word bank, audio, uploads ---------- */
 function insert(asAnswer){
@@ -511,9 +584,33 @@ async function upload(f,inp){
 }
 
 /* ---------- settings and messages ---------- */
-const sw=$('#dark'),theme=t=>{document.documentElement.dataset.theme=t;sw.checked=t==='dark'};
-theme(localStorage.getItem('lingo-ed-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+const COLORS={
+  blue:{label:'Blue',value:'#01579B',dark:'#014477'},
+  yellow:{label:'Yellow',value:'#FF6F00',dark:'#C45100'},
+  green:{label:'Green',value:'#2E7D32',dark:'#205923'},
+  orange:{label:'Orange',value:'#EF6C00',dark:'#BF5500'},
+  purple:{label:'Purple',value:'#5E35B1',dark:'#45268A'},
+  red:{label:'Red',value:'#D32F2F',dark:'#A51F1F'},
+  pink:{label:'Pink',value:'#C2185B',dark:'#941144'}
+};
+const sw=$('#dark'),root=document.documentElement;
+const applyEditorColor=name=>{
+  const [key,color]=Object.entries(COLORS).find(([key])=>key===name)||['blue',COLORS.blue];
+  root.style.setProperty('--g',color.value);
+  root.style.setProperty('--gd',color.dark);
+  $('#palette').innerHTML=Object.entries(COLORS).map(([id,item])=>`<button type="button" data-color="${id}" aria-pressed="${id===key}">${item.label}</button>`).join('');
+};
+const theme=t=>{root.dataset.theme=t;sw.checked=t==='dark'};
+const savedTheme=localStorage.getItem('lingo-ed-theme');
+theme(savedTheme==='dark'?'dark':'light');
+applyEditorColor(localStorage.getItem('lingo-ed-color')||'blue');
 sw.onchange=()=>{const t=sw.checked?'dark':'light';localStorage.setItem('lingo-ed-theme',t);theme(t)};
+$('#palette').onclick=e=>{
+  const button=e.target.closest('[data-color]');
+  if(!button)return;
+  localStorage.setItem('lingo-ed-color',button.dataset.color);
+  applyEditorColor(button.dataset.color);
+};
 const cfg={owner:'',repo:'',branch:'main',token:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('lingo-gh')))}catch{}
 const keep=()=>localStorage.setItem('lingo-gh',JSON.stringify(cfg));
@@ -570,8 +667,12 @@ function problem(){
     const at=`Unit ${i+1}, lesson ${j+1}, exercise ${k+1}: `;
     if(!x.prompt&&x.type!=='match')return at+'add a prompt.';
     if(x.type==='match'&&!(x.pairs?.length>1))return at+'add at least 2 pairs.';
-    if(/multiple_choice|picture/.test(x.type)&&!(x.options?.length>1&&x.options.includes(x.answer)))return at+'needs 2 or more options, and the correct answer must match one exactly.';
-    if(x.type==='type_answer'&&!x.answers?.length)return at+'add an accepted answer.';
+    if(['multiple_choice','picture'].includes(x.type)&&!(x.options?.length>1&&x.options.includes(x.answer)))return at+'needs 2 or more options, and the correct answer must match one exactly.';
+    if(['type_answer','picture_answer'].includes(x.type)&&!x.answers?.length)return at+'add an accepted answer.';
+    if(x.type==='picture_answer'&&!x.img)return at+'upload or enter an image for the picture-answer question.';
+    if(['multiple_choice','word_bank'].includes(x.type)&&x.wordTags!=null&&!Array.isArray(x.wordTags))return at+'reset the tappable Burmese word selection.';
+    if(['multiple_choice','word_bank'].includes(x.type)&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>typeof tag!=='string'||!D.mediaBank.some(m=>m.text===tag)))return at+'choose tappable Burmese words from the Word Bank.';
+    if(['multiple_choice','word_bank'].includes(x.type)&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>!x.prompt?.includes(tag)))return at+'remove or update tappable Burmese words that are not in the question.';
     if(x.type==='word_bank'){
       const t=[...x.tiles||[]];
       if(!x.answer||t.length&&!x.answer.split(/\s+/).every(w=>t.includes(w)&&t.splice(t.indexOf(w),1)))return at+'the tiles must cover every word of the correct answer.';
