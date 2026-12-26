@@ -80,6 +80,9 @@ mark.p{background:#ffd0e6}
 .tips .ital{font-style:italic}
 rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:3px;color:#8a9aa5}
 .bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0;background:var(--bar)}
+.script-example-tools{position:static;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0}
+.script-example-tools button{min-width:40px;padding:4px 8px}
+.script-example-preview{min-height:40px;margin:6px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);white-space:pre-wrap}
 .tb{margin:10px 0;padding:8px;border:2px dashed var(--line);border-radius:12px;background:var(--card)}
 .tb label{display:inline-block;margin:6px 10px 6px 0}
 .tg{display:grid;gap:4px}
@@ -161,7 +164,7 @@ const NEW={
   lessons:()=>({id:uid(),title:'New lesson',icon:'',exercises:[],tips:[],dialogue:{title:'',intro:'',lines:[]}}),
   exercises:()=>({type:'multiple_choice',prompt:'',options:[],answer:''}),
   script:()=>({title:'New group',letters:[]}),
-  letters:()=>({char:'',ipa:'',roman:'',example:'',meaning:''}),
+  letters:()=>({char:'',ipa:'',roman:'',examples:''}),
   media:()=>({id:uid(),type:'word',text:'',roman:'',gloss:'',audio:''})
 };
 const CHILD={units:'lessons',lessons:'exercises',script:'letters'};
@@ -169,8 +172,8 @@ const NOUN={units:'unit',lessons:'lesson',exercises:'exercise',script:'letter gr
 const SOUND=['audio','answerAudio'];
 const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image'};
 const TYPES={multiple_choice:['type','section','prompt','options','answer',...SOUND],word_bank:['type','section','prompt','tiles','answer',...SOUND],type_answer:['type','section','prompt','answers','hint',...SOUND],picture_answer:['type','section','prompt','img','answers','hint',...SOUND],match:['type','section','prompt','pairs'],picture:['type','section','prompt','options','answer']};
-const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','roman','ipa','mlish','akari','example','meaning','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
-const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',example:'Example word',meaning:'Meaning',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
+const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','roman','ipa','mlish','akari','examples','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
+const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',examples:'Examples (Burmese and English)',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
 const LISTS=['options','tiles','answers'];
 const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.2'};
 const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',sections:'Sections in each lesson (fixed to 3)',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
@@ -192,6 +195,10 @@ const tileRows=(o,n)=>[...new Set(o.tiles?.length?o.tiles:String(o.answer||'').s
 function field(o,n,k,kind){
   const at=`data-n="${n}" data-k="${k}"`,v=o[k]??'';
   if(k==='icon')return iconUI(o,n);
+  if(kind==='letters'&&k==='examples'){
+    const examples=String(v||[o.example,o.meaning].filter(Boolean).join(' = '));
+    return `<div class="f"><label>${LABEL.examples}<textarea ${at} rows="4" placeholder="Add Burmese and English examples. Put each example on a new line.">${esc(examples)}</textarea></label><div class="script-example-tools" aria-label="Example formatting">${MARKS.map(([tag,label])=>`<button type="button" data-mk="${tag}" aria-label="Apply ${tag==='b'?'bold':tag==='i'?'italic':tag==='u'?'underline':tag==='y'?'yellow highlight':tag==='g'?'green highlight':tag==='bl'?'blue highlight':tag==='p'?'purple highlight':'red text'}" title="${tag}">${label}</button>`).join('')}</div><small>Select text in the field, then choose a style. Use a new line for each example.</small><div class="script-example-preview" data-example-preview="${n}">${rich(examples)}</div></div>`;
+  }
   if(k==='pairs')return `<label>${LABEL.pairs}<textarea ${at}>${esc((o.pairs||[]).map(x=>x.join(' = ')).join('\n'))}</textarea></label>`;
   if(k==='img')return `<div class="f">${LABEL.img}<input ${at} value="${esc(v)}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`;
   if(k==='type')return `<label>Type<select ${at}>${(kind==='media'?['word','phrase','sentence']:Object.keys(TYPES)).map(t=>`<option value="${t}"${t===v?' selected':''}>${TYPE_LABEL[t]||t}</option>`).join('')}</select></label>`;
@@ -350,7 +357,7 @@ function dlgAct(a,l,k){
 let lastBox;
 function mark(k){
   const f=lastBox;
-  if(!f?.isConnected)return toast('Tap inside a tip text box first.','bad');
+  if(!f?.isConnected)return toast('Tap inside an example or tip text box first.','bad');
   const a=f.selectionStart,z=f.selectionEnd;
   f.setRangeText(`[${k}]${f.value.slice(a,z)}[/${k}]`,a,z);
   f.focus();f.setSelectionRange(a+k.length+2,z+k.length+2);
@@ -402,6 +409,10 @@ ed.oninput=e=>{
   else if(ds.n){
     const r=refs[ds.n];assign(r,ds,t.value);
     if(ds.k==='type')render();
+    else if(ds.k==='examples'){
+      const preview=t.closest('.f').querySelector('.script-example-preview');
+      preview.innerHTML=rich(t.value);
+    }
     else if(['title','prompt','char','text'].includes(ds.k))t.closest('details').querySelector('span').textContent=`${r.i+1}. ${t.value}`;
     else if((ds.k==='tiles'||ds.k==='answer')&&r.o.type==='word_bank')t.closest('details').querySelector('.tiles>div').innerHTML=tileRows(r.o,ds.n);
   }
@@ -438,7 +449,7 @@ ed.onclick=e=>{
   }
 };
 ed.addEventListener('toggle',e=>{for(const [attr,open] of [['tp',tipsOpen],['dg',dlgOpen],['rd',readsOpen]]){const o=refs[e.target.dataset[attr]]?.o;if(o)e.target.open?open.add(o):open.delete(o)}},true);
-ed.addEventListener('focusin',e=>{const t=e.target;if(t.dataset.tn!=null&&(t.tagName==='TEXTAREA'||t.type==='text'))lastBox=t});
+ed.addEventListener('focusin',e=>{const t=e.target;if((t.dataset.tn!=null||t.dataset.k==='examples')&&(t.tagName==='TEXTAREA'||t.type==='text'))lastBox=t});
 ed.addEventListener('mousedown',e=>{if(e.target.closest('[data-mk]'))e.preventDefault()});
 $('#tabs').onclick=e=>{const v=e.target.dataset.tab;if(v&&D){view=v;render();scrollTo(0,0)}};
 $('#editorSearch').oninput=filterEditor;
@@ -728,6 +739,16 @@ load()
     const dataFields=new Set(['version','settings','mediaBank','units','script']);
     Object.keys(D).forEach(k=>{if(!dataFields.has(k))delete D[k]});
     D.units||=[];D.script||=[];D.mediaBank||=[];
+    let migratedExamples=false;
+    D.script.forEach(group=>(group.letters||[]).forEach(letter=>{
+      if(letter.example!=null||letter.meaning!=null){
+        if(letter.examples==null)letter.examples=[letter.example,letter.meaning].filter(Boolean).join(' = ');
+        delete letter.example;
+        delete letter.meaning;
+        migratedExamples=true;
+      }
+    }));
+    if(migratedExamples)dirty=true;
     D.settings=Object.fromEntries(Object.entries(DEFAULTS).map(([k,v])=>[k,D.settings?.[k]??v]));
     D.settings.sections=3;
     const lessonFields=new Set(['id','title','icon','exercises','tips','dialogue','dialogues']);

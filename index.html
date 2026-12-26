@@ -125,6 +125,8 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .word-meaning-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .word-meaning-top button{flex:none;padding:4px 8px}
 .type-picture{display:grid;place-items:center;min-height:180px;margin:18px 0}
+.script-examples{max-width:420px;margin:14px auto;text-align:left;white-space:pre-wrap}
+.script-examples h3{margin:0 0 6px;font-size:1em}
 .type-picture img{max-width:min(280px,75vw);max-height:35vh;object-fit:contain}
 .type-picture svg{width:120px;height:120px}
 .pairs,.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -454,9 +456,11 @@ function say(text,path,asked){
 }
 function show(c){
   const s=$('#sheet');
+  const examples=String(c.examples??[c.example,c.meaning].filter(Boolean).join(' = '));
   s.innerHTML=`<div id="card"><p>Trace the letter with your finger</p><canvas width="300" height="300"></canvas>
   <h2>${esc(c.ipa)} <button id="hear" aria-label="Play sound">${spk()}</button></h2>
-  <p>${esc(c[P.prefs.read]||c.roman)}<br>${esc(c.example)} = ${esc(c.meaning)}</p>
+  <p>${esc(c[P.prefs.read]||c.roman)}</p>
+  ${examples?`<div class="script-examples"><h3>Examples</h3><div>${rich(examples)}</div></div>`:''}
   <button id="wipe">Clear</button> <button id="shut">Done</button></div>`;
   s.hidden=false;
   const cv=s.querySelector('canvas'),g=cv.getContext('2d'),font=px=>`${px}px "Noto Sans Myanmar",sans-serif`;
