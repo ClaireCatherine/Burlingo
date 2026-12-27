@@ -217,7 +217,7 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .backup button{width:100%;margin-top:8px}
 .backup textarea{min-height:80px;margin-top:8px}
 .backup-note{font-size:.88em}
-.spk{display:block;width:24px;height:24px;object-fit:contain;transform:scale(2.1);pointer-events:none}
+.spk{display:block;width:28px;height:28px;object-fit:contain;pointer-events:none}
 .lsn .spk{width:46px;height:46px}
 #msg .spk{width:20px;height:20px}
 button:has(> .spk){display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
@@ -376,7 +376,7 @@ const ICONS={
   sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'
 };
 const DEF=Object.keys(ICONS);
-const spk=()=>'<img class="spk" src="sound.png" alt="" onerror="this.replaceWith(\'🔊\')">';
+const spk=()=>'<img class="spk" src="sound-button.png" alt="" onerror="this.replaceWith(\'🔊\')">';
 function icon(v){
   if(ICONS[v])return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[v]}"/></svg>`;
   if(/^(https?:|data:image)|\.(png|jpe?g|gif|svg|webp)$/i.test(v))return `<img src="${esc(v)}" alt="" onerror="this.replaceWith('⭐')">`;
