@@ -610,7 +610,8 @@
         "နေ‌မကောင်းဘူး": "audio/standard-recording-266.mp3",
         "နေကောင်းလား": "audio/standard-recording-263.mp3",
         "နေကောင်းပါတယ်": "audio/standard-recording-265.mp3",
-        "တာ့တာ": "audio/standard-recording-264.mp3"
+        "တာ့တာ": "audio/standard-recording-264.mp3",
+        "နေမကောင်းဘူး": "audio/standard-recording-275.mp3"
        },
        "section": 1
       },
@@ -626,6 +627,12 @@
        "answer": "နေကောင်းလား နေမကောင်းဘူး",
        "audio": "audio/standard-recording-273.mp3",
        "answerAudio": "audio/standard-recording-273.mp3",
+       "tileAudio": {
+        "နေကောင်းလား နေမကောင်းဘူး": "audio/standard-recording-273.mp3",
+        "နေကောင်းတယ် နေမကောင်းဘူး": "audio/standard-recording-281.mp3",
+        "မင်္ဂလာပါ နေကောင်းလား": "audio/standard-recording-272.mp3",
+        "နေမကောင်းဘူး": "audio/standard-recording-275.mp3"
+       },
        "section": 1
       },
       {
@@ -642,6 +649,9 @@
        "audio": "icons/1798203828869.png",
        "answerAudio": "icons/1798203828869.png",
        "direction": "my-en",
+       "wordTags": [
+        "ဒီလိုပါပဲ"
+       ],
        "section": 1
       },
       {
@@ -666,6 +676,41 @@
          "နေကောင်းပါတယ်",
          "I’m well"
         ]
+       ],
+       "section": 1
+      },
+      {
+       "type": "type_answer",
+       "prompt": "Hello",
+       "options": [],
+       "answer": "",
+       "answers": [
+        "မင်္ဂလာပါ",
+        "ဟယ်လို",
+        "ဟဲလို"
+       ],
+       "audio": "audio/standard-recording-185.mp3",
+       "answerAudio": "audio/standard-recording-185.mp3",
+       "section": 1
+      },
+      {
+       "type": "word_bank",
+       "prompt": "နေကောင်းလား။ ဒီလိုပါပဲ။",
+       "options": [],
+       "answer": "How are you? So so",
+       "direction": "my-en",
+       "tiles": [
+        "How are you?",
+        "Thank you",
+        "I am well",
+        "So so",
+        "No problem"
+       ],
+       "audio": "audio/standard-recording-282.mp3",
+       "wordTags": [
+        "နေကောင်း",
+        "လား",
+        "ဒီလိုပါပဲ"
        ],
        "section": 1
       }
@@ -796,7 +841,8 @@
             "နေ‌မကောင်းဘူး": "audio/standard-recording-266.mp3",
             "နေကောင်းလား": "audio/standard-recording-263.mp3",
             "နေကောင်းပါတယ်": "audio/standard-recording-265.mp3",
-            "တာ့တာ": "audio/standard-recording-264.mp3"
+            "တာ့တာ": "audio/standard-recording-264.mp3",
+            "နေမကောင်းဘူး": "audio/standard-recording-275.mp3"
            }
           },
           {
@@ -810,7 +856,13 @@
            ],
            "answer": "နေကောင်းလား နေမကောင်းဘူး",
            "audio": "audio/standard-recording-273.mp3",
-           "answerAudio": "audio/standard-recording-273.mp3"
+           "answerAudio": "audio/standard-recording-273.mp3",
+           "tileAudio": {
+            "နေကောင်းလား နေမကောင်းဘူး": "audio/standard-recording-273.mp3",
+            "နေကောင်းတယ် နေမကောင်းဘူး": "audio/standard-recording-281.mp3",
+            "မင်္ဂလာပါ နေကောင်းလား": "audio/standard-recording-272.mp3",
+            "နေမကောင်းဘူး": "audio/standard-recording-275.mp3"
+           }
           },
           {
            "type": "word_bank",
@@ -825,7 +877,10 @@
            ],
            "audio": "icons/1798203828869.png",
            "answerAudio": "icons/1798203828869.png",
-           "direction": "my-en"
+           "direction": "my-en",
+           "wordTags": [
+            "ဒီလိုပါပဲ"
+           ]
           },
           {
            "type": "match",
@@ -849,6 +904,39 @@
              "နေကောင်းပါတယ်",
              "I’m well"
             ]
+           ]
+          },
+          {
+           "type": "type_answer",
+           "prompt": "Hello",
+           "options": [],
+           "answer": "",
+           "answers": [
+            "မင်္ဂလာပါ",
+            "ဟယ်လို",
+            "ဟဲလို"
+           ],
+           "audio": "audio/standard-recording-185.mp3",
+           "answerAudio": "audio/standard-recording-185.mp3"
+          },
+          {
+           "type": "word_bank",
+           "prompt": "နေကောင်းလား။ ဒီလိုပါပဲ။",
+           "options": [],
+           "answer": "How are you? So so",
+           "direction": "my-en",
+           "tiles": [
+            "How are you?",
+            "Thank you",
+            "I am well",
+            "So so",
+            "No problem"
+           ],
+           "audio": "audio/standard-recording-282.mp3",
+           "wordTags": [
+            "နေကောင်း",
+            "လား",
+            "ဒီလိုပါပဲ"
            ]
           }
          ]
