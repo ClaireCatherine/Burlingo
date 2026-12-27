@@ -140,13 +140,14 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
 <input type="file" id="pick" hidden>
 <dialog id="recordDialog" aria-labelledby="recordTitle">
   <h2 id="recordTitle">Record audio</h2>
-  <p id="recordStatus" role="status">Requesting microphone access…</p>
+  <p id="recordStatus" role="status">Press Start recording when you are ready.</p>
   <audio id="recordPreview" controls hidden></audio>
   <label id="recordNameLabel" hidden>File name (extension added automatically)
     <input id="recordName" autocomplete="off">
   </label>
   <div class="au">
     <button id="recordCancel" type="button">Cancel</button>
+    <button id="recordStart" type="button" class="go">Start recording</button>
     <button id="recordStop" type="button" hidden>Stop recording</button>
     <button id="recordSave" type="button" class="go" hidden>Upload recording</button>
   </div>
@@ -589,6 +590,7 @@ function clearRecordingPreview(){
   recordPreview.removeAttribute('src');
   recordPreview.hidden=true;
   $('#recordNameLabel').hidden=true;
+  $('#recordStart').hidden=true;
   $('#recordStop').hidden=true;
   $('#recordSave').hidden=true;
 }
@@ -609,24 +611,34 @@ function cancelRecording(){
   clearRecordingPreview();
   if(recordDialog.open)recordDialog.close();
 }
-async function startRecording(input){
+function startRecording(input){
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)
     return toast('Audio recording is not supported by this browser.','bad');
   if(recording)return;
-  const session={input,cancelled:false,stream:null,recorder:null,chunks:[],url:''};
-  recording=session;
+  recording={input,cancelled:false,stream:null,recorder:null,chunks:[],url:''};
   clearRecordingPreview();
-  recordStatus.textContent='Requesting microphone access…';
+  recordStatus.textContent='Press Start recording when you are ready.';
   $('#recordCancel').disabled=false;
+  $('#recordStart').disabled=false;
+  $('#recordStart').hidden=false;
   $('#recordSave').disabled=false;
   if(!recordDialog.open)recordDialog.showModal();
+}
+async function beginRecording(){
+  const session=recording;
+  if(!session||session.recorder||$('#recordStart').disabled)return;
+  $('#recordStart').disabled=true;
+  recordStatus.textContent='Requesting microphone access…';
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:false,noiseSuppression:false,autoGainControl:false,
+      channelCount:{ideal:1},sampleRate:{ideal:48000}
+    }});
     if(recording!==session||session.cancelled){stream.getTracks().forEach(track=>track.stop());return}
     session.stream=stream;
     const formats=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
     const mimeType=formats.find(mime=>MediaRecorder.isTypeSupported?.(mime))||'';
-    session.recorder=new MediaRecorder(stream,mimeType?{mimeType}:{});
+    session.recorder=new MediaRecorder(stream,{...(mimeType?{mimeType}:{}),audioBitsPerSecond:128000});
     const mime=String(session.recorder.mimeType||mimeType||'audio/webm').toLowerCase();
     session.extension=mime.includes('ogg')?'ogg':mime.includes('mp4')?'m4a':'webm';
     session.recorder.ondataavailable=e=>{if(e.data.size)session.chunks.push(e.data)};
@@ -652,6 +664,7 @@ async function startRecording(input){
       recordName.focus();
     };
     session.recorder.start();
+    $('#recordStart').hidden=true;
     recordStatus.textContent='Recording… Keep this page open.';
     $('#recordStop').hidden=false;
   }catch(error){
@@ -663,6 +676,7 @@ async function startRecording(input){
     toast(error.name==='NotAllowedError'?'Microphone access was denied. Allow microphone access and try again.':`Couldn’t start recording: ${error.message}`,'bad');
   }
 }
+$('#recordStart').onclick=beginRecording;
 $('#recordStop').onclick=()=>{if(recording?.recorder?.state==='recording')recording.recorder.stop()};
 $('#recordCancel').onclick=cancelRecording;
 $('#recordSave').onclick=async()=>{

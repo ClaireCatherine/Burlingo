@@ -32,6 +32,10 @@ English-to-Burmese multiple-choice options and word-bank tiles can each have
 their own audio, with Word Bank audio used when no custom audio is set.
 Image choices can have individual pictures.
 
+To record audio in the editor, choose **Record**, then **Start recording**.
+After stopping, preview and name the recording before uploading, or cancel it.
+Recording quality depends on the microphone and browser.
+
 In tips and script examples, use `**bold**`, `*italic*` or `_italic_`,
 `__underline__`, `~~strikethrough~~`, and `||spoiler||`. Styles can be nested;
 put a backslash before a formatting symbol to show it literally. Start a line
