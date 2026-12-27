@@ -251,12 +251,34 @@ test('editor shows answer audio controls and tap-to-translate for the correct di
       const output = render([{ type, direction, prompt: 'hello' }], 'exercises');
       assert.match(output, /\[answerAudio\]/);
       assert.match(output, type === 'word_bank' ? /\[tile-rows\]/ : /\[option-rows\]/);
+      if (type === 'multiple_choice') assert.match(output, /<div class="option-audio">/);
       assert.doesNotMatch(output, /\[word-tags\]/);
     }
     const output = render([{ type, direction: 'my-en', prompt: 'မင်္ဂလာပါ' }], 'exercises');
     assert.match(output, /\[word-tags\]/);
     assert.doesNotMatch(output, /\[answerAudio\]|\[tile-rows\]|\[option-rows\]/);
   }
+});
+
+test('multiple-choice audio controls explain empty options and retain per-option recordings', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const audioUI = admin.slice(admin.indexOf('function audioUI('), admin.indexOf('\nfunction iconUI('));
+  const optionRows = admin.slice(admin.indexOf('const optionAudioRows='), admin.indexOf('\nconst pictureRows='));
+  const context = {
+    D: { mediaBank: [{ text: 'နှုတ်ဆက်', audio: 'audio/bank.mp3' }] },
+    akey: value => value,
+    esc: value => String(value ?? '').replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)
+  };
+  const render = vm.runInNewContext(`${audioUI}\n${optionRows}\noptionAudioRows`, context);
+  assert.match(render({ options: [] }, 0), /Add options above/);
+  const output = render({
+    options: ['နှုတ်ဆက်', 'ကျေးဇူးပါ'],
+    tileAudio: { 'ကျေးဇူးပါ': 'audio/custom.webm' }
+  }, 0);
+  assert.match(output, /data-tile="နှုတ်ဆက်"[^>]*data-bank="audio\/bank\.mp3"/);
+  assert.match(output, /data-tile="ကျေးဇူးပါ" value="audio\/custom\.webm"/);
+  assert.equal((output.match(/🎙 Record/g) || []).length, 2);
+  assert.equal((output.match(/⬆ Upload audio/g) || []).length, 2);
 });
 
 test('refreshing preferences does not restart the active exercise', () => {

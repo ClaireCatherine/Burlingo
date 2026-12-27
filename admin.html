@@ -245,7 +245,7 @@ function iconUI(o,n){
 const tileRows=(o,n)=>[...new Set(o.tiles?.length?o.tiles:String(o.answer||'').split(/\s+/).filter(Boolean))].map(t=>
   audioUI(esc(t),`data-n="${n}" data-tile="${esc(t)}"`,o.tileAudio?.[t],D.mediaBank.find(m=>akey(m.text)===akey(t))?.audio)).join('');
 const optionAudioRows=(o,n)=>[...new Set(o.options||[])].map(option=>
-  audioUI(esc(option),`data-n="${n}" data-tile="${esc(option)}"`,o.tileAudio?.[option],D.mediaBank.find(m=>akey(m.text)===akey(option))?.audio)).join('');
+  audioUI(esc(option),`data-n="${n}" data-tile="${esc(option)}"`,o.tileAudio?.[option],D.mediaBank.find(m=>akey(m.text)===akey(option))?.audio)).join('')||'<p>Add options above to set their audio.</p>';
 const pictureRows=(o,n)=>[...new Set(o.options||[])].map(option=>
   `<div class="f">Picture for ${esc(option)}<input data-n="${n}" data-k="img" data-picture-option="${esc(option)}" value="${esc(o.pictureImages?.[option]||'')}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`).join('');
 function field(o,n,k,kind){
@@ -277,7 +277,7 @@ function items(arr,kind){
     if(kind==='exercises'&&TRANSLATION_TYPES.includes(o.type)&&o.direction==='my-en')h+=wordTagsUI(o,n);
     if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n)+dialogueUI(o,n);
     if(kind==='exercises'&&o.type==='word_bank'&&o.direction!=='my-en')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
-    if(kind==='exercises'&&o.type==='multiple_choice'&&o.direction!=='my-en')h+=`<details class="option-audio"><summary><span>Audio for each option</span></summary><div>${optionAudioRows(o,n)}</div></details>`;
+    if(kind==='exercises'&&o.type==='multiple_choice'&&o.direction!=='my-en')h+=`<div class="option-audio"><h3>Audio for each option</h3><p>Record or upload audio for each Burmese answer. If left blank, matching Word Bank audio is used.</p><div>${optionAudioRows(o,n)}</div></div>`;
     if(kind==='exercises'&&o.type==='picture')h+=`<details class="pictures"><summary><span>Pictures for choices</span></summary><p>Add an emoji or upload an image for each choice. If blank, the matching Word Bank image is used.</p><div>${pictureRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
