@@ -165,8 +165,10 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .word-meaning-top button{flex:none;padding:4px 8px}
 .lesson-dialogue{margin:18px 0;text-align:left}
 .lesson-dialogue h2{margin-bottom:8px}
-.dialogue-line{margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px}
-.dialogue-line>button{display:inline;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left}
+.dialogue-line{display:flex;align-items:flex-start;gap:8px;margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px}
+.dialogue-line img{flex:none;width:56px;height:56px;object-fit:contain}
+.dialogue-line>div{min-width:0;overflow-wrap:anywhere}
+.dialogue-line button{display:inline;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left}
 .dialogue-line small{display:block;margin-top:4px;color:var(--gd)}
 .type-picture{display:grid;place-items:center;min-height:180px;margin:18px 0}
 .script-examples{max-width:420px;margin:14px auto;text-align:left;white-space:pre-wrap}
@@ -250,6 +252,7 @@ button:has(> .spk){display:inline-flex;align-items:center;justify-content:center
 <div id="toast" role="status" hidden></div>
 
 <script src="./rich-format.js"></script>
+<script src="./dialogue-characters.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -739,9 +742,10 @@ function block(b){
 function dialogueHTML(l){
   const dlg=l?.dialogue,lines=Array.isArray(dlg?.lines)?dlg.lines:[];
   if(!lines.length)return '';
-  return `<section class="lesson-dialogue"><h2>${esc(dlg.title||'Dialogue')}</h2>${dlg.intro?`<p>${esc(dlg.intro)}</p>`:''}${lines.map(line=>
-    `<div class="dialogue-line"><b>${esc(line.speaker||'Speaker')}:</b> <button type="button" data-say="${esc(line.my||'')}" data-src="${esc(line.audio||'')}" aria-label="Play ${esc(line.speaker||'Speaker')}'s line">${ruby(line.my||'')}</button>${line.roman||line.meaning?`<small>${esc(line.roman||'')}${line.roman&&line.meaning?' — ':''}${esc(line.meaning||'')}</small>`:''}</div>`
-  ).join('')}</section>`;
+  return `<section class="lesson-dialogue"><h2>${esc(dlg.title||'Dialogue')}</h2>${dlg.intro?`<p>${esc(dlg.intro)}</p>`:''}${lines.map(line=>{
+    const character=DIALOGUE_CHARACTERS.find(c=>c.name===line.speaker);
+    return `<div class="dialogue-line">${character?`<img src="${character.image}" alt="">`:''}<div><b>${esc(line.speaker||'Speaker')}:</b> <button type="button" data-say="${esc(line.my||'')}" data-src="${esc(line.audio||'')}" aria-label="Play ${esc(line.speaker||'Speaker')}'s line">${ruby(line.my||'')}</button>${line.roman||line.meaning?`<small>${esc(line.roman||'')}${line.roman&&line.meaning?' — ':''}${esc(line.meaning||'')}</small>`:''}</div></div>`;
+  }).join('')}</section>`;
 }
 function showTips(l){
   const sh=$('#sheet');

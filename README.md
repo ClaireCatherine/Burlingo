@@ -19,7 +19,9 @@ Open an item to edit it, use the breadcrumbs or browser Back to return, and add
 as many sections to a lesson as needed. Word Bank, Script and Rules each have
 their own editor view.
 An optional end-of-lesson dialogue appears after the learner completes every
-section; Burmese lines can be tapped to play their audio.
+section; Burmese lines can be tapped to play their audio. Choose U Ba Kyaung
+or Ko Shwe Yone as the speaker for each line in the editor. Existing dialogue
+lines with other speaker names remain available.
 
 New units have one automatically numbered lesson with three sections. Lessons
 and sections are numbered automatically; add exercises inside each section.

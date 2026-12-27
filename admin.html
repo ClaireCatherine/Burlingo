@@ -96,7 +96,10 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
 .rw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0;padding-bottom:8px;border-bottom:2px solid var(--line)}
 .rw b{grid-column:1/-1;font-size:18px}
 .rw input{padding:6px}
-.dlg-line{margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+.dlg-line{display:flex;align-items:flex-start;gap:8px;margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+.dlg-line img{flex:none;width:56px;height:56px;object-fit:contain}
+.dlg-line>div{min-width:0;overflow-wrap:anywhere}
+.dlg-line button[data-say]{border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left}
 .dlg-line b{color:var(--gd)}
 .breadcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
 .breadcrumbs button{min-height:36px;padding:3px 10px}
@@ -154,6 +157,7 @@ rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script src="./rich-format.js"></script>
+<script src="./dialogue-characters.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -400,6 +404,13 @@ ${list.map((b,k)=>tipField(b,n,k)).join('')}
 <div class="au">${Object.keys(TIP_NEW).map(kind=>`<button data-a="tadd" data-n="${n}" data-bk="${kind}">+ ${kind}</button>`).join('')}</div>
 <p>Preview</p><div class="tips pv">${list.map(block).join('')}</div></details>`;
 }
+function dialoguePreview(dlg){
+  const lines=Array.isArray(dlg.lines)?dlg.lines:[];
+  return (dlg.title?`<h3>${esc(dlg.title)}</h3>`:'')+(dlg.intro?`<p>${esc(dlg.intro)}</p>`:'')+(lines.map(ln=>{
+    const character=DIALOGUE_CHARACTERS.find(c=>c.name===ln.speaker);
+    return `<div class="dlg-line">${character?`<img src="${character.image}" alt="">`:''}<div><b>${esc(ln.speaker||'Speaker')}:</b> <button type="button" data-say="${esc(ln.my)}" data-src="${esc(ln.audio)}" aria-label="Play ${esc(ln.speaker||'Speaker')}'s line">${esc(ln.my)}</button><br><small>${esc(ln.roman)}${ln.roman&&ln.meaning?' — ':''}${esc(ln.meaning)}</small></div></div>`;
+  }).join('')||'<small>No dialogue lines yet.</small>');
+}
 function dialogueUI(l,n){
   const dlg=l.dialogue||={title:'',intro:'',lines:[]};
   const lines=Array.isArray(dlg.lines)?dlg.lines:[];
@@ -408,14 +419,14 @@ function dialogueUI(l,n){
   <label>Context / intro<textarea data-dn="${n}" data-df="intro" placeholder="Short scene description…">${esc(dlg.intro)}</textarea></label>
   ${lines.map((ln,k)=>`<div class="tb">
     <div class="au"><b>Line ${k+1}</b><button data-a="dlup" data-n="${n}" data-dk="${k}">↑</button><button data-a="dldown" data-n="${n}" data-dk="${k}">↓</button><button data-a="dldel" data-n="${n}" data-dk="${k}">🗑</button></div>
-    <label>Speaker<input data-dn="${n}" data-dk="${k}" data-df="speaker" value="${esc(ln.speaker)}" placeholder="e.g. Aung / Mya"></label>
+    <label>Speaker<select data-dn="${n}" data-dk="${k}" data-df="speaker"><option value=""${!ln.speaker?' selected':''}>Choose a character</option>${DIALOGUE_CHARACTERS.map(c=>`<option value="${esc(c.name)}"${ln.speaker===c.name?' selected':''}>${esc(c.name)}</option>`).join('')}${ln.speaker&&!DIALOGUE_CHARACTERS.some(c=>c.name===ln.speaker)?`<option value="${esc(ln.speaker)}" selected>${esc(ln.speaker)}</option>`:''}</select></label>
     <label>Burmese<input data-dn="${n}" data-dk="${k}" data-df="my" value="${esc(ln.my)}"></label>
     <label>Transliteration<input data-dn="${n}" data-dk="${k}" data-df="roman" value="${esc(ln.roman)}"></label>
     <label>Meaning<input data-dn="${n}" data-dk="${k}" data-df="meaning" value="${esc(ln.meaning)}"></label>
     ${audioUI('Line audio',`data-dn="${n}" data-dk="${k}" data-df="audio"`,ln.audio)}
   </div>`).join('')}
   <button class="add" data-a="dladd" data-n="${n}">+ Add dialogue line</button>
-  <p>Preview</p><div class="pv">${dlg.title?`<h3>${esc(dlg.title)}</h3>`:''}${dlg.intro?`<p>${esc(dlg.intro)}</p>`:''}${lines.map(ln=>`<div class="dlg-line"><b>${esc(ln.speaker||'Speaker')}:</b> ${esc(ln.my)}<br><small>${esc(ln.roman)} — ${esc(ln.meaning)}</small></div>`).join('')||'<small>No dialogue lines yet.</small>'}</div></details>`;
+  <p>Preview</p><div class="pv">${dialoguePreview(dlg)}</div></details>`;
 }
 function tipSet(l,ds,v){
   const b=l.tips[ds.bk],f=ds.tf;
@@ -436,7 +447,7 @@ function tipAct(a,l,k){
 function dlgAct(a,l,k){
   const dlg=l.dialogue||(l.dialogue={title:'',intro:'',lines:[]});
   const list=dlg.lines=Array.isArray(dlg.lines)?dlg.lines:[],i=+k;
-  if(a==='dladd')list.push({speaker:'',my:'',roman:'',meaning:'',audio:''});
+  if(a==='dladd')list.push({speaker:list.at(-1)?.speaker===DIALOGUE_CHARACTERS[0].name?DIALOGUE_CHARACTERS[1].name:DIALOGUE_CHARACTERS[0].name,my:'',roman:'',meaning:'',audio:''});
   else if(a==='dldel'){if(!confirm('Delete this dialogue line?'))return;list.splice(i,1)}
   else if(a==='dlup'||a==='dldown'){const j=i+(a==='dlup'?-1:1);if(!list[j])return;[list[i],list[j]]=[list[j],list[i]]}
   dirty=true;render();
@@ -482,8 +493,7 @@ ed.oninput=e=>{
       ln[ds.df]=t.value;
     }else dlg[ds.df]=t.value;
     dirty=true;
-    const lines=dlg.lines||[];
-    t.closest('details').querySelector('.pv').innerHTML=(dlg.title?`<h3>${esc(dlg.title)}</h3>`:'')+(dlg.intro?`<p>${esc(dlg.intro)}</p>`:'')+(lines.map(ln=>`<div class="dlg-line"><b>${esc(ln.speaker||'Speaker')}:</b> ${esc(ln.my)}<br><small>${esc(ln.roman)} — ${esc(ln.meaning)}</small></div>`).join('')||'<small>No dialogue lines yet.</small>');
+    t.closest('details').querySelector('.pv').innerHTML=dialoguePreview(dlg);
   }
   else if(ds.w){
     let m=D.mediaBank.find(x=>akey(x.text)===akey(ds.w));
@@ -710,7 +720,10 @@ async function upload(f,inp){
     await gh('',{method:'PUT',body:JSON.stringify({message:'Upload '+path,content,branch,sha:old?.sha})},path);
     local[path]=URL.createObjectURL(f);
     if(ds.tn!=null)tipSet(tipL,ds,path);
-    else if(ds.dn!=null){dlgL.dialogue.lines[ds.dk][ds.df]=path;dirty=true}
+    else if(ds.dn!=null){
+      dlgL.dialogue.lines[ds.dk][ds.df]=path;dirty=true;
+      inp.closest('details').querySelector('.pv').innerHTML=dialoguePreview(dlgL.dialogue);
+    }
     else assign(ref,ds,path);
     inp.value=path;
     if(ds.k==='icon')render();

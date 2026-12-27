@@ -95,6 +95,10 @@ test('review styles do not silently fall back to unrelated exercises', () => {
 test('end-of-lesson dialogue renders playable Burmese lines safely', () => {
   const dialogue = extract('dialogueHTML', '\nfunction showTips(');
   const context = {
+    DIALOGUE_CHARACTERS: [
+      { name: 'U Ba Kyaung', image: './u-ba-kyaung.png' },
+      { name: 'Ko Shwe Yone', image: './bunny.png' }
+    ],
     esc: value => String(value ?? '').replace(/[&<>"]/g, char =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]),
     ruby: value => `ruby(${value})`
@@ -110,6 +114,41 @@ test('end-of-lesson dialogue renders playable Burmese lines safely', () => {
   assert.match(html, /data-src="audio\/hello\.mp3"/);
   assert.ok(html.includes('ruby(<hello>)'));
   assert.match(html, /mingalaba — hello/);
+  const characters = render({
+    dialogue: { lines: [
+      { speaker: 'U Ba Kyaung', my: 'မင်္ဂလာပါ', audio: 'audio/one.mp3' },
+      { speaker: 'Ko Shwe Yone', my: 'နေကောင်းလား', audio: 'audio/two.mp3' }
+    ] }
+  });
+  assert.match(characters, /src="\.\/u-ba-kyaung\.png"/);
+  assert.match(characters, /src="\.\/bunny\.png"/);
+  assert.match(characters, /data-src="audio\/one\.mp3"/);
+  assert.match(characters, /data-src="audio\/two\.mp3"/);
+});
+
+test('editor adds alternating characters and preserves existing speakers', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const characters = fs.readFileSync(path.join(__dirname, '..', 'dialogue-characters.js'), 'utf8');
+  const ui = admin.slice(admin.indexOf('function dialoguePreview('), admin.indexOf('\nfunction tipSet('));
+  const action = admin.slice(admin.indexOf('function dlgAct('), admin.indexOf('\nlet lastBox;'));
+  const context = {
+    esc: value => String(value ?? '').replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`),
+    audioUI: () => '',
+    dlgOpen: new WeakSet(),
+    render() {}
+  };
+  vm.runInNewContext(`${characters}\n${ui}\n${action}`, context);
+  const lesson = { dialogue: { title: '', intro: '', lines: [] } };
+  context.dlgAct('dladd', lesson);
+  context.dlgAct('dladd', lesson);
+  assert.equal(lesson.dialogue.lines[0].speaker, 'U Ba Kyaung');
+  assert.equal(lesson.dialogue.lines[1].speaker, 'Ko Shwe Yone');
+  lesson.dialogue.lines.push({ speaker: 'Mya', my: '<legacy>', meaning: 'Hello' });
+  const output = context.dialogueUI(lesson, 0);
+  assert.match(output, /value="Mya" selected/);
+  assert.match(output, /src="\.\/u-ba-kyaung\.png"/);
+  assert.match(output, /src="\.\/bunny\.png"/);
+  assert.match(output, /&#60;legacy&#62;/);
 });
 
 test('tap-to-translate words render only for Burmese-to-English questions', () => {
