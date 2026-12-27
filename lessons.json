@@ -581,6 +581,11 @@
        "answer": "နေကောင်းပါတယ်",
        "audio": "audio/standard-recording-265.mp3",
        "answerAudio": "audio/standard-recording-265.mp3",
+       "tileAudio": {
+        "နေကောင်းပါတယ်": "audio/standard-recording-265.mp3",
+        "နေမကောင်းဘူး": "audio/standard-recording-275.mp3",
+        "နေကောင်းလား": "audio/standard-recording-277.mp3"
+       },
        "section": 1
       },
       {
@@ -762,7 +767,12 @@
            ],
            "answer": "နေကောင်းပါတယ်",
            "audio": "audio/standard-recording-265.mp3",
-           "answerAudio": "audio/standard-recording-265.mp3"
+           "answerAudio": "audio/standard-recording-265.mp3",
+           "tileAudio": {
+            "နေကောင်းပါတယ်": "audio/standard-recording-265.mp3",
+            "နေမကောင်းဘူး": "audio/standard-recording-275.mp3",
+            "နေကောင်းလား": "audio/standard-recording-277.mp3"
+           }
           },
           {
            "type": "multiple_choice",
