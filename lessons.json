@@ -646,7 +646,7 @@
         "I'm well",
         "I'm not well"
        ],
-       "audio": "icons/1798203828869.png",
+       "audio": "audio/standard-recording-298.mp3",
        "answerAudio": "icons/1798203828869.png",
        "direction": "my-en",
        "wordTags": [
@@ -787,8 +787,106 @@
        "answerAudio": "audio/standard-recording-292.mp3",
        "tileAudio": {
         "ထမင်း စားပြီးပြီလား": "audio/standard-recording-292.mp3",
-        "စားပြီးပါပြီ": "audio/standard-recording-296.mp3"
+        "စားပြီးပါပြီ": "audio/standard-recording-296.mp3",
+        "ဒီလိုပါပဲ": "audio/standard-recording-298.mp3",
+        "နေကောင်းလား": "audio/standard-recording-263.mp3"
        },
+       "section": 2
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "I haven't eaten yet",
+       "options": [
+        "မစားရသေးဘူး",
+        "စားပြီးပြီလား",
+        "စားပြီးပါပြီ",
+        "မင်္ဂလာပါ"
+       ],
+       "answer": "မစားရသေးဘူး",
+       "section": 2
+      },
+      {
+       "type": "word_bank",
+       "prompt": "မင်္ဂလာပါ။ နေကောင်းလား။ ထမင်း စားပြီးပြီလား။",
+       "options": [],
+       "answer": "Hello, how are you? Have you eaten rice?",
+       "tiles": [
+        "Hello",
+        "How are you",
+        "Have you eaten rice",
+        "Thank you"
+       ],
+       "direction": "my-en",
+       "wordTags": [
+        "မင်္ဂလာပါ",
+        "နေကောင်းလား",
+        "စားပြီးပြီလား"
+       ],
+       "section": 2
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "I have eaten",
+       "options": [
+        "စားပြီးပါပြီ",
+        "မစားရသေးဘူး",
+        "စားပြီးပြီလား"
+       ],
+       "answer": "စားပြီးပါပြီ",
+       "section": 2
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "ထမင်း စားပြီးပြီလား။ မစားရသေးဘူး။",
+       "options": [
+        "Have you eaten rice? I haven't eaten yet.",
+        "I have eaten rice. Thank you.",
+        "Hello, how are you?",
+        "Nice to meet you.",
+        "Where are you from?",
+        "I am well, and you?"
+       ],
+       "answer": "Have you eaten rice? I haven't eaten yet.",
+       "direction": "my-en",
+       "wordTags": [
+        "ထမင်း",
+        "စားပြီးပြီလား"
+       ],
+       "section": 2
+      },
+      {
+       "type": "match",
+       "prompt": "Match the words",
+       "options": [],
+       "answer": "",
+       "pairs": [
+        [
+         "နေမကောင်းဘူး",
+         "I am not well"
+        ],
+        [
+         "မစားရသေးဘူး",
+         "I haven't eaten yet"
+        ],
+        [
+         "စားပြီးပြီလား",
+         "have you eaten?"
+        ],
+        [
+         "စားပြီးပါပြီ",
+         "I have eaten"
+        ]
+       ],
+       "section": 2
+      },
+      {
+       "type": "type_answer",
+       "prompt": "Hello, how are you? Have you eaten rice?",
+       "options": [],
+       "answer": "",
+       "answers": [
+        "မင်္ဂလာပါ။ နေကောင်းလား။ စားပြီးပြီလား။"
+       ],
        "section": 2
       }
      ],
@@ -952,7 +1050,7 @@
             "I'm well",
             "I'm not well"
            ],
-           "audio": "icons/1798203828869.png",
+           "audio": "audio/standard-recording-298.mp3",
            "answerAudio": "icons/1798203828869.png",
            "direction": "my-en",
            "wordTags": [
@@ -1092,8 +1190,100 @@
            "answerAudio": "audio/standard-recording-292.mp3",
            "tileAudio": {
             "ထမင်း စားပြီးပြီလား": "audio/standard-recording-292.mp3",
-            "စားပြီးပါပြီ": "audio/standard-recording-296.mp3"
+            "စားပြီးပါပြီ": "audio/standard-recording-296.mp3",
+            "ဒီလိုပါပဲ": "audio/standard-recording-298.mp3",
+            "နေကောင်းလား": "audio/standard-recording-263.mp3"
            }
+          },
+          {
+           "type": "multiple_choice",
+           "prompt": "I haven't eaten yet",
+           "options": [
+            "မစားရသေးဘူး",
+            "စားပြီးပြီလား",
+            "စားပြီးပါပြီ",
+            "မင်္ဂလာပါ"
+           ],
+           "answer": "မစားရသေးဘူး"
+          },
+          {
+           "type": "word_bank",
+           "prompt": "မင်္ဂလာပါ။ နေကောင်းလား။ ထမင်း စားပြီးပြီလား။",
+           "options": [],
+           "answer": "Hello, how are you? Have you eaten rice?",
+           "tiles": [
+            "Hello",
+            "How are you",
+            "Have you eaten rice",
+            "Thank you"
+           ],
+           "direction": "my-en",
+           "wordTags": [
+            "မင်္ဂလာပါ",
+            "နေကောင်းလား",
+            "စားပြီးပြီလား"
+           ]
+          },
+          {
+           "type": "multiple_choice",
+           "prompt": "I have eaten",
+           "options": [
+            "စားပြီးပါပြီ",
+            "မစားရသေးဘူး",
+            "စားပြီးပြီလား"
+           ],
+           "answer": "စားပြီးပါပြီ"
+          },
+          {
+           "type": "multiple_choice",
+           "prompt": "ထမင်း စားပြီးပြီလား။ မစားရသေးဘူး။",
+           "options": [
+            "Have you eaten rice? I haven't eaten yet.",
+            "I have eaten rice. Thank you.",
+            "Hello, how are you?",
+            "Nice to meet you.",
+            "Where are you from?",
+            "I am well, and you?"
+           ],
+           "answer": "Have you eaten rice? I haven't eaten yet.",
+           "direction": "my-en",
+           "wordTags": [
+            "ထမင်း",
+            "စားပြီးပြီလား"
+           ]
+          },
+          {
+           "type": "match",
+           "prompt": "Match the words",
+           "options": [],
+           "answer": "",
+           "pairs": [
+            [
+             "နေမကောင်းဘူး",
+             "I am not well"
+            ],
+            [
+             "မစားရသေးဘူး",
+             "I haven't eaten yet"
+            ],
+            [
+             "စားပြီးပြီလား",
+             "have you eaten?"
+            ],
+            [
+             "စားပြီးပါပြီ",
+             "I have eaten"
+            ]
+           ]
+          },
+          {
+           "type": "type_answer",
+           "prompt": "Hello, how are you? Have you eaten rice?",
+           "options": [],
+           "answer": "",
+           "answers": [
+            "မင်္ဂလာပါ။ နေကောင်းလား။ စားပြီးပြီလား။"
+           ]
           }
          ]
         },
