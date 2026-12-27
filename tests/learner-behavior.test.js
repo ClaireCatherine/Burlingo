@@ -57,18 +57,34 @@ test('completed sections show their corresponding flower, but skipped sections d
     D: { units: [{ lessons: [{ id: 'lesson-1' }] }] },
     touchStreak() {},
     dialogueHTML: () => '',
-    end: title => ended.push(title),
+    end: (...args) => ended.push(args),
     fx() {}
   };
   vm.runInNewContext(finish, context);
   for (const [section, file] of ['daisy-section-1.png', 'rose-section-2.png', 'padauk-section-3.png'].entries()) {
     context.L.section = section;
     context.finish();
-    assert.ok(ended.at(-1).includes(`src="./${file}"`));
+    const [title, message, , art] = ended.at(-1);
+    assert.equal(title, `Section ${section + 1}/3 is done`);
+    assert.equal(message, `You're amazing <img src="./heart.png" alt="">, keep it going!`);
+    assert.equal(art, file);
   }
   context.L.skipped = true;
   context.finish();
-  assert.equal(ended.at(-1), 'Section not completed');
+  assert.equal(ended.at(-1)[0], 'Section not completed');
+  assert.equal(ended.at(-1)[3], null);
+});
+
+test('section completion puts artwork above the heading and keeps the dialogue', () => {
+  const end = extract('end', '\nfunction quit(');
+  const question = { inert: true, className: 'correct', innerHTML: '' };
+  const context = { $: () => question, foot() {}, quit() {} };
+  vm.runInNewContext(end, context);
+  context.end('Section 3/3 is done', "You're amazing!", '<section>Dialogue</section>', 'padauk-section-3.png');
+  assert.match(question.innerHTML, /^<img class="section-icon"[^>]+><h1 class="section-complete">Section 3\/3 is done<\/h1><p class="section-complete">/);
+  assert.match(question.innerHTML, /<section>Dialogue<\/section>$/);
+  context.end('Review complete', 'Streak: 1 day');
+  assert.equal(question.innerHTML, '<h1>Review complete</h1><p>Streak: 1 day</p>');
 });
 
 test('review styles do not silently fall back to unrelated exercises', () => {
