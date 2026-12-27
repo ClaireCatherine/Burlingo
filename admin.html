@@ -239,6 +239,8 @@ function iconUI(o,n){
 }
 const tileRows=(o,n)=>[...new Set(o.tiles?.length?o.tiles:String(o.answer||'').split(/\s+/).filter(Boolean))].map(t=>
   audioUI(esc(t),`data-n="${n}" data-tile="${esc(t)}"`,o.tileAudio?.[t],D.mediaBank.find(m=>akey(m.text)===akey(t))?.audio)).join('');
+const optionAudioRows=(o,n)=>[...new Set(o.options||[])].map(option=>
+  audioUI(esc(option),`data-n="${n}" data-tile="${esc(option)}"`,o.tileAudio?.[option],D.mediaBank.find(m=>akey(m.text)===akey(option))?.audio)).join('');
 const pictureRows=(o,n)=>[...new Set(o.options||[])].map(option=>
   `<div class="f">Picture for ${esc(option)}<input data-n="${n}" data-k="img" data-picture-option="${esc(option)}" value="${esc(o.pictureImages?.[option]||'')}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`).join('');
 function field(o,n,k,kind){
@@ -267,9 +269,10 @@ function items(arr,kind){
       if(o.direction==='my-en')fields=fields.filter(k=>k!=='answerAudio');
     }
     h+=fields.map(k=>field(o,n,k,kind)).join('');
-    if(kind==='exercises'&&TRANSLATION_TYPES.includes(o.type))h+=wordTagsUI(o,n);
+    if(kind==='exercises'&&TRANSLATION_TYPES.includes(o.type)&&o.direction==='my-en')h+=wordTagsUI(o,n);
     if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n)+dialogueUI(o,n);
     if(kind==='exercises'&&o.type==='word_bank'&&o.direction!=='my-en')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
+    if(kind==='exercises'&&o.type==='multiple_choice'&&o.direction!=='my-en')h+=`<details class="option-audio"><summary><span>Audio for each option</span></summary><div>${optionAudioRows(o,n)}</div></details>`;
     if(kind==='exercises'&&o.type==='picture')h+=`<details class="pictures"><summary><span>Pictures for choices</span></summary><p>Add an emoji or upload an image for each choice. If blank, the matching Word Bank image is used.</p><div>${pictureRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
@@ -507,6 +510,7 @@ ed.oninput=e=>{
       }else box.querySelector('summary span').textContent=`${r.i+1}. ${t.value}`;
     }
     else if((ds.k==='tiles'||ds.k==='answer')&&r.o.type==='word_bank'&&r.o.direction!=='my-en')t.closest('details').querySelector('.tiles>div').innerHTML=tileRows(r.o,ds.n);
+    else if(ds.k==='options'&&r.o.type==='multiple_choice'&&r.o.direction!=='my-en')t.closest('details').querySelector('.option-audio>div').innerHTML=optionAudioRows(r.o,ds.n);
     else if(ds.k==='options'&&r.o.type==='picture')t.closest('details').querySelector('.pictures>div').innerHTML=pictureRows(r.o,ds.n);
   }
 };
@@ -823,9 +827,9 @@ function problem(){
     if(['multiple_choice','picture'].includes(x.type)&&!(x.options?.length>1&&x.options.includes(x.answer)))return at+'needs 2 or more options, and the correct answer must match one exactly.';
     if(['type_answer','picture_answer'].includes(x.type)&&!x.answers?.length)return at+'add an accepted answer.';
     if(x.type==='picture_answer'&&!x.img)return at+'upload or enter an image for the picture-answer question.';
-    if(TRANSLATION_TYPES.includes(x.type)&&x.wordTags!=null&&!Array.isArray(x.wordTags))return at+'reset the tappable Burmese word selection.';
-    if(TRANSLATION_TYPES.includes(x.type)&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>typeof tag!=='string'||!D.mediaBank.some(m=>m.text===tag)))return at+'choose tappable Burmese words from the Word Bank.';
-    if(TRANSLATION_TYPES.includes(x.type)&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>!x.prompt?.includes(tag)))return at+'remove or update tappable Burmese words that are not in the question.';
+    if(TRANSLATION_TYPES.includes(x.type)&&x.direction==='my-en'&&x.wordTags!=null&&!Array.isArray(x.wordTags))return at+'reset the tappable Burmese word selection.';
+    if(TRANSLATION_TYPES.includes(x.type)&&x.direction==='my-en'&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>typeof tag!=='string'||!D.mediaBank.some(m=>m.text===tag)))return at+'choose tappable Burmese words from the Word Bank.';
+    if(TRANSLATION_TYPES.includes(x.type)&&x.direction==='my-en'&&Array.isArray(x.wordTags)&&x.wordTags.some(tag=>!x.prompt?.includes(tag)))return at+'remove or update tappable Burmese words that are not in the question.';
     if(x.type==='word_bank'){
       if(!x.answer||x.tiles?.length&&!tilesCoverAnswer(x.answer,x.tiles))return at+'the tiles must cover the correct answer in order.';
     }

@@ -546,7 +546,7 @@ const mm=s=>(String(s).match(/[\u1000-\u109F][\u1000-\u109F\s]*/)||[''])[0].trim
 const clipFor=(t,x)=>x?.tileAudio?.[t]||audioBank[akey(t)]||'';
 const MYANMAR=/[\u1000-\u109F]/;
 function questionText(text,x,renderText=esc){
-  if(!MYANMAR.test(text)||!Array.isArray(x.wordTags)||!x.wordTags.length)return renderText(text);
+  if(x.direction!=='my-en'||!MYANMAR.test(text)||!Array.isArray(x.wordTags)||!x.wordTags.length)return renderText(text);
   const tags=x.wordTags.filter(tag=>typeof tag==='string'&&MYANMAR.test(tag)).sort((a,b)=>b.length-a.length);
   if(!tags.length)return renderText(text);
   let html='',plain='',i=0;
@@ -573,7 +573,7 @@ function showWordMeaning(tag,anchor){
   popup.style.left=`${left}px`;
   popup.style.top=`${Math.max(8,above>=8?above:Math.min(rect.bottom+10,innerHeight-box.height-8))}px`;
 }
-function playWord(raw){const w=mm(raw)||String(raw||'').trim();if(w)say(w,wordMeta[akey(w)]?.audio||clipFor(w),true)}
+function playWord(raw){const w=mm(raw)||String(raw||'').trim();if(w)say(w,clipFor(raw,X)||clipFor(w,X),true)}
 function say(text,path,asked){
   clip?.pause();window.speechSynthesis?.cancel();
   const tts=()=>{

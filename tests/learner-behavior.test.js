@@ -89,7 +89,7 @@ test('end-of-lesson dialogue renders playable Burmese lines safely', () => {
   assert.match(html, /mingalaba — hello/);
 });
 
-test('tap-to-translate words render for all editor-enabled question types', () => {
+test('tap-to-translate words render only for Burmese-to-English questions', () => {
   const questionText = extract('questionText', '\nfunction wordEntry(');
   const context = {
     MYANMAR: /[\u1000-\u109F]/,
@@ -98,8 +98,57 @@ test('tap-to-translate words render for all editor-enabled question types', () =
   };
   const render = vm.runInNewContext(`${questionText}; questionText`, context);
   for (const type of ['multiple_choice', 'word_bank', 'type_answer', 'picture']) {
-    assert.match(render('မင်္ဂလာပါ', { type, wordTags: ['မင်္ဂလာပါ'] }),
+    assert.match(render('မင်္ဂလာပါ', { type, direction: 'my-en', wordTags: ['မင်္ဂလာပါ'] }),
       /data-word-tag="မင်္ဂလာပါ"/);
+    for (const direction of ['en-my', undefined]) {
+      assert.doesNotMatch(render('မင်္ဂလာပါ', { type, direction, wordTags: ['မင်္ဂလာပါ'] }),
+        /data-word-tag=/);
+    }
+  }
+});
+
+test('word tiles play exercise-specific audio before Word Bank audio', () => {
+  const clipFor = script.match(/const clipFor=.*;/)[0];
+  const playWord = script.match(/function playWord\(raw\)\{[^\n]*\}/)[0];
+  const calls = [];
+  const context = {
+    X: { tileAudio: { 'မင်္ဂလာပါ': 'audio/custom.mp3' } },
+    audioBank: { 'မင်္ဂလာပါ': 'audio/bank.mp3' },
+    akey: String,
+    mm: String,
+    say: (...args) => calls.push(args)
+  };
+  vm.runInNewContext(`${clipFor}\n${playWord}`, context);
+  vm.runInNewContext("playWord('မင်္ဂလာပါ')", context);
+  assert.equal(calls[0][1], 'audio/custom.mp3');
+  context.X.tileAudio = {};
+  vm.runInNewContext("playWord('မင်္ဂလာပါ')", context);
+  assert.equal(calls[1][1], 'audio/bank.mp3');
+});
+
+test('editor shows answer audio controls and tap-to-translate for the correct direction', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const items = admin.slice(admin.indexOf('function items('), admin.indexOf('\nfunction wordTagsUI('));
+  const context = {
+    refs: [], opened: new WeakSet(), ticked: new WeakSet(),
+    TYPES: { multiple_choice: ['type', 'prompt', 'options', 'answer', 'audio', 'answerAudio'], word_bank: ['type', 'prompt', 'tiles', 'answer', 'audio', 'answerAudio'] },
+    TRANSLATION_TYPES: ['multiple_choice', 'word_bank', 'type_answer', 'picture'],
+    FIELDS: {}, CHILD: {}, NOUN: { exercises: 'exercise' },
+    esc: value => String(value ?? ''), field: (o, n, k) => `[${k}]`,
+    wordTagsUI: () => '[word-tags]', tileRows: () => '[tile-rows]',
+    optionAudioRows: () => '[option-rows]'
+  };
+  const render = vm.runInNewContext(`${items}; items`, context);
+  for (const type of ['multiple_choice', 'word_bank']) {
+    for (const direction of ['en-my', undefined]) {
+      const output = render([{ type, direction, prompt: 'hello' }], 'exercises');
+      assert.match(output, /\[answerAudio\]/);
+      assert.match(output, type === 'word_bank' ? /\[tile-rows\]/ : /\[option-rows\]/);
+      assert.doesNotMatch(output, /\[word-tags\]/);
+    }
+    const output = render([{ type, direction: 'my-en', prompt: 'မင်္ဂလာပါ' }], 'exercises');
+    assert.match(output, /\[word-tags\]/);
+    assert.doesNotMatch(output, /\[answerAudio\]|\[tile-rows\]|\[option-rows\]/);
   }
 });
 

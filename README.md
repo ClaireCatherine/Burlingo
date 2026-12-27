@@ -27,7 +27,10 @@ Existing extra lessons remain available, but new lessons cannot be added.
 
 For word bank, multiple choice, image choice, and text-entry exercises, select
 the translation direction. Burmese-to-English exercises use Burmese question
-audio and silent English answers. Image choices can have individual pictures.
+audio, optional tap-to-translate words, and silent English answers.
+English-to-Burmese multiple-choice options and word-bank tiles can each have
+their own audio, with Word Bank audio used when no custom audio is set.
+Image choices can have individual pictures.
 
 In tips and script examples, use `**bold**`, `*italic*` or `_italic_`,
 `__underline__`, `~~strikethrough~~`, and `||spoiler||`. Styles can be nested;
