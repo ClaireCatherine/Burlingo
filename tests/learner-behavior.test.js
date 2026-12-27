@@ -48,6 +48,29 @@ test('skipping a question does not complete a lesson section', () => {
   assert.equal(ended[0], 'Section not completed');
 });
 
+test('completed sections show their corresponding flower, but skipped sections do not', () => {
+  const finish = extract('finish', '\n\n/* ---------- script practice');
+  const ended = [];
+  const context = {
+    L: { q: [], seen: new Set(), bad: new Set(), id: 'lesson-1', section: 0, sectionCount: 3 },
+    P: { sec: {}, done: {}, skip: {}, weak: {}, streak: 1 },
+    D: { units: [{ lessons: [{ id: 'lesson-1' }] }] },
+    touchStreak() {},
+    dialogueHTML: () => '',
+    end: title => ended.push(title),
+    fx() {}
+  };
+  vm.runInNewContext(finish, context);
+  for (const [section, file] of ['daisy-section-1.png', 'rose-section-2.png', 'padauk-section-3.png'].entries()) {
+    context.L.section = section;
+    context.finish();
+    assert.ok(ended.at(-1).includes(`src="./${file}"`));
+  }
+  context.L.skipped = true;
+  context.finish();
+  assert.equal(ended.at(-1), 'Section not completed');
+});
+
 test('review styles do not silently fall back to unrelated exercises', () => {
   const review = extract('review', '\nconst playListen');
   const messages = [];

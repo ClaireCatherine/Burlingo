@@ -68,6 +68,8 @@ canvas{display:block;margin:auto;width:min(300px,80vw);aspect-ratio:1;touch-acti
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 header button{padding:0 10px;border-width:2px;border-radius:10px}
+.status-icon{width:1.5em;height:1.5em;object-fit:contain;vertical-align:middle}
+.section-icon{width:2em;height:2em;object-fit:contain;vertical-align:middle}
 nav button{padding:4px 10px;font-size:14px}
 svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .unit{display:flex;align-items:center;gap:10px;margin-top:20px;text-align:left}
@@ -234,12 +236,12 @@ button:has(> .spk){display:inline-flex;align-items:center;justify-content:center
 </style>
 </head>
 <body>
-<header><button data-dictionary aria-label="Open dictionary">📖</button><button class="streak-trigger" data-streak aria-label="Open streak calendar">🔥 <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time">❤️ <span class="hp">10</span></button><button data-save aria-label="Save or restore progress">💾</button><button data-gear aria-label="Settings">⚙️</button></header>
+<header><button data-dictionary aria-label="Open dictionary">📖</button><button class="streak-trigger" data-streak aria-label="Open streak calendar"><img class="status-icon" src="./streak-fire.png" alt=""> <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time"><img class="status-icon" src="./heart.png" alt=""> <span class="hp">10</span></button><button data-save aria-label="Save or restore progress">💾</button><button data-gear aria-label="Settings">⚙️</button></header>
 <main id="m">Loading lessons…</main>
 <nav><button data-tab="learn">🏠<br>Lessons</button><button data-tab="script">က<br>Script</button><button data-tab="review">🔁<br>Revision</button></nav>
 
 <section id="run" hidden>
-  <div id="top"><button data-quit aria-label="Quit">✕</button><button data-gear aria-label="Settings">⚙️</button><div id="track"><div id="bar"></div></div><span>❤️ <span class="hp">5</span></span></div>
+  <div id="top"><button data-quit aria-label="Quit">✕</button><button data-gear aria-label="Settings">⚙️</button><div id="track"><div id="bar"></div></div><span><img class="status-icon" src="./heart.png" alt="Hearts"> <span class="hp">5</span></span></div>
   <div id="q"></div>
   <div id="foot"><p id="msg" aria-live="polite"></p><div class="frow"><button id="skipq" data-skipq>Skip</button><button class="go" id="btn">Check</button></div></div>
 </section>
@@ -334,7 +336,7 @@ function showHeartInfo(){
   const untilMidnight=midnight.getTime()-now;
   const untilNext=missing?Math.min(untilMidnight,Math.max(0,P.heartAt+step-now)):0;
   const untilFull=missing?Math.min(untilMidnight,Math.max(0,P.heartAt+step-now)+(missing-1)*step):0;
-  $('#sheet').innerHTML=`<div id="card" class="menu"><h2>❤️ Hearts: ${P.hearts} / ${max}</h2>${missing
+  $('#sheet').innerHTML=`<div id="card" class="menu"><h2><img class="status-icon" src="./heart.png" alt=""> Hearts: ${P.hearts} / ${max}</h2>${missing
     ?`<p>Next heart in <b>${durationText(untilNext)}</b>.</p><p>Full hearts in <b>${durationText(untilFull)}</b>.</p>`
     :'<p>Your hearts are full.</p>'}<button data-shut>Close</button></div>`;
   $('#sheet').hidden=false;
@@ -351,7 +353,7 @@ function showStreakCalendar(){
     cells.push(`<span class="${classes}"${active?' aria-label="'+date+' studied"':''}>${date}</span>`);
   }
   const streak=activeStreak();
-  $('#sheet').innerHTML=`<div class="streak-calendar"><div class="calendar-nav"><button data-month="-1" aria-label="Previous month">‹</button><h2>${month.toLocaleString(undefined,{month:'long',year:'numeric'})}</h2><button data-month="1" aria-label="Next month"${streakMonthOffset>=0?' disabled':''}>›</button></div><p>🔥 <b>${streak} day${streak===1?'':'s'}</b> current streak</p><div class="calendar-grid">${['M','T','W','T','F','S','S'].map(day=>`<b>${day}</b>`).join('')}${cells.join('')}</div><p class="calendar-note">${P.activity?.[today]?'You studied today—keep it going!':'Complete a lesson or script practice today to continue your streak.'}</p><button data-shut>Close</button></div>`;
+  $('#sheet').innerHTML=`<div class="streak-calendar"><div class="calendar-nav"><button data-month="-1" aria-label="Previous month">‹</button><h2>${month.toLocaleString(undefined,{month:'long',year:'numeric'})}</h2><button data-month="1" aria-label="Next month"${streakMonthOffset>=0?' disabled':''}>›</button></div><p><img class="status-icon" src="./streak-fire.png" alt=""> <b>${streak} day${streak===1?'':'s'}</b> current streak</p><div class="calendar-grid">${['M','T','W','T','F','S','S'].map(day=>`<b>${day}</b>`).join('')}${cells.join('')}</div><p class="calendar-note">${P.activity?.[today]?'You studied today—keep it going!':'Complete a lesson or script practice today to continue your streak.'}</p><button data-shut>Close</button></div>`;
   $('#sheet').hidden=false;
 }
 
@@ -521,8 +523,9 @@ function finish(){
   const lesson=L.id&&D.units.flatMap(u=>u.lessons).find(l=>l.id===L.id);
   const completed=!skipped&&!testing&&!L.review&&!L.script&&sec!=null&&P.done[L.id];
   const dialogue=completed?dialogueHTML(lesson):'';
+  const sectionArt=['daisy-section-1.png','rose-section-2.png','padauk-section-3.png'][sec];
   const title=skipped?(testing?'Unit test not completed':'Section not completed'):
-    testing?'🎉 Unit complete!':L.review?'🎉 Review complete!':sec!=null?`🎉 Section ${sec+1} of ${L.sectionCount} done!`:'🎉 Lesson complete!';
+    testing?'🎉 Unit complete!':L.review?'🎉 Review complete!':sec!=null?`${sectionArt?`<img class="section-icon" src="./${sectionArt}" alt="">`:'🎉'} Section ${sec+1} of ${L.sectionCount} done!`:'🎉 Lesson complete!';
   const message=skipped?`You skipped one or more questions. ${testing?'Answer every test question to complete the unit.':'Complete every question to finish this section.'}`:
     `Streak: ${P.streak} day${P.streak===1?'':'s'}${L.script?'<br>+1 heart':''}`;
   end(title,message,dialogue);
@@ -763,7 +766,7 @@ function revisionTab(){
   if(!styles.includes(style))style=styles[0];
   const box=(attr,on,disabled=false)=>`<input type="checkbox" ${attr}${on?' checked':''}${disabled?' disabled':''}>`;
   const count=completed.filter(l=>sel.has(l.id)).length;
-  return '<div class="revision"><div class="revision-intro"><h2>Revision</h2><p>Keep your Burmese fresh, one practice at a time.</p><span class="revision-heart">❤️ No hearts needed</span></div>'
+  return '<div class="revision"><div class="revision-intro"><h2>Revision</h2><p>Keep your Burmese fresh, one practice at a time.</p><span class="revision-heart"><img class="status-icon" src="./heart.png" alt=""> No hearts needed</span></div>'
     +'<h3>Choose a practice</h3><div class="review-styles">'+styles.map(k=>`<button class="review-style${k===style?' on':''}" data-style="${k}" aria-pressed="${k===style}"><span class="review-icon" aria-hidden="true">${STYLE_ICONS[k]}</span><span>${STYLES[k]}</span></button>`).join('')+'</div>'
     +(!style?'<p>All review styles are turned off.</p>':'')
     +'<h3>Choose lessons</h3><p class="revision-hint">Only completed lessons can be reviewed. Quick select replaces your current selection.</p><div class="review-select">'
