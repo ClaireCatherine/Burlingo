@@ -153,7 +153,7 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .ring{display:block;width:104px;height:104px;margin:0 auto 6px;padding:7px;border-radius:50%;background:conic-gradient(var(--progress) var(--p),var(--line) 0)}
 .ring .node{margin:0}
 .ask{display:flex;align-items:flex-end;gap:8px;margin-bottom:16px;text-align:left}
-.bunny{font-size:54px;line-height:1}
+.bunny{flex:none;width:64px;height:64px;object-fit:contain}
 .bubble{flex:1;padding:14px 14px 12px;border:2px solid var(--line);border-radius:18px;font-size:1.15em;line-height:2.15}
 .word-tag{display:inline;border:0;border-bottom:2px dashed var(--g);border-radius:0;padding:0 1px;min-height:0;background:none;color:inherit;vertical-align:baseline}
 .menu .chips .reading-info{display:inline-flex;flex:none;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:2px solid currentColor;border-radius:50%;background:transparent;color:var(--ink);font:900 14px/1 Nunito,sans-serif}
@@ -440,7 +440,7 @@ function next(){
   const t=mm(X.prompt),sound=L.script?'':X.audio||clipFor(t,X),txt=L.script?esc:ruby;
   let h=X.type==='picture_answer'
     ?`<h2>${esc(X.prompt||'Type the word for this picture')}</h2><div class="type-picture">${icon(X.img||'🖼️')}</div>`
-    :`<div class="ask"><span class="bunny">🐰</span><div class="bubble">${!L.script&&(t||X.audio)?`<button data-prompt aria-label="Play">${spk()}</button> `:''}${questionText(X.prompt||'Tap the matching pairs',X,txt)}</div></div>`;
+    :`<div class="ask"><img class="bunny" src="./bunny.png" alt=""><div class="bubble">${!L.script&&(t||X.audio)?`<button data-prompt aria-label="Play">${spk()}</button> `:''}${questionText(X.prompt||'Tap the matching pairs',X,txt)}</div></div>`;
   if(X.type==='multiple_choice'){
     if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">${spk()}</button><details><summary>Can’t hear it?</summary>${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
     h+=shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${txt(o)}</button>`).join('');
