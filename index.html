@@ -159,8 +159,9 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .ring .node{margin:0}
 .ask{display:flex;align-items:flex-end;gap:8px;margin-bottom:16px;text-align:left}
 .bunny{flex:none;width:64px;height:64px;object-fit:contain}
-.bubble{flex:1;padding:14px 14px 12px;border:2px solid var(--line);border-radius:18px;font-size:1.15em;line-height:2.15}
-.word-tag{display:inline;border:0;border-bottom:2px dashed var(--g);border-radius:0;padding:0 1px;min-height:0;background:none;color:inherit;vertical-align:baseline}
+.bubble{flex:1;padding:14px 14px 12px;border:2px solid var(--line);border-radius:18px;font-size:1.15em;line-height:2.15;white-space:pre-wrap}
+.word-tag{display:inline;border:0;border-bottom:2px dashed var(--g);border-radius:0;padding:0;min-height:0;background:none;color:inherit;vertical-align:baseline;white-space:inherit}
+.bubble ruby{margin:0}
 .menu .chips .reading-info{display:inline-flex;flex:none;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:2px solid currentColor;border-radius:50%;background:transparent;color:var(--ink);font:900 14px/1 Nunito,sans-serif}
 .reading-info:active{transform:none;border-bottom-width:2px}
 .word-meaning{position:fixed;z-index:7;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:10px 12px;border:2px solid var(--g);border-radius:14px;background:var(--bg);box-shadow:0 8px 24px #0004;text-align:left;font-size:16px;line-height:1.45}
@@ -561,15 +562,27 @@ function questionText(text,x,renderText=esc){
   if(x.direction!=='my-en'||!MYANMAR.test(text)||!Array.isArray(x.wordTags)||!x.wordTags.length)return renderText(text);
   const tags=x.wordTags.filter(tag=>typeof tag==='string'&&MYANMAR.test(tag)).sort((a,b)=>b.length-a.length);
   if(!tags.length)return renderText(text);
-  let html='',plain='',i=0;
+  const matches=[];
+  let i=0;
   while(i<text.length){
     const tag=tags.find(value=>text.startsWith(value,i));
-    if(!tag){plain+=text[i++];continue}
-    if(plain){html+=renderText(plain);plain=''}
-    html+=`<button type="button" class="word-tag" data-word-tag="${esc(tag)}" aria-label="Show meaning of ${esc(tag)}">${renderText(tag)}</button>`;
+    if(!tag){i++;continue}
+    matches.push({start:i,end:i+tag.length,tag});
     i+=tag.length;
   }
-  return html+(plain?renderText(plain):'');
+  const renderTagged=(part,start)=>{
+    const end=start+part.length;
+    let html='',pos=start;
+    for(const match of matches){
+      if(match.end<=start||match.start>=end)continue;
+      const from=Math.max(match.start,start),to=Math.min(match.end,end);
+      html+=esc(text.slice(pos,from));
+      html+=`<button type="button" class="word-tag" data-word-tag="${esc(match.tag)}" aria-label="Show meaning of ${esc(match.tag)}">${esc(text.slice(from,to))}</button>`;
+      pos=to;
+    }
+    return html+esc(text.slice(pos,end));
+  };
+  return renderText===esc?renderTagged(text,0):renderText(text,renderTagged);
 }
 function wordEntry(tag){return D.mediaBank.find(m=>m.text===tag)||D.mediaBank.find(m=>akey(m.text)===akey(tag))}
 function showWordMeaning(tag,anchor){
@@ -844,17 +857,19 @@ function readingInfoButton(key){
   return info?`<button type="button" class="reading-info" data-reading-info="${key}" aria-label="About ${info.label}" title="About ${info.label}">i</button>`:'';
 }
 let readKeys=[];
-function ruby(text){
+function ruby(text,renderBase=esc){
   const f=P.prefs.read,s=String(text??'');
-  if(!f)return esc(s);
-  let out='',i=0;
+  if(!f)return renderBase(s,0);
+  let out='',plain='',plainStart=0,i=0;
   while(i<s.length){
     const hit=readKeys.find(([k,m])=>m[f]&&s.startsWith(k,i)&&!/[\u102B-\u103E]/.test(s[i+k.length]||''));
-    if(!hit){out+=esc(s[i++]);continue}
-    out+=`<ruby>${esc(hit[0])}<rt>${esc(hit[1][f])}</rt></ruby>`;
+    if(!hit){if(!plain)plainStart=i;plain+=s[i++];continue}
+    if(plain){out+=renderBase(plain,plainStart);plain=''}
+    const base=renderBase(hit[0],i);
+    out+=`<ruby>${renderBase===esc?base:`<span>${base}</span>`}<rt>${esc(hit[1][f])}</rt></ruby>`;
     i+=hit[0].length;
   }
-  return out;
+  return out+(plain?renderBase(plain,plainStart):'');
 }
 const unitSections=l=>l.lessonGroups?.flatMap(g=>g.sections)||null;
 const secCount=l=>Math.max(1,unitSections(l)?.length??3);

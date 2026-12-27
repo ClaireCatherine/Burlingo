@@ -185,6 +185,35 @@ test('tap-to-translate words render only for Burmese-to-English questions', () =
   }
 });
 
+test('tap-to-translate preserves the original text and full-phrase reading', () => {
+  const questionText = extract('questionText', '\nfunction wordEntry(');
+  const ruby = extract('ruby', '\nconst unitSections=');
+  const context = {
+    MYANMAR: /[\u1000-\u109F]/,
+    esc: value => String(value ?? '').replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`),
+    P: { prefs: { read: 'ipa' } },
+    readKeys: [
+      ['နေကောင်းလား', { ipa: '/full phrase/' }],
+      ['နေကောင်း', { ipa: '/partial/' }],
+      ['လား', { ipa: '/suffix/' }]
+    ]
+  };
+  vm.runInNewContext(`${ruby}\n${questionText}`, context);
+  const text = 'နေကောင်းလား။ နေကောင်း  လား။';
+  const question = { direction: 'my-en', wordTags: ['နေကောင်း', 'လား'] };
+  const plain = context.ruby(text);
+  const tagged = context.questionText(text, question, context.ruby);
+  const readings = html => [...html.matchAll(/<rt>(.*?)<\/rt>/g)].map(match => match[1]);
+  const base = html => html.replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]*>/g, '');
+  assert.equal(base(tagged), text);
+  assert.deepEqual(readings(tagged), readings(plain));
+  assert.match(tagged, /data-word-tag="နေကောင်း"/);
+  assert.match(tagged, /data-word-tag="လား"/);
+  assert.match(tagged, /<rt>\/full phrase\/<\/rt>/);
+  context.P.prefs.read = '';
+  assert.equal(base(context.questionText(text, question, context.ruby)), text);
+});
+
 test('word tiles play exercise-specific audio before Word Bank audio', () => {
   const clipFor = script.match(/const clipFor=.*;/)[0];
   const playWord = script.match(/function playWord\(raw\)\{[^\n]*\}/)[0];
