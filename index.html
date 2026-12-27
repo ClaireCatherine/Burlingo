@@ -161,6 +161,11 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .word-meaning{position:fixed;z-index:7;width:max-content;max-width:min(300px,calc(100vw - 24px));padding:10px 12px;border:2px solid var(--g);border-radius:14px;background:var(--bg);box-shadow:0 8px 24px #0004;text-align:left;font-size:16px;line-height:1.45}
 .word-meaning-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .word-meaning-top button{flex:none;padding:4px 8px}
+.lesson-dialogue{margin:18px 0;text-align:left}
+.lesson-dialogue h2{margin-bottom:8px}
+.dialogue-line{margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px}
+.dialogue-line>button{display:inline;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left}
+.dialogue-line small{display:block;margin-top:4px;color:var(--gd)}
 .type-picture{display:grid;place-items:center;min-height:180px;margin:18px 0}
 .script-examples{max-width:420px;margin:14px auto;text-align:left;white-space:pre-wrap}
 .script-examples h3{margin:0 0 6px;font-size:1em}
@@ -284,7 +289,7 @@ if(P.day&&P.streak&&!Object.keys(P.activity).length){
     P.activity[`${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`]=1;
   }
 }
-const maxHearts=()=>Math.max(10,S.maxHearts);
+const maxHearts=()=>Math.max(1,+S.maxHearts||1);
 const heartWait=()=>Math.max(1,Math.ceil((P.heartAt+S.heartMinutes*6e4-Date.now())/6e4));
 function roll(){
   const max=maxHearts(),step=Math.max(1,S.heartMinutes)*6e4,now=Date.now(),today=dayKey();
@@ -471,6 +476,7 @@ function check(){
 }
 function grade(ok,answer,skipped){
   L.q.shift();
+  if(skipped)L.skipped=true;
   if(!ok){
     L.miss++;
     if(L.test==null&&!skipped){
@@ -495,25 +501,32 @@ function grade(ok,answer,skipped){
     setTimeout(()=>say(text,path),200);
   }
 }
-function end(title,html){
+function end(title,html,extra=''){
   $('#q').inert=false;$('#q').className='';
-  $('#q').innerHTML=`<h1>${title}</h1><p>${html}</p>`;
+  $('#q').innerHTML=`<h1>${title}</h1><p>${html}</p>${extra}`;
   foot('','','Continue',quit);
 }
 function quit(){clip?.pause();$('#run').hidden=true;render()}
 function skipBefore(i){D.units.slice(0,i).forEach(u=>u.lessons.forEach(l=>{if(!P.done[l.id])P.skip[l.id]=1}))}
 function finish(){
-  const testing=L.test!=null,sec=L.section;
-  if(testing){skipBefore(L.test);D.units[L.test].lessons.forEach(l=>{P.done[l.id]=1;delete P.skip[l.id]})}
-  if(sec!=null){
+  const testing=L.test!=null,sec=L.section,skipped=L.skipped;
+  if(testing&&!skipped){skipBefore(L.test);D.units[L.test].lessons.forEach(l=>{P.done[l.id]=1;delete P.skip[l.id]})}
+  if(!skipped&&sec!=null){
     P.sec[L.id]=Math.max(P.sec[L.id]||0,sec+1);
     if(P.sec[L.id]>=L.sectionCount){P.done[L.id]=1;delete P.skip[L.id]}
   }
   L.seen.forEach(id=>{if(!L.bad.has(id))delete P.weak[id]});
   if(L.script)P.hearts=Math.min(maxHearts(),P.hearts+1);
   touchStreak();
-  end(testing?'🎉 Unit complete!':L.review?'🎉 Review complete!':sec!=null?`🎉 Section ${sec+1} of ${L.sectionCount} done!`:'🎉 Lesson complete!',`Streak: ${P.streak} day${P.streak===1?'':'s'}${L.script?'<br>+1 heart':''}`);
-  fx('complete');
+  const lesson=L.id&&D.units.flatMap(u=>u.lessons).find(l=>l.id===L.id);
+  const completed=!skipped&&!testing&&!L.review&&!L.script&&sec!=null&&P.done[L.id];
+  const dialogue=completed?dialogueHTML(lesson):'';
+  const title=skipped?(testing?'Unit test not completed':'Section not completed'):
+    testing?'🎉 Unit complete!':L.review?'🎉 Review complete!':sec!=null?`🎉 Section ${sec+1} of ${L.sectionCount} done!`:'🎉 Lesson complete!';
+  const message=skipped?`You skipped one or more questions. ${testing?'Answer every test question to complete the unit.':'Complete every question to finish this section.'}`:
+    `Streak: ${P.streak} day${P.streak===1?'':'s'}${L.script?'<br>+1 heart':''}`;
+  end(title,message,dialogue);
+  fx(skipped?'wrong':'complete');
 }
 
 /* ---------- script practice, sound, tracing, word-bank popup ---------- */
@@ -533,7 +546,7 @@ const mm=s=>(String(s).match(/[\u1000-\u109F][\u1000-\u109F\s]*/)||[''])[0].trim
 const clipFor=(t,x)=>x?.tileAudio?.[t]||audioBank[akey(t)]||'';
 const MYANMAR=/[\u1000-\u109F]/;
 function questionText(text,x,renderText=esc){
-  if(!['multiple_choice','word_bank'].includes(x.type)||!MYANMAR.test(text)||!Array.isArray(x.wordTags)||!x.wordTags.length)return renderText(text);
+  if(!MYANMAR.test(text)||!Array.isArray(x.wordTags)||!x.wordTags.length)return renderText(text);
   const tags=x.wordTags.filter(tag=>typeof tag==='string'&&MYANMAR.test(tag)).sort((a,b)=>b.length-a.length);
   if(!tags.length)return renderText(text);
   let html='',plain='',i=0;
@@ -720,6 +733,13 @@ function block(b){
   if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">${spk()}</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
   return `<p class="${esc(b.size)}${b.bold?' bold':''}${b.italic?' ital':''}${b.box?' callout':''}">${rich(b.text??'',b.highlight)}</p>`;
 }
+function dialogueHTML(l){
+  const dlg=l?.dialogue,lines=Array.isArray(dlg?.lines)?dlg.lines:[];
+  if(!lines.length)return '';
+  return `<section class="lesson-dialogue"><h2>${esc(dlg.title||'Dialogue')}</h2>${dlg.intro?`<p>${esc(dlg.intro)}</p>`:''}${lines.map(line=>
+    `<div class="dialogue-line"><b>${esc(line.speaker||'Speaker')}:</b> <button type="button" data-say="${esc(line.my||'')}" data-src="${esc(line.audio||'')}" aria-label="Play ${esc(line.speaker||'Speaker')}'s line">${ruby(line.my||'')}</button>${line.roman||line.meaning?`<small>${esc(line.roman||'')}${line.roman&&line.meaning?' — ':''}${esc(line.meaning||'')}</small>`:''}</div>`
+  ).join('')}</section>`;
+}
 function showTips(l){
   const sh=$('#sheet');
   const tips=Array.isArray(l.tips)?l.tips:[];
@@ -765,8 +785,8 @@ function review(){
     reviewListening:own.filter(x=>x.listen||x.audio),
     reviewMatch:own.filter(x=>x.type==='match')
   }[style]||own;
-  const q=pickBy.length?pickBy:own;
-  if(!q.length)return toast('No exercises in the selected lessons yet.');
+  const q=style==='reviewMixed'||!style?own:pickBy||[];
+  if(!q.length)return toast(`No ${STYLES[style]?.toLowerCase()||'matching'} exercises in the selected lessons.`);
   start(shuffle(q).slice(0,S.reviewQuestions),{review:true});
 }
 const playListen=asked=>say(X.listen.text,X.listen.audio||clipFor(X.listen.text),asked);
@@ -783,7 +803,7 @@ function applyPrefs(){
   r.style.setProperty('--on-g',color.ink||'#fff');
   document.body.style.fontSize=p.size+'px';
 }
-function refresh(){render();if(!$('#run').hidden&&!$('#q').inert&&L.q.length)next()}
+function refresh(){render()}
 function settings(){
   const p=P.prefs,chip=(attr,on,t)=>`<button ${attr} class="${on?'on':''}">${t}</button>`;
   const link=u=>esc(/^https?:/.test(u)?u:'#');

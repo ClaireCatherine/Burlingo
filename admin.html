@@ -513,6 +513,8 @@ ed.oninput=e=>{
 ed.onclick=e=>{
   const spoiler=e.target.closest('[data-spoiler]');
   if(spoiler){toggleSpoiler(spoiler);return}
+  const previewAudio=e.target.closest('[data-say]');
+  if(previewAudio){play(previewAudio.dataset.src);return}
   const mk=e.target.closest('[data-mk]');
   if(mk){e.preventDefault();return mark(mk.dataset.mk)}
   const b=e.target.closest('[data-a]');if(!b)return;
