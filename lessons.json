@@ -772,6 +772,24 @@
         "Burger": "icons/istockphoto-485832178-612x612.jpg"
        },
        "section": 2
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "Have you eaten rice?",
+       "options": [
+        "ထမင်း စားပြီးပြီလား",
+        "စားပြီးပါပြီ",
+        "နေကောင်းလား",
+        "ဒီလိုပါပဲ"
+       ],
+       "answer": "ထမင်း စားပြီးပြီလား",
+       "audio": "audio/standard-recording-292.mp3",
+       "answerAudio": "audio/standard-recording-292.mp3",
+       "tileAudio": {
+        "ထမင်း စားပြီးပြီလား": "audio/standard-recording-292.mp3",
+        "စားပြီးပါပြီ": "audio/standard-recording-296.mp3"
+       },
+       "section": 2
       }
      ],
      "notes": [
@@ -1058,6 +1076,23 @@
             "Yes": "icons/istockphoto-1514093059-612x612.jpg",
             "No": "icons/man-shows-a-gesture-stop-or-no-vector-illustration-in-cartoon-style.jpg",
             "Burger": "icons/istockphoto-485832178-612x612.jpg"
+           }
+          },
+          {
+           "type": "multiple_choice",
+           "prompt": "Have you eaten rice?",
+           "options": [
+            "ထမင်း စားပြီးပြီလား",
+            "စားပြီးပါပြီ",
+            "နေကောင်းလား",
+            "ဒီလိုပါပဲ"
+           ],
+           "answer": "ထမင်း စားပြီးပြီလား",
+           "audio": "audio/standard-recording-292.mp3",
+           "answerAudio": "audio/standard-recording-292.mp3",
+           "tileAudio": {
+            "ထမင်း စားပြီးပြီလား": "audio/standard-recording-292.mp3",
+            "စားပြီးပါပြီ": "audio/standard-recording-296.mp3"
            }
           }
          ]
