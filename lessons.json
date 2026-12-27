@@ -713,6 +713,65 @@
         "ဒီလိုပါပဲ"
        ],
        "section": 1
+      },
+      {
+       "type": "word_bank",
+       "prompt": "စားပြီးပြီလား",
+       "options": [],
+       "answer": "Have you eaten?",
+       "direction": "my-en",
+       "tiles": [
+        "Have",
+        "you",
+        "eaten",
+        "Thanks",
+        "Hi"
+       ],
+       "audio": "audio/standard-recording-286.mp3",
+       "wordTags": [
+        "စား",
+        "ပြီး",
+        "ပြီ",
+        "လား"
+       ],
+       "section": 2
+      },
+      {
+       "type": "type_answer",
+       "prompt": "နေကောင်းလား။ စားပြီးပြီလား။",
+       "options": [],
+       "answer": "",
+       "direction": "my-en",
+       "answers": [
+        "How are you? Have you eaten?",
+        "Are you well? Have you eaten?"
+       ],
+       "audio": "audio/standard-recording-287.mp3",
+       "wordTags": [
+        "နေကောင်းလား",
+        "စားပြီးပြီလား"
+       ],
+       "section": 2
+      },
+      {
+       "type": "picture",
+       "prompt": "ထမင်း",
+       "options": [
+        "Rice",
+        "Yes",
+        "No",
+        "Burger"
+       ],
+       "answer": "Rice",
+       "direction": "my-en",
+       "audio": "audio/standard-recording-289.mp3",
+       "pictureImages": {
+        "Rice": "icons/cooked-rice.png",
+        "Yes": "icons/istockphoto-1514093059-612x612.jpg",
+        "No": "icons/man-shows-a-gesture-stop-or-no-vector-illustration-in-cartoon-style.jpg",
+        "Burger": "icons/istockphoto-485832178-612x612.jpg"
+       },
+       "section": 2
       }
      ],
      "notes": [
@@ -944,8 +1003,64 @@
         {
          "id": "sui0iy",
          "title": "",
-         "exercises": [],
-         "legacyFallback": true
+         "exercises": [
+          {
+           "type": "word_bank",
+           "prompt": "စားပြီးပြီလား",
+           "options": [],
+           "answer": "Have you eaten?",
+           "direction": "my-en",
+           "tiles": [
+            "Have",
+            "you",
+            "eaten",
+            "Thanks",
+            "Hi"
+           ],
+           "audio": "audio/standard-recording-286.mp3",
+           "wordTags": [
+            "စား",
+            "ပြီး",
+            "ပြီ",
+            "လား"
+           ]
+          },
+          {
+           "type": "type_answer",
+           "prompt": "နေကောင်းလား။ စားပြီးပြီလား။",
+           "options": [],
+           "answer": "",
+           "direction": "my-en",
+           "answers": [
+            "How are you? Have you eaten?",
+            "Are you well? Have you eaten?"
+           ],
+           "audio": "audio/standard-recording-287.mp3",
+           "wordTags": [
+            "နေကောင်းလား",
+            "စားပြီးပြီလား"
+           ]
+          },
+          {
+           "type": "picture",
+           "prompt": "ထမင်း",
+           "options": [
+            "Rice",
+            "Yes",
+            "No",
+            "Burger"
+           ],
+           "answer": "Rice",
+           "direction": "my-en",
+           "audio": "audio/standard-recording-289.mp3",
+           "pictureImages": {
+            "Rice": "icons/cooked-rice.png",
+            "Yes": "icons/istockphoto-1514093059-612x612.jpg",
+            "No": "icons/man-shows-a-gesture-stop-or-no-vector-illustration-in-cartoon-style.jpg",
+            "Burger": "icons/istockphoto-485832178-612x612.jpg"
+           }
+          }
+         ]
         },
         {
          "id": "r3yhgm",
