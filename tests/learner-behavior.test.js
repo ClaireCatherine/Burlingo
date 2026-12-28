@@ -294,6 +294,59 @@ test('word tiles play exercise-specific audio before Word Bank audio', () => {
   assert.equal(calls[1][1], 'audio/bank.mp3');
 });
 
+test('typing answers accept complete Word Bank readings in all four styles', () => {
+  const helpers = script.slice(script.indexOf('const typingBurmese='), script.indexOf('\nfunction start('));
+  const check = extract('check', '\nfunction grade(');
+  const results = [];
+  const context = {
+    L: {}, X: { type: 'type_answer', answers: ['မင်္ဂလာပါ။ ရေ'] },
+    D: { mediaBank: [
+      { type: 'word', text: 'မင်္ဂလာပါ', roman: 'min ga. la ba', ipa: '/mɪɰ̃ ɡə là bà/', mlish: 'min ga lar par', akari: 'min gâ là bà' },
+      { type: 'word', text: 'ရေ', roman: 're', ipa: '/jè/', mlish: 'yay', akari: 'yày' }
+    ] },
+    MYANMAR: /[\u1000-\u109F]/, shuffle: x => x, pick: [], bank: [],
+    $: () => ({ value: context.input }), grade: (ok, answer) => results.push({ ok, answer })
+  };
+  vm.runInNewContext(`${script.match(/const norm=.*;/)[0]} const akey=s=>norm(s).replace(/ /g,''); let answerMode='type'; ${helpers}\n${check}`, context);
+  for (const value of ['မင်္ဂလာပါ ရေ', 'min ga. la ba re', 'mɪɰ̃ ɡə là bà jè', 'min ga lar par yay', 'min gâ là bà yày']) {
+    context.input = value; context.check();
+    assert.equal(results.at(-1).ok, true, value);
+  }
+  context.input = 'min ga. la ba'; context.check();
+  assert.equal(results.at(-1).ok, false);
+  context.bank = ['ရေ', 'မင်္ဂလာပါ'];
+  context.pick = [1, 0];
+  vm.runInNewContext("answerMode='tiles'", context);
+  context.check();
+  assert.equal(results.at(-1).ok, true);
+  context.pick = [0, 1];
+  context.check();
+  assert.equal(results.at(-1).ok, false);
+  vm.runInNewContext("answerMode='type'", context);
+  context.D.mediaBank[1].mlish = '';
+  context.input = 'min ga lar par yay'; context.check();
+  assert.equal(results.at(-1).ok, false);
+  context.X.direction = 'my-en';
+  context.input = 'min ga. la ba re'; context.check();
+  assert.equal(results.at(-1).ok, false);
+});
+
+test('automatic typing tiles require complete Word Bank coverage and retain repeated words', () => {
+  const helpers = script.slice(script.indexOf('const typingBurmese='), script.indexOf('\nfunction start('));
+  const context = {
+    L: {}, MYANMAR: /[\u1000-\u109F]/, shuffle: x => x,
+    D: { mediaBank: [
+      { type: 'word', text: 'ရေ' }, { type: 'word', text: 'စား' },
+      { type: 'word', text: 'သွား' }, { type: 'word', text: 'လာ' }
+    ] }
+  };
+  vm.runInNewContext(`${script.match(/const norm=.*;/)[0]} const akey=s=>norm(s).replace(/ /g,''); ${helpers}`, context);
+  assert.deepEqual(Array.from(context.makeTypingTiles({ answers: ['ရေ ရေ'] })).slice(0, 2), ['ရေ', 'ရေ']);
+  assert.deepEqual(Array.from(context.makeTypingTiles({ answers: ['ရေ မသိ'] })), []);
+  assert.equal(vm.runInNewContext("typingBurmese({ type: 'type_answer', direction: 'my-en', answers: ['ရေ'] })", context), false);
+  assert.equal(vm.runInNewContext("typingBurmese({ type: 'type_answer', answers: ['water'] })", context), false);
+});
+
 test('editor shows answer audio controls and tap-to-translate for the correct direction', () => {
   const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
   const items = admin.slice(admin.indexOf('function items('), admin.indexOf('\nfunction wordTagsUI('));

@@ -41,6 +41,13 @@ exercises, each Burmese answer can also have its own audio and meaning;
 learners can tap **Meaning** without selecting an answer. Blank meanings fall
 back to the matching Word Bank entry.
 
+For English-to-Burmese typing exercises, learners can type Burmese or a
+Transliteration, IPA, Myanglish, or Akari's Romanization reading from the Word
+Bank. Add missing readings to the matching Word Bank entries, or add alternative
+spellings as accepted answers in the exercise. When an answer can be built from
+Word Bank entries, learners can switch to word tiles; otherwise typing remains
+available. Tiles and readings use only complete Word Bank matches.
+
 To record audio in the editor, choose **Record**, then **Start recording**.
 After stopping, preview and name the recording before uploading, or cancel it.
 Recording quality depends on the microphone and browser.

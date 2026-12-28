@@ -194,6 +194,10 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .hit{opacity:.35;border-color:var(--g)}
 .opt.miss{border-color:#ea2b2b;background:#ea2b2b33}
 #line{min-height:112px;background:repeating-linear-gradient(transparent 0 54px,var(--line) 54px 56px)}
+.answer-modes{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.answer-modes button{flex:1;padding:6px 8px;font-size:.85em}
+.answer-modes button[aria-pressed=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 20%,var(--bg))}
+.typing-help{font-size:.8em;line-height:1.5}
 .frow{display:flex;gap:10px}
 .frow .go{flex:1}
 #skipq{min-width:92px}
@@ -439,6 +443,62 @@ function render(){
 const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[.,!?'’"“”။၊]/g,'').replace(/\s+/g,' ').trim();
 const akey=s=>norm(s).replace(/ /g,'');
 const progress=()=>$('#bar').style.width=100*(L.n-L.q.length)/L.n+'%';
+let answerMode='type',typingDraft='',typingTiles=[];
+const typingBurmese=x=>!L.script&&x.type==='type_answer'&&x.direction!=='my-en'&&x.answers?.some(a=>MYANMAR.test(a));
+const readingKey=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[\s/]/g,'');
+function answerEntries(answer,field=''){
+  const text=akey(answer);
+  if(!text||!MYANMAR.test(text))return null;
+  const entries=(D.mediaBank||[]).filter(m=>m.text&&MYANMAR.test(m.text)&&(!field||m[field]))
+    .map(m=>({entry:m,key:akey(m.text)})).filter(m=>m.key&&text.includes(m.key))
+    .sort((a,b)=>(a.entry.type==='word'?0:1)-(b.entry.type==='word'?0:1)||b.key.length-a.key.length);
+  const memo=new Map();
+  function find(pos){
+    if(pos===text.length)return [];
+    if(memo.has(pos))return memo.get(pos);
+    for(const {entry,key} of entries){
+      if(!text.startsWith(key,pos)||/[\u102B-\u103E]/.test(text[pos+key.length]||''))continue;
+      const rest=find(pos+key.length);
+      if(rest){const result=[entry,...rest];memo.set(pos,result);return result}
+    }
+    memo.set(pos,null);return null;
+  }
+  return find(0);
+}
+function readingAnswerMatches(answer,input,field){
+  const text=akey(answer),reading=readingKey(input);
+  if(!text||!reading||!MYANMAR.test(text))return false;
+  const entries=(D.mediaBank||[]).filter(m=>m.text&&m[field]&&MYANMAR.test(m.text))
+    .map(m=>({key:akey(m.text),reading:readingKey(m[field])}))
+    .filter(m=>m.key&&m.reading&&text.includes(m.key));
+  const seen=new Set();
+  function match(pos,at){
+    if(pos===text.length)return at===reading.length;
+    const state=pos+':'+at;if(seen.has(state))return false;seen.add(state);
+    return entries.some(m=>text.startsWith(m.key,pos)&&!/[\u102B-\u103E]/.test(text[pos+m.key.length]||'')&&reading.startsWith(m.reading,at)&&match(pos+m.key.length,at+m.reading.length));
+  }
+  return match(0,0);
+}
+function makeTypingTiles(x){
+  const parts=x.answers.map(a=>answerEntries(a)).find(Boolean);
+  if(!parts)return [];
+  const correct=parts.map(m=>m.text),keys=new Set(correct.map(akey));
+  const distractors=shuffle((D.mediaBank||[]).filter(m=>m.text&&m.type==='word'&&MYANMAR.test(m.text)&&!keys.has(akey(m.text))));
+  const extra=[];
+  for(const entry of distractors){
+    const key=akey(entry.text);
+    if(!keys.has(key)){keys.add(key);extra.push(entry.text)}
+    if(extra.length===3)break;
+  }
+  return shuffle([...correct,...extra]);
+}
+function typingAnswerUI(){
+  const previous=$('#in');if(previous)typingDraft=previous.value;
+  $('#answer-area').innerHTML=answerMode==='type'
+    ?`<input id="in" aria-label="Type your answer" autocomplete="off" autocapitalize="off" placeholder="Type Burmese or a Word Bank reading" value="${esc(typingDraft)}"><p class="typing-help">Type Burmese, Transliteration, IPA, Myanglish, or Akari’s Romanization using readings added to the Word Bank.</p>`
+    :`<div id="line">${pick.map(i=>`<button class="tile" data-t="${i}">${ruby(bank[i])}</button>`).join('')}</div><div class="tile-pool">${bank.map((w,i)=>`<button class="tile${pick.includes(i)?' used':''}" data-t="${i}">${ruby(w)}</button>`).join('')}</div>`;
+  document.querySelectorAll('[data-answer-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.answerMode===answerMode)));
+}
 function start(list,opts){
   if(!list.length)return toast('No exercises in this lesson yet.');
   L={q:[...list],n:list.length,miss:0,seen:new Set(),bad:new Set(),...opts};
@@ -454,7 +514,7 @@ function next(){
   if(testing&&L.miss>S.testOutMistakes)return end('Not this time','Practice the lessons, then take the test again.');
   if(!testing&&!L.script&&!L.review&&P.hearts<1)return end('Out of hearts',`Next heart in ${heartWait()} min. Practicing the script also earns one.`);
   if(!L.q.length)return finish();
-  X=L.q[0];pick=[];
+  X=L.q[0];pick=[];answerMode='type';typingDraft='';typingTiles=[];
   progress();
   const q=$('#q');q.className='';q.inert=false;
   const t=mm(X.prompt),sound=L.script?'':X.audio||clipFor(t,X),txt=L.script?esc:ruby;
@@ -471,11 +531,15 @@ function next(){
     h+=`<div class="pairs">${order().map((i,r)=>`<button class="opt" data-m="0:${i}">${ruby(X.pairs[i][0])}</button><button class="opt" data-m="1:${right[r]}">${esc(X.pairs[right[r]][1])}</button>`).join('')}</div>`;
   }else if(X.type==='word_bank'){
     bank=shuffle(X.tiles?.length?X.tiles:X.answer.split(/\s+/));
-    h+='<div id="line"></div>'+bank.map((w,i)=>`<button class="tile" data-t="${i}">${ruby(w)}</button>`).join('');
+    h+='<div id="line"></div><div class="tile-pool">'+bank.map((w,i)=>`<button class="tile" data-t="${i}">${ruby(w)}</button>`).join('')+'</div>';
+  }else if(typingBurmese(X)){
+    typingTiles=makeTypingTiles(X);bank=typingTiles;
+    h+=`<div class="answer-modes"><button type="button" data-answer-mode="type" aria-pressed="true">Type</button><button type="button" data-answer-mode="tiles" aria-pressed="false"${typingTiles.length?'':' disabled'}>Use word tiles</button></div><div id="answer-area"></div>${typingTiles.length?'':'<p class="typing-help">Word tiles are unavailable until the answer can be built from Word Bank entries.</p>'}${X.hint?`<details><summary>Hint</summary>${esc(X.hint)}</details>`:''}`;
   }else{
     h+='<input id="in" autocomplete="off" autocapitalize="off" placeholder="Type your answer">'+(X.hint?`<details><summary>Hint</summary>${esc(X.hint)}</details>`:'');
   }
   q.innerHTML=h;
+  if(typingBurmese(X))typingAnswerUI();
   foot('','','Check',check);
   $('#btn').hidden=X.type==='match';
   if(sound)say(t,sound);
@@ -483,11 +547,13 @@ function next(){
 }
 function check(){
   const t=X.type,choice=t==='multiple_choice'||t==='picture';
-  const a=t==='match'?'ok':choice?pick[0]||'':t==='word_bank'?pick.map(i=>bank[i]).join(' '):$('#in').value;
+  const tileMode=t==='word_bank'||(typingBurmese(X)&&answerMode==='tiles');
+  const a=t==='match'?'ok':choice?pick[0]||'':tileMode?pick.map(i=>bank[i]).join(' '):$('#in').value;
   if(!a.trim())return;
-  const key=t==='word_bank'?akey:norm;
+  const key=tileMode?akey:norm;
   const right=t==='match'?['ok']:['type_answer','picture_answer'].includes(t)?X.answers:[X.answer];
-  grade(right.some(r=>key(r)===key(a)),t==='match'?'':right[0]);
+  const ok=right.some(r=>key(r)===key(a)||(!tileMode&&typingBurmese(X)&&['roman','ipa','mlish','akari'].some(f=>readingAnswerMatches(r,a,f))));
+  grade(ok,t==='match'?'':right[0]);
 }
 function grade(ok,answer,skipped){
   L.q.shift();
@@ -985,6 +1051,10 @@ document.onclick=e=>{
   else if(d.practice)practice(d.practice==='all'?D.script.flatMap(g=>g.letters):D.script[d.practice].letters);
   else if(d.letter){const [i,j]=d.letter.split(',');show(D.script[i].letters[j])}
   else if('prompt' in d){const t=mm(X.prompt);say(t,X.audio||clipFor(t,X),true)}
+  else if(d.answerMode&&typingBurmese(X)){
+    const previous=$('#in');if(previous)typingDraft=previous.value;
+    answerMode=d.answerMode;typingAnswerUI();
+  }
   else if('o' in d){
     pick=[d.o];$('#q .on')?.classList.remove('on');b.classList.add('on');
     if(!L.script&&!X.listen&&X.direction!=='my-en'&&mm(d.o))say(mm(d.o),clipFor(d.o,X));
@@ -993,7 +1063,7 @@ document.onclick=e=>{
     const i=+d.t,n=pick.indexOf(i);
     if(n<0){pick.push(i);if(X.direction!=='my-en')playWord(bank[i])}else pick.splice(n,1);
     $('#line').innerHTML=pick.map(i=>`<button class="tile" data-t="${i}">${ruby(bank[i])}</button>`).join('');
-    document.querySelectorAll('#q>.tile').forEach(x=>x.classList.toggle('used',pick.includes(+x.dataset.t)));
+    document.querySelectorAll('#q .tile-pool>.tile').forEach(x=>x.classList.toggle('used',pick.includes(+x.dataset.t)));
   }
   else if('quit' in d)requestQuit();
   else if('save' in d){if(D)drawer();else toast('Lessons are still loading.')}
