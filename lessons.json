@@ -888,6 +888,234 @@
         "မင်္ဂလာပါ။ နေကောင်းလား။ စားပြီးပြီလား။"
        ],
        "section": 2
+      },
+      {
+       "type": "word_bank",
+       "prompt": "ကျေးဇူးတင်ပါတယ်",
+       "options": [],
+       "answer": "Thank you",
+       "tiles": [
+        "Thank you",
+        "Hello",
+        "No problem",
+        "Have you eaten"
+       ],
+       "direction": "my-en",
+       "wordTags": [
+        "ကျေးဇူး",
+        "တင်",
+        "ပါ",
+        "တယ်"
+       ],
+       "section": 3
+      },
+      {
+       "type": "type_answer",
+       "prompt": "Hello! Thank you!",
+       "options": [],
+       "answer": "",
+       "answers": [
+        "မင်္ဂလာပါ။ ကျေးဇူးတင်ပါတယ်။"
+       ],
+       "section": 3
+      },
+      {
+       "type": "word_bank",
+       "prompt": "ကျေးဇူးပါ",
+       "options": [],
+       "answer": "Thanks",
+       "direction": "my-en",
+       "tiles": [
+        "No problem",
+        "Thanks",
+        "Thank you",
+        "Hello"
+       ],
+       "wordTags": [
+        "ကျေးဇူးပါ"
+       ],
+       "section": 3
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "နေကောင်းပါတယ်။ ကျေးဇူးပါ။",
+       "options": [
+        "I am not well. Bye bye.",
+        "I am well. Thanks.",
+        "Hello, how are you?",
+        "Have you eaten?"
+       ],
+       "answer": "I am well. Thanks.",
+       "direction": "my-en",
+       "wordTags": [
+        "နေကောင်းပါတယ်",
+        "ကျေးဇူးပါ"
+       ],
+       "section": 3
+      },
+      {
+       "type": "match",
+       "prompt": "Match the words",
+       "options": [],
+       "answer": "",
+       "pairs": [
+        [
+         "ကျေးဇူးတင်ပါတယ်",
+         "Thank you"
+        ],
+        [
+         "စားပြီးပြီလား",
+         "Have you eaten?"
+        ],
+        [
+         "နေကောင်းလား",
+         "How are you?"
+        ],
+        [
+         "ကျေးဇူးပါ",
+         "Thanks"
+        ]
+       ],
+       "section": 3
+      },
+      {
+       "type": "word_bank",
+       "prompt": "ရပါတယ်",
+       "options": [],
+       "answer": "It's okay",
+       "tiles": [
+        "It's",
+        "okay",
+        "Thank you",
+        "No problem",
+        "No need"
+       ],
+       "direction": "my-en",
+       "wordTags": [
+        "ရ",
+        "ပါ",
+        "တယ်"
+       ],
+       "section": 3
+      },
+      {
+       "type": "word_bank",
+       "prompt": "မလိုပါဘူး",
+       "options": [],
+       "answer": "No problem",
+       "direction": "my-en",
+       "tiles": [
+        "No need",
+        "Thank you",
+        "No problem",
+        "It's okay"
+       ],
+       "wordTags": [],
+       "section": 3
+      },
+      {
+       "type": "match",
+       "prompt": "Match the words",
+       "options": [],
+       "answer": "",
+       "pairs": [
+        [
+         "မင်္ဂလာပါ",
+         "Hello"
+        ],
+        [
+         "ကျေးဇူးတင်ပါတယ်",
+         "Thank you"
+        ],
+        [
+         "မလိုပါဘူး",
+         "No need"
+        ],
+        [
+         "ရပါတယ်",
+         "It's okay"
+        ]
+       ],
+       "section": 3
+      },
+      {
+       "type": "type_answer",
+       "prompt": "Thank you! - It's okay.",
+       "options": [],
+       "answer": "",
+       "answers": [
+        "ကျေးဇူးတင်ပါတယ်။ ရပါတယ်။"
+       ],
+       "section": 3
+      },
+      {
+       "type": "multiple_choice",
+       "prompt": "ရပါတယ်။ မလိုပါဘူး။",
+       "options": [
+        "It's okay, no need.",
+        "Thank you.",
+        "Hello, how are you?",
+        "No problem"
+       ],
+       "answer": "It's okay, no need.",
+       "direction": "my-en",
+       "section": 3
+      },
+      {
+       "type": "word_bank",
+       "prompt": "အရမ်း",
+       "options": [],
+       "answer": "So much",
+       "tiles": [
+        "A lot",
+        "A little",
+        "So much"
+       ],
+       "direction": "my-en",
+       "section": 3
+      },
+      {
+       "type": "word_bank",
+       "prompt": "အများကြီး",
+       "options": [],
+       "answer": "A lot",
+       "direction": "my-en",
+       "tiles": [
+        "Very much",
+        "A lot",
+        "A little",
+        "It's okay"
+       ],
+       "section": 3
+      },
+      {
+       "type": "word_bank",
+       "prompt": "Thank you a lot",
+       "options": [],
+       "answer": "ကျေးဇူး အများကြီး တင်ပါတယ်",
+       "tiles": [
+        "ကျေးဇူး",
+        "အများကြီး",
+        "တင်ပါတယ်",
+        "မင်္ဂလာပါ",
+        "နေကောင်းလား"
+       ],
+       "section": 3
+      },
+      {
+       "type": "word_bank",
+       "prompt": "Thank you very much",
+       "options": [],
+       "answer": "ကျေးဇူး အရမ်း တင်ပါတယ်",
+       "tiles": [
+        "ကျေးဇူး",
+        "အရမ်း",
+        "တင်ပါတယ်",
+        "နေကောင်း",
+        "ပါတယ်",
+        "မင်္ဂလာပါ"
+       ],
+       "section": 3
       }
      ],
      "notes": [
@@ -1290,8 +1518,222 @@
         {
          "id": "r3yhgm",
          "title": "",
-         "exercises": [],
-         "legacyFallback": true
+         "exercises": [
+          {
+           "type": "word_bank",
+           "prompt": "ကျေးဇူးတင်ပါတယ်",
+           "options": [],
+           "answer": "Thank you",
+           "tiles": [
+            "Thank you",
+            "Hello",
+            "No problem",
+            "Have you eaten"
+           ],
+           "direction": "my-en",
+           "wordTags": [
+            "ကျေးဇူး",
+            "တင်",
+            "ပါ",
+            "တယ်"
+           ]
+          },
+          {
+           "type": "type_answer",
+           "prompt": "Hello! Thank you!",
+           "options": [],
+           "answer": "",
+           "answers": [
+            "မင်္ဂလာပါ။ ကျေးဇူးတင်ပါတယ်။"
+           ]
+          },
+          {
+           "type": "word_bank",
+           "prompt": "ကျေးဇူးပါ",
+           "options": [],
+           "answer": "Thanks",
+           "direction": "my-en",
+           "tiles": [
+            "No problem",
+            "Thanks",
+            "Thank you",
+            "Hello"
+           ],
+           "wordTags": [
+            "ကျေးဇူးပါ"
+           ]
+          },
+          {
+           "type": "multiple_choice",
+           "prompt": "နေကောင်းပါတယ်။ ကျေးဇူးပါ။",
+           "options": [
+            "I am not well. Bye bye.",
+            "I am well. Thanks.",
+            "Hello, how are you?",
+            "Have you eaten?"
+           ],
+           "answer": "I am well. Thanks.",
+           "direction": "my-en",
+           "wordTags": [
+            "နေကောင်းပါတယ်",
+            "ကျေးဇူးပါ"
+           ]
+          },
+          {
+           "type": "match",
+           "prompt": "Match the words",
+           "options": [],
+           "answer": "",
+           "pairs": [
+            [
+             "ကျေးဇူးတင်ပါတယ်",
+             "Thank you"
+            ],
+            [
+             "စားပြီးပြီလား",
+             "Have you eaten?"
+            ],
+            [
+             "နေကောင်းလား",
+             "How are you?"
+            ],
+            [
+             "ကျေးဇူးပါ",
+             "Thanks"
+            ]
+           ]
+          },
+          {
+           "type": "word_bank",
+           "prompt": "ရပါတယ်",
+           "options": [],
+           "answer": "It's okay",
+           "tiles": [
+            "It's",
+            "okay",
+            "Thank you",
+            "No problem",
+            "No need"
+           ],
+           "direction": "my-en",
+           "wordTags": [
+            "ရ",
+            "ပါ",
+            "တယ်"
+           ]
+          },
+          {
+           "type": "word_bank",
+           "prompt": "မလိုပါဘူး",
+           "options": [],
+           "answer": "No problem",
+           "direction": "my-en",
+           "tiles": [
+            "No need",
+            "Thank you",
+            "No problem",
+            "It's okay"
+           ],
+           "wordTags": []
+          },
+          {
+           "type": "match",
+           "prompt": "Match the words",
+           "options": [],
+           "answer": "",
+           "pairs": [
+            [
+             "မင်္ဂလာပါ",
+             "Hello"
+            ],
+            [
+             "ကျေးဇူးတင်ပါတယ်",
+             "Thank you"
+            ],
+            [
+             "မလိုပါဘူး",
+             "No need"
+            ],
+            [
+             "ရပါတယ်",
+             "It's okay"
+            ]
+           ]
+          },
+          {
+           "type": "type_answer",
+           "prompt": "Thank you! - It's okay.",
+           "options": [],
+           "answer": "",
+           "answers": [
+            "ကျေးဇူးတင်ပါတယ်။ ရပါတယ်။"
+           ]
+          },
+          {
+           "type": "multiple_choice",
+           "prompt": "ရပါတယ်။ မလိုပါဘူး။",
+           "options": [
+            "It's okay, no need.",
+            "Thank you.",
+            "Hello, how are you?",
+            "No problem"
+           ],
+           "answer": "It's okay, no need.",
+           "direction": "my-en"
+          },
+          {
+           "type": "word_bank",
+           "prompt": "အရမ်း",
+           "options": [],
+           "answer": "So much",
+           "tiles": [
+            "A lot",
+            "A little",
+            "So much"
+           ],
+           "direction": "my-en"
+          },
+          {
+           "type": "word_bank",
+           "prompt": "အများကြီး",
+           "options": [],
+           "answer": "A lot",
+           "direction": "my-en",
+           "tiles": [
+            "Very much",
+            "A lot",
+            "A little",
+            "It's okay"
+           ]
+          },
+          {
+           "type": "word_bank",
+           "prompt": "Thank you a lot",
+           "options": [],
+           "answer": "ကျေးဇူး အများကြီး တင်ပါတယ်",
+           "tiles": [
+            "ကျေးဇူး",
+            "အများကြီး",
+            "တင်ပါတယ်",
+            "မင်္ဂလာပါ",
+            "နေကောင်းလား"
+           ]
+          },
+          {
+           "type": "word_bank",
+           "prompt": "Thank you very much",
+           "options": [],
+           "answer": "ကျေးဇူး အရမ်း တင်ပါတယ်",
+           "tiles": [
+            "ကျေးဇူး",
+            "အရမ်း",
+            "တင်ပါတယ်",
+            "နေကောင်း",
+            "ပါတယ်",
+            "မင်္ဂလာပါ"
+           ]
+          }
+         ]
         }
        ]
       }
