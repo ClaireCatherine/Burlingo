@@ -12,6 +12,7 @@
   "reviewListening": true,
   "reviewMatch": true,
   "reviewMixed": true,
+  "reviewFlashcards": true,
   "heartMinutes": 30,
   "sections": 3,
   "aboutText": "I hope you're enjoying your time learning with Burlingo!",
@@ -441,7 +442,7 @@
    "type": "word",
    "text": "နေကောင်းလား",
    "gloss": "How are you?",
-   "audio": "",
+   "audio": "audio/standard-recording-258.mp3",
    "roman": "nei kaun: la:",
    "mlish": "nay kaung lar",
    "ipa": "/nè káʊɰ̃ lá/",
@@ -452,11 +453,11 @@
    "type": "word",
    "text": "စားပြီးပြီလား",
    "gloss": "Have you eaten?",
-   "audio": "",
-   "roman": "sa: pji: bji la:",
+   "audio": "audio/standard-recording-261.mp3",
+   "roman": "sa: pji: pji la:",
    "mlish": "sar pp lar",
-   "ipa": "/sá pjí bjì lá/",
-   "akari": "sá pyí byi lá"
+   "ipa": "/sá pjí pjì lá/",
+   "akari": "sá pyí pyi lá"
   },
   {
    "id": "gxuct4",
@@ -571,7 +572,7 @@
       },
       {
        "type": "multiple_choice",
-       "prompt": "How to say “ I'm well ”",
+       "prompt": "I am well",
        "options": [
         "နေကောင်းလား",
         "နေကောင်းပါတယ်",
@@ -1270,7 +1271,7 @@
           },
           {
            "type": "multiple_choice",
-           "prompt": "How to say “ I'm well ”",
+           "prompt": "I am well",
            "options": [
             "နေကောင်းလား",
             "နေကောင်းပါတယ်",
