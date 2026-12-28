@@ -771,6 +771,26 @@
        "section": 1
       },
       {
+       "type": "note",
+       "prompt": "",
+       "options": [],
+       "answer": "",
+       "tips": [
+        {
+         "type": "text",
+         "size": "normal",
+         "text": "Greetings in Burmese",
+         "bold": true
+        },
+        {
+         "type": "text",
+         "size": "normal",
+         "text": "In Myanmar, we don't say [fc-red]good morning, good evening, good night etc.,[/fc-red] It is just not the way we communicate each other.\n\nWe [y]don't[/y] also use [y]မင်္ဂလာပါ[/y] to [y]each other[/y]. We use it only to our school teachers, foreigners and someone like our boss or president.\n\nWe greet each other by asking [fc-blue]if they're doing well or if they have eaten (rice)[/fc-blue]. [y]Rice[/y] is [y]the main diet[/y] for people in Myanmar.\n\nIn modern society, we would use[y] those English words[/y] to say to each other instead. It feels more natural to us than saying\n\nမင်္ဂလာမနက်ခင်းပါ - Auspicious morning!\nမင်္ဂလာနေ့လည်ခင်းပါ - Auspicious Evening!\nမင်္ဂလာညခင်းပါ - Auspicious Night!\n\nWe also [y]do not greet to strangers[/y]. It is not considered “ [y]rude[/y] ” because[y] this custom doesn't exist[/y] here. We'd rather ask what we intended to instead of small talk. \n\nIf I go to stores, yes I do not greet to cashiers. I only say how much and done. \n\nIf I got lost and find someone and want to ask where to go to my destination, I would just call them brother / sister / uncle / aunt and then ask them the question right away. And then thank them for it.\n\n"
+        }
+       ],
+       "section": 1
+      },
+      {
        "type": "word_bank",
        "prompt": "စားပြီးပြီလား",
        "options": [],
@@ -1514,6 +1534,25 @@
             "နေကောင်း",
             "လား",
             "ဒီလိုပါပဲ"
+           ]
+          },
+          {
+           "type": "note",
+           "prompt": "",
+           "options": [],
+           "answer": "",
+           "tips": [
+            {
+             "type": "text",
+             "size": "normal",
+             "text": "Greetings in Burmese",
+             "bold": true
+            },
+            {
+             "type": "text",
+             "size": "normal",
+             "text": "In Myanmar, we don't say [fc-red]good morning, good evening, good night etc.,[/fc-red] It is just not the way we communicate each other.\n\nWe [y]don't[/y] also use [y]မင်္ဂလာပါ[/y] to [y]each other[/y]. We use it only to our school teachers, foreigners and someone like our boss or president.\n\nWe greet each other by asking [fc-blue]if they're doing well or if they have eaten (rice)[/fc-blue]. [y]Rice[/y] is [y]the main diet[/y] for people in Myanmar.\n\nIn modern society, we would use[y] those English words[/y] to say to each other instead. It feels more natural to us than saying\n\nမင်္ဂလာမနက်ခင်းပါ - Auspicious morning!\nမင်္ဂလာနေ့လည်ခင်းပါ - Auspicious Evening!\nမင်္ဂလာညခင်းပါ - Auspicious Night!\n\nWe also [y]do not greet to strangers[/y]. It is not considered “ [y]rude[/y] ” because[y] this custom doesn't exist[/y] here. We'd rather ask what we intended to instead of small talk. \n\nIf I go to stores, yes I do not greet to cashiers. I only say how much and done. \n\nIf I got lost and find someone and want to ask where to go to my destination, I would just call them brother / sister / uncle / aunt and then ask them the question right away. And then thank them for it.\n\n"
+            }
            ]
           }
          ]
