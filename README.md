@@ -27,6 +27,10 @@ or type an answer. For **Match Burmese audio to English**, enter at least two
 distinct `Burmese = English` pairs and audio for each pair. Audio can instead
 come from an exact matching Word Bank entry. Neither exercise displays its
 Burmese audio text before the learner answers.
+Choose **Grammar or cultural note** as an exercise and move it between
+questions. Add text, tables, or examples under **Note content**. Learners tap
+Continue without being graded, and the same notes appear automatically in
+the unit's Tips in exercise order after any existing Tips.
 An optional end-of-lesson dialogue appears after the learner completes every
 section, before the final section completion screen. Learners can continue one
 line at a time, tap Burmese lines to play their audio, or skip the dialogue.
@@ -68,6 +72,8 @@ The formatting buttons remain available. Basic HTML formatting tags such as
 `<b>`, `<i>`, `<u>`, `<mark>`, `<h1>`, and `<br>` are also supported without
 attributes; other HTML is displayed as text. Select words and tap a colored
 square to highlight their background.
+Select text and use the colored **A** buttons to change its letter color,
+including in table cells.
 
 Older lesson data is grouped into one lesson per unit when opened in the editor.
 Its three existing sections and learner progress are preserved. Previously empty

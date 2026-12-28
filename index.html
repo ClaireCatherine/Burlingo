@@ -125,6 +125,10 @@ mark.bl{background:#bfe4ff}
 mark.p{background:#ffd0e6}
 mark.rh{background:#ffb9b9}
 .r{color:#ea2b2b}
+.fc-red{color:#b00020}.fc-blue{color:#0056b3}.fc-green{color:#176b2c}.fc-purple{color:#7025a3}
+:root[data-theme=dark] .fc-red{color:#ff9b9b}:root[data-theme=dark] .fc-blue{color:#91caff}:root[data-theme=dark] .fc-green{color:#9fe0a8}:root[data-theme=dark] .fc-purple{color:#dcadff}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .fc-red{color:#ff9b9b}:root:not([data-theme]) .fc-blue{color:#91caff}:root:not([data-theme]) .fc-green{color:#9fe0a8}:root:not([data-theme]) .fc-purple{color:#dcadff}}
+.lesson-note{margin:18px auto;overflow-wrap:anywhere}
 .tips .ital{font-style:italic}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .chips button{padding:4px 12px;font-size:14px}
@@ -527,6 +531,12 @@ function next(){
   X=L.q[0];pick=[];answerMode='type';typingDraft='';typingTiles=[];listenMode='choice';listenDraft='';
   progress();
   const q=$('#q');q.className='';q.inert=false;
+  if(X.type==='note'){
+    q.innerHTML=noteHTML(X);
+    $('#run').scrollTop=0;
+    foot('','','Continue',()=>{L.q.shift();next()});
+    return;
+  }
   const t=mm(X.prompt),sound=L.script||['listening','audio_match'].includes(X.type)?'':X.audio||clipFor(t,X),txt=L.script?esc:ruby;
   let h=X.type==='picture_answer'
     ?`<h2>${esc(X.prompt||'Type the word for this picture')}</h2><div class="type-picture">${icon(X.img||'🖼️')}</div>`
@@ -795,7 +805,7 @@ async function jump(i,locked){
     (locked?'Unlock it now (earlier lessons are marked skipped), or pass a test to complete it.':'Pass a short test to complete this unit.')+` Mistakes allowed in the test: ${S.testOutMistakes}.`,
     locked?['Unlock unit','Test out']:['Test out']);
   if(c==='Unlock unit'){skipBefore(+i);render()}
-  if(c==='Test out')start(shuffle(u.lessons.flatMap(l=>l.exercises)).slice(0,S.testOutQuestions),{test:+i});
+  if(c==='Test out')start(shuffle(u.lessons.flatMap(l=>l.exercises).filter(x=>x.type!=='note')).slice(0,S.testOutQuestions),{test:+i});
 }
 const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
@@ -848,11 +858,14 @@ async function reset(){
 }
 
 /* ---------- tips ---------- */
-const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],rh:['<mark class="rh">','</mark>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
+const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],rh:['<mark class="rh">','</mark>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>'],'fc-red':['<span class="fc-red">','</span>'],'fc-blue':['<span class="fc-blue">','</span>'],'fc-green':['<span class="fc-green">','</span>'],'fc-purple':['<span class="fc-purple">','</span>']};
 function block(b){
   if(b.type==='table')return `<div class="tw"><table>${(b.rows||[]).map((r,i)=>{const c=b.header&&!i?'th':'td';return `<tr>${r.map(x=>`<${c}>${rich(x,b.highlight)}</${c}>`).join('')}</tr>`}).join('')}</table></div>`;
   if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">${spk()}</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
   return `<p class="${esc(b.size)}${b.bold?' bold':''}${b.italic?' ital':''}${b.box?' callout':''}">${rich(b.text??'',b.highlight)}</p>`;
+}
+function noteHTML(note){
+  return `<section class="tips lesson-note"><h2>${esc(note.prompt||'Grammar or cultural note')}</h2>${(note.tips||[]).map(block).join('')}</section>`;
 }
 function dialogueHTML(l,index){
   const dlg=l?.dialogue,lines=Array.isArray(dlg?.lines)?dlg.lines:[];
@@ -877,7 +890,9 @@ function showDialogue(l,done){
 function showTips(l){
   const sh=$('#sheet');
   const tips=Array.isArray(l.tips)?l.tips:[];
-  sh.innerHTML=`<div id="card" class="tips"><button class="x" data-shut aria-label="Close">✕</button><h2>Tips: ${esc(l.title)}</h2>${tips.length?tips.map(block).join(''):'<p>Sorry, tips haven’t been added yet.</p>'}<button class="go" data-shut>Got it</button></div>`;
+  const sections=unitSections(l),exercises=sections?.length?sections.flatMap(s=>s.exercises?.length?s.exercises:s.legacyFallback?l.exercises||[]:[]):l.exercises||[];
+  const notes=[...new Set(exercises)].filter(x=>x.type==='note');
+  sh.innerHTML=`<div id="card" class="tips"><button class="x" data-shut aria-label="Close">✕</button><h2>Tips: ${esc(l.title)}</h2>${tips.map(block).join('')}${notes.map(noteHTML).join('')}${tips.length||notes.length?'':'<p>Sorry, tips haven’t been added yet.</p>'}<button class="go" data-shut>Got it</button></div>`;
   sh.hidden=false;sh.scrollTop=0;
 }
 
@@ -922,7 +937,7 @@ function review(){
   const own=ls.flatMap(l=>{
     const sections=unitSections(l);
     return (sections?.length?sections.flatMap(s=>s.exercises?.length?s.exercises:s.legacyFallback?l.exercises||[]:[]):l.exercises||[]).map(x=>({...x,lid:l.id}));
-  });
+  }).filter(x=>x.type!=='note');
   const pickBy={
     reviewWordBank:own.filter(x=>x.type==='word_bank'),
     reviewListening:own.filter(x=>x.listen||x.audio||x.type==='listening'||x.type==='audio_match'),
@@ -1069,7 +1084,7 @@ document.onclick=e=>{
     if(d.act==='start')startLesson(l);
     else if(d.act==='review'){
       if(!P.done[l.id])return toast('Complete this lesson to unlock Revision.');
-      start(shuffle(l.exercises),{id:l.id,review:true});
+      start(shuffle(l.exercises.filter(x=>x.type!=='note')),{id:l.id,review:true});
     }
     else if(d.act==='tips')showTips(l);
     else skipLesson(l);

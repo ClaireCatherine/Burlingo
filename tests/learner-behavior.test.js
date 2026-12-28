@@ -109,6 +109,60 @@ test('review styles do not silently fall back to unrelated exercises', () => {
   assert.deepEqual(messages, ['No word-bank recall exercises in the selected lessons.']);
 });
 
+test('lesson notes advance without grading and preserve their position', () => {
+  const next = extract('next', '\nfunction check(');
+  const note = { type: 'note', prompt: 'Grammar', tips: [{ type: 'text', text: 'Example' }] };
+  const q = { innerHTML: '', className: '', inert: true }, run = { scrollTop: 10 };
+  let continued, finished = 0;
+  const context = {
+    L: { q: [note], miss: 0 }, P: { hearts: 4 }, S: {},
+    $: selector => selector === '#q' ? q : run,
+    progress() {}, noteHTML: x => `<h2>${x.prompt}</h2>`,
+    foot: (cls, msg, label, fn) => { assert.equal(label, 'Continue'); continued = fn; },
+    finish: () => { finished++; }
+  };
+  vm.runInNewContext(next, context);
+  context.next();
+  assert.match(q.innerHTML, /Grammar/);
+  assert.equal(context.L.q.length, 1);
+  continued();
+  assert.equal(finished, 1);
+  assert.equal(context.L.miss, 0);
+  assert.equal(context.P.hearts, 4);
+});
+
+test('Tips collects notes in section order without changing existing tips', () => {
+  const showTips = extract('showTips', '\n\n/* ---------- revision');
+  const sheet = { innerHTML: '', hidden: true };
+  const first = { type: 'note', prompt: 'First' }, second = { type: 'note', prompt: 'Second' };
+  const lesson = { title: 'Unit', tips: [{ text: 'Existing' }], exercises: [first] };
+  const context = {
+    $: () => sheet, esc: String, block: b => b.text,
+    noteHTML: n => n.prompt,
+    unitSections: () => [{ exercises: [first, { type: 'match' }] }, { exercises: [second] }, { exercises: [], legacyFallback: true }]
+  };
+  vm.runInNewContext(showTips, context);
+  context.showTips(lesson);
+  assert.match(sheet.innerHTML, /ExistingFirstSecond/);
+  assert.equal((sheet.innerHTML.match(/First/g) || []).length, 1);
+  assert.equal(sheet.hidden, false);
+  assert.equal(lesson.tips.length, 1);
+});
+
+test('mixed revision excludes ungraded notes', () => {
+  const review = script.slice(script.indexOf('function review()'), script.indexOf('\nfunction startFlashcards('));
+  const context = {
+    completedLessons: () => [{ id: 'one', exercises: [{ type: 'note' }, { type: 'multiple_choice' }] }],
+    unitSections: () => null, sel: new Set(['one']), style: 'reviewMixed',
+    shuffle: x => x, S: { reviewQuestions: 10 }, start: q => { context.questions = q; },
+    toast: msg => assert.fail(msg)
+  };
+  vm.runInNewContext(review, context);
+  context.review();
+  assert.equal(context.questions.length, 1);
+  assert.equal(context.questions[0].type, 'multiple_choice');
+});
+
 test('listening grades both a selected English choice and a typed alternative', () => {
   const check = extract('check', '\nfunction grade(');
   const results = [];
@@ -216,6 +270,10 @@ test('editor validates listening and audio-matching recordings and English answe
   context.D.mediaBank[1].audio = '';
   assert.match(context.problem(), /audio/);
   section.exercises[0].tileAudio = { 'စား': 'audio/custom.mp3' };
+  assert.equal(context.problem(), undefined);
+  section.exercises = [{ type: 'note', tips: [] }];
+  assert.match(context.problem(), /note content/);
+  section.exercises[0].tips = [{ type: 'table', rows: [['', ''], ['ရေ', 'water']] }];
   assert.equal(context.problem(), undefined);
 });
 

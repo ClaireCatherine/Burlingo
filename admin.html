@@ -82,6 +82,8 @@ mark.bl{background:#bfe4ff}
 mark.p{background:#ffd0e6}
 mark.rh{background:#ffb9b9}
 .r{color:#ea2b2b}
+.fc-red{color:#b00020}.fc-blue{color:#0056b3}.fc-green{color:#176b2c}.fc-purple{color:#7025a3}
+:root[data-theme=dark] .fc-red{color:#ff9b9b}:root[data-theme=dark] .fc-blue{color:#91caff}:root[data-theme=dark] .fc-green{color:#9fe0a8}:root[data-theme=dark] .fc-purple{color:#dcadff}
 .tips .ital{font-style:italic}
 rt{display:block;font-size:.58em;font-weight:700;line-height:1.25;margin-bottom:3px;color:#8a9aa5}
 .bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0;background:var(--bar)}
@@ -196,8 +198,8 @@ const NEW={
 const CHILD={script:'letters'};
 const NOUN={units:'skill',lessons:'unit',courseLessons:'lesson',sections:'section',exercises:'exercise',script:'letter group',letters:'letter',media:'entry'};
 const SOUND=['audio','answerAudio'];
-const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image (4 pictures)',listening:'Listen to Burmese, answer in English',audio_match:'Match Burmese audio to English'};
-const TYPES={multiple_choice:['type','prompt','options','answer',...SOUND],word_bank:['type','prompt','tiles','answer',...SOUND],type_answer:['type','prompt','answers','hint',...SOUND],picture_answer:['type','prompt','img','answers','hint',...SOUND],match:['type','prompt','pairs'],picture:['type','prompt','options','answer'],listening:['type','prompt','listenText','audio','options','answers'],audio_match:['type','prompt','pairs']};
+const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image (4 pictures)',listening:'Listen to Burmese, answer in English',audio_match:'Match Burmese audio to English',note:'Grammar or cultural note'};
+const TYPES={multiple_choice:['type','prompt','options','answer',...SOUND],word_bank:['type','prompt','tiles','answer',...SOUND],type_answer:['type','prompt','answers','hint',...SOUND],picture_answer:['type','prompt','img','answers','hint',...SOUND],match:['type','prompt','pairs'],picture:['type','prompt','options','answer'],listening:['type','prompt','listenText','audio','options','answers'],audio_match:['type','prompt','pairs'],note:['type','prompt']};
 const TRANSLATION_TYPES=['multiple_choice','word_bank','type_answer','picture'];
 const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','roman','ipa','mlish','akari','examples','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
 const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',examples:'Examples (Burmese and English)',text:'Burmese text (spaces between words)',listenText:'Burmese words spoken in the recording',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
@@ -285,6 +287,7 @@ function items(arr,kind){
     if(kind==='exercises'&&o.type==='picture'&&o.direction!=='my-en')h+=`<div class="picture-meanings"><h3>Meaning for each option</h3><p>Enter an English meaning, or leave it blank to use the matching Word Bank meaning.</p><div>${pictureMeaningRows(o,n)}</div></div>`;
     if(kind==='exercises'&&o.type==='listening')h+='<p>Use an instruction for the prompt, not the Burmese answer. Enter English options and accepted English answers; at least one option must match an accepted answer. Audio can come from the matching Word Bank entry.</p>';
     if(kind==='exercises'&&o.type==='audio_match')h+=`<div class="match-audio"><h3>Audio for each Burmese pair</h3><p>Record or upload each clip, or use matching Word Bank audio.</p><div>${matchAudioRows(o,n)}</div></div>`;
+    if(kind==='exercises'&&o.type==='note')h+=tipsUI(o,n,true);
     if(kind==='exercises'&&o.type==='picture')h+=`<details class="pictures"><summary><span>Pictures for choices</span></summary><p>Add an emoji or upload an image for each choice. If blank, the matching Word Bank image is used.</p><div>${pictureRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
@@ -379,7 +382,7 @@ function setEditorItemsOpen(open){
 
 /* ---------- tips builder, end-of-lesson dialogue, readings ---------- */
 const P={prefs:{}},ruby=esc;
-const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],rh:['<mark class="rh">','</mark>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>']};
+const TAGS={b:['<b>','</b>'],i:['<i>','</i>'],u:['<u>','</u>'],r:['<span class="r">','</span>'],rh:['<mark class="rh">','</mark>'],y:['<mark>','</mark>'],g:['<mark class="g">','</mark>'],bl:['<mark class="bl">','</mark>'],p:['<mark class="p">','</mark>'],'fc-red':['<span class="fc-red">','</span>'],'fc-blue':['<span class="fc-blue">','</span>'],'fc-green':['<span class="fc-green">','</span>'],'fc-purple':['<span class="fc-purple">','</span>']};
 function block(b){
   if(b.type==='table')return `<div class="tw"><table>${(b.rows||[]).map((r,i)=>{const c=b.header&&!i?'th':'td';return `<tr>${r.map(x=>`<${c}>${rich(x,b.highlight)}</${c}>`).join('')}</tr>`}).join('')}</table></div>`;
   if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">🔊</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
@@ -387,8 +390,8 @@ function block(b){
 }
 const tipsOpen=new WeakSet(),dlgOpen=new WeakSet(),readsOpen=new WeakSet();
 const TIP_NEW={text:()=>({type:'text',size:'normal',text:''}),table:()=>({type:'table',header:true,rows:[['',''],['','']]}),example:()=>({type:'example',my:'',roman:'',meaning:'',audio:''})};
-const MARKS=[['b','<b>B</b>'],['i','<i>I</i>'],['u','<u>U</u>'],['rh','🟥'],['y','🟨'],['g','🟩'],['bl','🟦'],['p','🟪']];
-const MARK_NAMES={b:'bold',i:'italic',u:'underline',rh:'red highlight',y:'yellow highlight',g:'green highlight',bl:'blue highlight',p:'purple highlight'};
+const MARKS=[['b','<b>B</b>'],['i','<i>I</i>'],['u','<u>U</u>'],['fc-red','<span class="fc-red">A</span>'],['fc-blue','<span class="fc-blue">A</span>'],['fc-green','<span class="fc-green">A</span>'],['fc-purple','<span class="fc-purple">A</span>'],['rh','🟥'],['y','🟨'],['g','🟩'],['bl','🟦'],['p','🟪']];
+const MARK_NAMES={b:'bold',i:'italic',u:'underline','fc-red':'red text','fc-blue':'blue text','fc-green':'green text','fc-purple':'purple text',rh:'red highlight',y:'yellow highlight',g:'green highlight',bl:'blue highlight',p:'purple highlight'};
 function tipField(b,n,k){
   const at=f=>`data-tn="${n}" data-bk="${k}" data-tf="${f}"`;
   const chk=(f,label)=>`<label><input type="checkbox" ${at(f)}${b[f]?' checked':''}>${label}</label>`;
@@ -399,14 +402,15 @@ function tipField(b,n,k){
   else h+=[['my','Burmese'],['roman','Transliteration'],['ipa','IPA'],['mlish','Myanglish'],['akari','Akari’s Romanization'],['meaning','Meaning']].map(([f,label])=>`<input type="text" ${at(f)} value="${esc(b[f])}" placeholder="${label}">`).join('')+audioUI('Audio',at('audio'),b.audio);
   return h+'</div>';
 }
-function tipsUI(l,n){
+function tipsUI(l,n,note=false){
   const list=Array.isArray(l.tips)?l.tips:[];
-  return `<details data-tp="${n}"${tipsOpen.has(l)?' open':''}><summary><span>📝 Tips (${list.length})</span></summary>
+  return `<details data-tp="${n}"${note||tipsOpen.has(l)?' open':''}><summary><span>${note?'Note content':'📝 Tips'} (${list.length})</span></summary>
+${note?'<p>This note appears here in the lesson and is automatically collected in Tips.</p>':''}
 <details><summary><span>Formatting shortcuts</span></summary>
 <p>**bold**, *italic* or _italic_, __underline__, ~~strikethrough~~, ||spoiler||. Combine styles, such as ***bold italic***. Add \\ before a symbol to show it literally.</p>
 <p>Start a line with #, ## or ### and a space for headings, or -# and a space for smaller text. Basic HTML formatting tags without attributes also work. To highlight words, select them and tap a colored square.</p></details>
 <div class="bar">${MARKS.map(([k,label])=>`<button type="button" data-mk="${k}" aria-label="Apply ${MARK_NAMES[k]}" title="${MARK_NAMES[k]}">${label}</button>`).join('')}</div>
-<small>Select words, then tap a colored square to highlight their background.</small>
+<small>Select words, then tap a colored A for text color or a square for highlighting.</small>
 ${list.map((b,k)=>tipField(b,n,k)).join('')}
 <div class="au">${Object.keys(TIP_NEW).map(kind=>`<button data-a="tadd" data-n="${n}" data-bk="${kind}">+ ${kind}</button>`).join('')}</div>
 <p>Preview</p><div class="tips pv">${list.map(block).join('')}</div></details>`;
@@ -464,7 +468,7 @@ function mark(k){
   const f=lastBox;
   if(!f?.isConnected)return toast('Tap inside an example or tip text box first.','bad');
   const a=f.selectionStart,z=f.selectionEnd;
-  if(a===z&&['rh','y','g','bl','p'].includes(k))return toast('Select the words you want to highlight first.','bad');
+  if(a===z&&(['rh','y','g','bl','p'].includes(k)||k.startsWith('fc-')))return toast('Select the words you want to color first.','bad');
   f.setRangeText(`[${k}]${f.value.slice(a,z)}[/${k}]`,a,z);
   f.focus();f.setSelectionRange(a+k.length+2,z+k.length+2);
   f.dispatchEvent(new Event('input',{bubbles:true}));
@@ -870,7 +874,8 @@ function problem(){
         if(!section.exercises.length&&!section.legacyFallback)return `Skill ${i+1}, unit ${j+1}, lesson ${g+1}, section ${s+1}: add an exercise.`;
         for(const [k,x] of section.exercises.entries()){
     const at=`Skill ${i+1}, unit ${j+1}, lesson ${g+1}, section ${s+1}, exercise ${k+1}: `;
-    if(!x.prompt&&!['match','listening','audio_match'].includes(x.type))return at+'add a prompt.';
+    if(!x.prompt&&!['match','listening','audio_match','note'].includes(x.type))return at+'add a prompt.';
+    if(x.type==='note'&&!(x.tips||[]).some(b=>b.type==='table'?b.rows?.some(r=>r.some(c=>String(c).trim())):b.type==='example'?String(b.my||b.meaning||'').trim():String(b.text||'').trim()))return at+'add note content.';
     if(x.type==='match'&&!(x.pairs?.length>1))return at+'add at least 2 pairs.';
     if(x.type==='listening'){
       if(!x.listenText||!/[\u1000-\u109F]/.test(x.listenText))return at+'add the Burmese words spoken in the recording.';
