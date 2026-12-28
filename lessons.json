@@ -617,6 +617,61 @@
        "section": 1
       },
       {
+       "type": "note",
+       "prompt": "",
+       "options": [],
+       "answer": "",
+       "tips": [
+        {
+         "type": "text",
+         "size": "big",
+         "text": "Grammar Tips"
+        },
+        {
+         "type": "text",
+         "size": "normal",
+         "text": "Burmese has a lot of verb endings. In this unit, you will see [fc-green]တယ် ၊ လား ၊ လဲ ၊ ဘူး [/fc-green]a lot."
+        },
+        {
+         "type": "table",
+         "header": true,
+         "rows": [
+          [
+           "Ending",
+           "Explanation ",
+           "Example"
+          ],
+          [
+           "တယ်",
+           "present or past sentence ending",
+           "စားတယ် - I eat or I ate"
+          ],
+          [
+           "မ + verb + ဘူး",
+           "negative sentence ending",
+           "မစားဘူး - I don't eat or I won't eat"
+          ],
+          [
+           "လား",
+           "question ending without interrogative words",
+           "စားလား - do you / he / she it eat? or did you / he / she it eat?"
+          ],
+          [
+           "လဲ",
+           "question ending with interrogative words",
+           "ဘာစားလဲ - what do you / he / she / it eat? or what did you / he / she / it eat?"
+          ]
+         ]
+        },
+        {
+         "type": "text",
+         "size": "normal",
+         "text": "Interrogative[fc-blue] words are what, why, where, who, how, which etc., [/fc-blue]\n\nBurmese uses a [fc-blue]Subject-Object-Verb[/fc-blue] order but it is not strict like English because we use particles to identify what is what.\n\nEnglish : I love you\nBurmese : ငါ နင့်ကို ချစ်တယ် \n\nBecause ကို is used for objects so we can also say နင့်ကို ငါ ချစ်တယ်"
+        }
+       ],
+       "section": 1
+      },
+      {
        "type": "multiple_choice",
        "prompt": "How are you? - I'm not well",
        "options": [
@@ -1312,6 +1367,60 @@
             "တာ့တာ": "audio/standard-recording-264.mp3",
             "နေမကောင်းဘူး": "audio/standard-recording-275.mp3"
            }
+          },
+          {
+           "type": "note",
+           "prompt": "",
+           "options": [],
+           "answer": "",
+           "tips": [
+            {
+             "type": "text",
+             "size": "big",
+             "text": "Grammar Tips"
+            },
+            {
+             "type": "text",
+             "size": "normal",
+             "text": "Burmese has a lot of verb endings. In this unit, you will see [fc-green]တယ် ၊ လား ၊ လဲ ၊ ဘူး [/fc-green]a lot."
+            },
+            {
+             "type": "table",
+             "header": true,
+             "rows": [
+              [
+               "Ending",
+               "Explanation ",
+               "Example"
+              ],
+              [
+               "တယ်",
+               "present or past sentence ending",
+               "စားတယ် - I eat or I ate"
+              ],
+              [
+               "မ + verb + ဘူး",
+               "negative sentence ending",
+               "မစားဘူး - I don't eat or I won't eat"
+              ],
+              [
+               "လား",
+               "question ending without interrogative words",
+               "စားလား - do you / he / she it eat? or did you / he / she it eat?"
+              ],
+              [
+               "လဲ",
+               "question ending with interrogative words",
+               "ဘာစားလဲ - what do you / he / she / it eat? or what did you / he / she / it eat?"
+              ]
+             ]
+            },
+            {
+             "type": "text",
+             "size": "normal",
+             "text": "Interrogative[fc-blue] words are what, why, where, who, how, which etc., [/fc-blue]\n\nBurmese uses a [fc-blue]Subject-Object-Verb[/fc-blue] order but it is not strict like English because we use particles to identify what is what.\n\nEnglish : I love you\nBurmese : ငါ နင့်ကို ချစ်တယ် \n\nBecause ကို is used for objects so we can also say နင့်ကို ငါ ချစ်တယ်"
+            }
+           ]
           },
           {
            "type": "multiple_choice",
