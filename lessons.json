@@ -1129,9 +1129,73 @@
       }
      ],
      "dialogue": {
-      "title": "",
-      "intro": "",
-      "lines": []
+      "title": "At the bazaar",
+      "intro": "Ko Shwe Yone & U Ba Kyaung are friends and today, they met each other at the bazaar. And they had a little conversation.",
+      "lines": [
+       {
+        "speaker": "Ko Shwe Yone",
+        "my": "မင်္ဂလာပါ၊ ဦးဘကြောင်။",
+        "roman": "",
+        "meaning": "Hello, U Ba Kyaung.",
+        "audio": ""
+       },
+       {
+        "speaker": "U Ba Kyaung",
+        "my": "မင်္ဂလာပါ၊ ကိုရွှေယုန်။ နေကောင်းလား။",
+        "roman": "",
+        "meaning": "Hello, Ko Shwe Yone. How are you?",
+        "audio": ""
+       },
+       {
+        "speaker": "Ko Shwe Yone",
+        "my": "နေကောင်းပါတယ်။ ဘဘရော နေကောင်းလား။",
+        "roman": "",
+        "meaning": "I'm well, and you? How are you?",
+        "audio": ""
+       },
+       {
+        "speaker": "U Ba Kyaung",
+        "my": "ဒီလိုပါပဲ။ မင်း ထမင်းစားပြီးပြီလား။",
+        "roman": "",
+        "meaning": "So so, have you eaten?",
+        "audio": ""
+       },
+       {
+        "speaker": "Ko Shwe Yone",
+        "my": "စားပြီးပါပြီ။ ကျေးဇူးပါ။ ဘဘရော",
+        "roman": "",
+        "meaning": "I have eaten. Thanks. And you?",
+        "audio": ""
+       },
+       {
+        "speaker": "U Ba Kyaung",
+        "my": "မစားရသေးဘူး။",
+        "roman": "",
+        "meaning": "I haven't eaten yet",
+        "audio": ""
+       },
+       {
+        "speaker": "Ko Shwe Yone",
+        "my": "အဲ့တာဆို ဒီပန်းသီးကို ဘဘယူထားလိုက်",
+        "roman": "",
+        "meaning": "Well then, take this apple",
+        "audio": ""
+       },
+       {
+        "speaker": "U Ba Kyaung",
+        "my": "ကျေးဇူးတင်ပါတယ်၊ ကိုရွှေယုန်။",
+        "roman": "",
+        "meaning": "Thank you, Ko Shwe Yone.",
+        "audio": ""
+       },
+       {
+        "speaker": "Ko Shwe Yone",
+        "my": "ရပါတယ်။ မလိုပါဘူး။",
+        "roman": " ",
+        "meaning": "It's okay, no need.",
+        "audio": ""
+       }
+      ]
      },
      "lessonGroups": [
       {
