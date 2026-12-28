@@ -196,14 +196,14 @@ const NEW={
 const CHILD={script:'letters'};
 const NOUN={units:'skill',lessons:'unit',courseLessons:'lesson',sections:'section',exercises:'exercise',script:'letter group',letters:'letter',media:'entry'};
 const SOUND=['audio','answerAudio'];
-const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image (4 pictures)'};
-const TYPES={multiple_choice:['type','prompt','options','answer',...SOUND],word_bank:['type','prompt','tiles','answer',...SOUND],type_answer:['type','prompt','answers','hint',...SOUND],picture_answer:['type','prompt','img','answers','hint',...SOUND],match:['type','prompt','pairs'],picture:['type','prompt','options','answer']};
+const TYPE_LABEL={multiple_choice:'Multiple choice',word_bank:'Word bank',type_answer:'Type answer (text)',picture_answer:'Type answer (picture)',match:'Match',picture:'Choose an image (4 pictures)',listening:'Listen to Burmese, answer in English',audio_match:'Match Burmese audio to English'};
+const TYPES={multiple_choice:['type','prompt','options','answer',...SOUND],word_bank:['type','prompt','tiles','answer',...SOUND],type_answer:['type','prompt','answers','hint',...SOUND],picture_answer:['type','prompt','img','answers','hint',...SOUND],match:['type','prompt','pairs'],picture:['type','prompt','options','answer'],listening:['type','prompt','listenText','audio','options','answers'],audio_match:['type','prompt','pairs']};
 const TRANSLATION_TYPES=['multiple_choice','word_bank','type_answer','picture'];
 const FIELDS={units:['title','icon'],lessons:['title','icon'],script:['title'],letters:['char','roman','ipa','mlish','akari','examples','audio'],media:['type','text','roman','ipa','mlish','akari','gloss','img','audio']};
-const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',examples:'Examples (Burmese and English)',text:'Burmese text (spaces between words)',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
+const LABEL={title:'Title',prompt:'Prompt',options:'Options (one per line)',answer:'Correct answer (word bank: spaces between tiles)',tiles:'Word tiles (one per line, blank = words of the answer)',answers:'Accepted answers (one per line)',hint:'Hint (optional)',char:'Letter',ipa:'IPA',roman:'Transliteration',examples:'Examples (Burmese and English)',text:'Burmese text (spaces between words)',listenText:'Burmese words spoken in the recording',gloss:'Meaning',audio:'Audio',answerAudio:'Answer audio (plays after Check)',mlish:'Myanglish',akari:'Akari’s Romanization',section:'Section (1 to 3, blank = automatic)',pairs:'Pairs, one per line: Burmese = meaning',img:'Picture for picture questions'};
 const LISTS=['options','tiles','answers'];
-const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.3'};
-const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
+const DEFAULTS={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,reviewFlashcards:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.3'};
+const RULES={allowSkip:'Learners can skip lessons',allowJump:'Learners can jump to or test out units',maxHearts:'Hearts per day',testOutQuestions:'Questions in a unit test',testOutMistakes:'Mistakes allowed in a unit test',heartMinutes:'Minutes until 1 heart comes back',allowRevision:'Show the Revision tab',reviewQuestions:'Questions in a review',reviewWordBank:'Review style: word-bank recall',reviewListening:'Review style: listening',reviewMatch:'Review style: script and meaning',reviewMixed:'Review style: mixed quiz',reviewFlashcards:'Review style: flashcards',aboutText:'About text',youtubeName:'YouTube button text',youtubeUrl:'YouTube link',discordUrl:'Discord link',version:'Version'};
 const EMOJI='👋 💬 🙏 🍚 🍜 🍵 🥤 🍎 🏠 🚌 🛒 💰 👪 🐘 🐶 🌞 🌙 ⏰ 📚 ✏️ 🔤 🔢 🎵 ❤️'.split(' ');
 const local={};
 let D,sha,refs=[],dirty=false,view='lessons',ticked=new WeakSet(),upTo,recording=null;
@@ -250,6 +250,8 @@ const pictureRows=(o,n)=>[...new Set(o.options||[])].map(option=>
   `<div class="f">Picture for ${esc(option)}<input data-n="${n}" data-k="img" data-picture-option="${esc(option)}" value="${esc(o.pictureImages?.[option]||'')}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`).join('');
 const pictureMeaningRows=(o,n)=>[...new Set(o.options||[])].map(option=>
   `<label>Meaning of ${esc(option)}<input data-n="${n}" data-picture-meaning="${esc(option)}" value="${esc(o.pictureMeanings?.[option]||'')}" placeholder="${esc(D.mediaBank.find(m=>akey(m.text)===akey(option))?.gloss||'English meaning')}"></label>`).join('')||'<p>Add options above to set their meanings.</p>';
+const matchAudioRows=(o,n)=>[...new Set((o.pairs||[]).map(pair=>pair[0]))].map(text=>
+  audioUI(esc(text),`data-n="${n}" data-tile="${esc(text)}"`,o.tileAudio?.[text],D.mediaBank.find(m=>m.audio&&akey(m.text)===akey(text))?.audio)).join('')||'<p>Add Burmese = English pairs above to set their audio.</p>';
 function field(o,n,k,kind){
   const at=`data-n="${n}" data-k="${k}"`,v=o[k]??'';
   if(k==='icon')return iconUI(o,n);
@@ -261,7 +263,7 @@ function field(o,n,k,kind){
   if(k==='pairs')return `<label>${LABEL.pairs}<textarea ${at}>${esc((o.pairs||[]).map(x=>x.join(' = ')).join('\n'))}</textarea></label>`;
   if(k==='img')return `<div class="f">${LABEL.img}<input ${at} value="${esc(v)}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`;
   if(k==='type')return `<label>Type<select ${at}>${(kind==='media'?['word','phrase','sentence']:Object.keys(TYPES)).map(t=>`<option value="${t}"${t===v?' selected':''}>${TYPE_LABEL[t]||t}</option>`).join('')}</select></label>`;
-  if(SOUND.includes(k))return audioUI(kind==='exercises'&&k==='audio'?(o.direction==='my-en'?'Burmese question audio':'Prompt audio'):LABEL[k],at,v);
+  if(SOUND.includes(k))return audioUI(kind==='exercises'&&k==='audio'?(o.direction==='my-en'||o.type==='listening'?'Burmese question audio':'Prompt audio'):LABEL[k],at,v,o.type==='listening'&&k==='audio'?D.mediaBank.find(m=>m.audio&&akey(m.text)===akey(o.listenText||''))?.audio:'');
   return `<label>${LABEL[k]}${LISTS.includes(k)?`<textarea ${at}>${esc([].concat(v).join('\n'))}</textarea>`:`<input ${at} value="${esc(v)}">`}</label>`;
 }
 function items(arr,kind){
@@ -281,6 +283,8 @@ function items(arr,kind){
     if(kind==='exercises'&&o.type==='word_bank'&&o.direction!=='my-en')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
     if(kind==='exercises'&&['multiple_choice','picture'].includes(o.type)&&o.direction!=='my-en')h+=`<div class="option-audio"><h3>Audio for each option</h3><p>Record or upload audio for each Burmese answer. If left blank, matching Word Bank audio is used.</p><div>${optionAudioRows(o,n)}</div></div>`;
     if(kind==='exercises'&&o.type==='picture'&&o.direction!=='my-en')h+=`<div class="picture-meanings"><h3>Meaning for each option</h3><p>Enter an English meaning, or leave it blank to use the matching Word Bank meaning.</p><div>${pictureMeaningRows(o,n)}</div></div>`;
+    if(kind==='exercises'&&o.type==='listening')h+='<p>Use an instruction for the prompt, not the Burmese answer. Enter English options and accepted English answers; at least one option must match an accepted answer. Audio can come from the matching Word Bank entry.</p>';
+    if(kind==='exercises'&&o.type==='audio_match')h+=`<div class="match-audio"><h3>Audio for each Burmese pair</h3><p>Record or upload each clip, or use matching Word Bank audio.</p><div>${matchAudioRows(o,n)}</div></div>`;
     if(kind==='exercises'&&o.type==='picture')h+=`<details class="pictures"><summary><span>Pictures for choices</span></summary><p>Add an emoji or upload an image for each choice. If blank, the matching Word Bank image is used.</p><div>${pictureRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
@@ -524,6 +528,12 @@ ed.oninput=e=>{
         crumb.textContent=t.value||`${['Skill','Unit','Lesson','Section'][depth]} ${number}`;
       }else box.querySelector('summary span').textContent=`${r.i+1}. ${t.value}`;
     }
+    else if(ds.k==='listenText'&&r.o.type==='listening'){
+      const input=t.closest('details').querySelector('[data-k=audio]');
+      input.dataset.bank=D.mediaBank.find(m=>m.audio&&akey(m.text)===akey(r.o.listenText))?.audio||'';
+      input.placeholder=input.dataset.bank?'uses '+input.dataset.bank:'audio/name.mp3';
+    }
+    else if(ds.k==='pairs'&&r.o.type==='audio_match')t.closest('details').querySelector('.match-audio>div').innerHTML=matchAudioRows(r.o,ds.n);
     else if((ds.k==='tiles'||ds.k==='answer')&&r.o.type==='word_bank'&&r.o.direction!=='my-en')t.closest('details').querySelector('.tiles>div').innerHTML=tileRows(r.o,ds.n);
     else if(ds.k==='options'&&r.o.type==='multiple_choice'&&r.o.direction!=='my-en')t.closest('details').querySelector('.option-audio>div').innerHTML=optionAudioRows(r.o,ds.n);
     else if(ds.k==='options'&&r.o.type==='picture'){
@@ -860,8 +870,20 @@ function problem(){
         if(!section.exercises.length&&!section.legacyFallback)return `Skill ${i+1}, unit ${j+1}, lesson ${g+1}, section ${s+1}: add an exercise.`;
         for(const [k,x] of section.exercises.entries()){
     const at=`Skill ${i+1}, unit ${j+1}, lesson ${g+1}, section ${s+1}, exercise ${k+1}: `;
-    if(!x.prompt&&x.type!=='match')return at+'add a prompt.';
+    if(!x.prompt&&!['match','listening','audio_match'].includes(x.type))return at+'add a prompt.';
     if(x.type==='match'&&!(x.pairs?.length>1))return at+'add at least 2 pairs.';
+    if(x.type==='listening'){
+      if(!x.listenText||!/[\u1000-\u109F]/.test(x.listenText))return at+'add the Burmese words spoken in the recording.';
+      if(!x.audio&&!D.mediaBank.some(m=>akey(m.text)===akey(x.listenText)&&m.audio))return at+'record or upload Burmese audio, or add matching Word Bank audio.';
+      if(!x.answers?.length||!(x.options?.length>1)||!x.options.some(o=>x.answers.some(a=>norm(a)===norm(o))))return at+'add at least two English options and accepted answers including a matching option.';
+      if([...x.options,...x.answers].some(s=>/[\u1000-\u109F]/.test(s))||new Set(x.options.map(norm)).size<2)return at+'use distinct English options and English accepted answers.';
+    }
+    if(x.type==='audio_match'){
+      const pairs=x.pairs||[];
+      if(pairs.length<2||pairs.some(p=>!p[0]||!p[1]||!/[\u1000-\u109F]/.test(p[0])||/[\u1000-\u109F]/.test(p[1])))return at+'add at least two Burmese = English pairs.';
+      if(new Set(pairs.map(p=>akey(p[0]))).size!==pairs.length||new Set(pairs.map(p=>norm(p[1]))).size!==pairs.length)return at+'use different Burmese and English entries for each audio pair.';
+      if(pairs.some(p=>!x.tileAudio?.[p[0]]&&!D.mediaBank.some(m=>akey(m.text)===akey(p[0])&&m.audio)))return at+'add audio for every Burmese pair or its matching Word Bank entry.';
+    }
     if(['multiple_choice','picture'].includes(x.type)&&!(x.options?.length>1&&x.options.includes(x.answer)))return at+'needs 2 or more options, and the correct answer must match one exactly.';
     if(['type_answer','picture_answer'].includes(x.type)&&!x.answers?.length)return at+'add an accepted answer.';
     if(x.type==='picture_answer'&&!x.img)return at+'upload or enter an image for the picture-answer question.';

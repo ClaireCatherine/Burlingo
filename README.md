@@ -11,6 +11,8 @@ another device. Restoring replaces the current device's progress.
 Revision lets learners choose a practice style and select completed lessons
 individually, by unit, or with the quick-select buttons. Lessons completed by
 test-out also qualify. Review mistakes do not cost hearts.
+Revision flashcards use all Burmese Word Bank entries with meanings, regardless
+of lesson completion. Tap **Show meaning**, then **Next** to continue.
 Skipping an individual question does not complete its section; finish every
 question to record section progress.
 The lesson close button asks for confirmation before ending an active session.
@@ -19,6 +21,12 @@ In the editor, Lessons is organized as **Skill → Unit → Lesson → Section �
 Open an item to edit it, use the breadcrumbs or browser Back to return, and add
 as many sections to a lesson as needed. Word Bank, Script and Rules each have
 their own editor view.
+For **Listen to Burmese, answer in English**, enter the Burmese audio text, a
+recording, English choices, and accepted English answers. Learners can choose
+or type an answer. For **Match Burmese audio to English**, enter at least two
+distinct `Burmese = English` pairs and audio for each pair. Audio can instead
+come from an exact matching Word Bank entry. Neither exercise displays its
+Burmese audio text before the learner answers.
 An optional end-of-lesson dialogue appears after the learner completes every
 section, before the final section completion screen. Learners can continue one
 line at a time, tap Burmese lines to play their audio, or skip the dialogue.

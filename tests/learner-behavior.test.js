@@ -95,6 +95,7 @@ test('review styles do not silently fall back to unrelated exercises', () => {
       id: 'lesson-1',
       exercises: [{ type: 'multiple_choice', answer: 'hello' }]
     }],
+    unitSections: () => null,
     sel: new Set(['lesson-1']),
     style: 'reviewWordBank',
     STYLES: { reviewWordBank: 'Word-bank recall' },
@@ -106,6 +107,116 @@ test('review styles do not silently fall back to unrelated exercises', () => {
   vm.runInNewContext(review, context);
   vm.runInNewContext('review()', context);
   assert.deepEqual(messages, ['No word-bank recall exercises in the selected lessons.']);
+});
+
+test('listening grades both a selected English choice and a typed alternative', () => {
+  const check = extract('check', '\nfunction grade(');
+  const results = [];
+  const context = {
+    X: { type: 'listening', answers: ['hello', 'hi'] },
+    pick: ['hello'], bank: [], typingBurmese: () => false,
+    norm: s => String(s).toLowerCase().trim(), akey: String,
+    $: () => ({ value: 'Hi' }), grade: (ok, answer) => results.push({ ok, answer })
+  };
+  vm.runInNewContext(`let listenMode='choice'; ${check}`, context);
+  context.check();
+  vm.runInNewContext("listenMode='type'", context);
+  context.check();
+  assert.deepEqual(results.map(r => r.ok), [true, true]);
+  assert.equal(results[1].answer, 'hello');
+});
+
+test('flashcard review includes Word Bank entries without completed lessons', () => {
+  const review = script.slice(script.indexOf('function review()'), script.indexOf('\nfunction startFlashcards('));
+  const context = {
+    style: 'reviewFlashcards',
+    D: { mediaBank: [{ text: 'ရေ', gloss: 'water' }, { text: 'စား', gloss: '' }, { text: 'hello', gloss: 'hello' }] },
+    MYANMAR: /[\u1000-\u109F]/, shuffle: x => x,
+    startFlashcards: cards => { context.cards = cards; },
+    toast: msg => assert.fail(msg)
+  };
+  vm.runInNewContext(review, context);
+  context.review();
+  assert.equal(context.cards.length, 1);
+  assert.equal(context.cards[0].gloss, 'water');
+});
+
+test('flashcards reveal a meaning and move through cards without grading', () => {
+  const flashcards = extract('startFlashcards', '\nconst playListen');
+  const elements = { '#run': { hidden: true }, '#q': { innerHTML: '', inert: true, className: '' } };
+  let next;
+  const context = {
+    clip: null, window: {}, $: selector => elements[selector],
+    ruby: String, esc: String, spk: () => '[audio]', progress() {},
+    foot: (cls, msg, label, fn) => { next = fn; },
+    end: (title, message) => { context.ended = { title, message }; }
+  };
+  vm.runInNewContext(flashcards, context);
+  context.startFlashcards([{ text: 'ရေ', gloss: 'water' }, { text: 'စား', gloss: 'eat' }]);
+  assert.equal(elements['#run'].hidden, false);
+  assert.match(elements['#q'].innerHTML, /id="flash-meaning" hidden>water/);
+  assert.doesNotMatch(elements['#q'].innerHTML, />eat</);
+  next();
+  assert.match(elements['#q'].innerHTML, /id="flash-meaning" hidden>eat/);
+  next();
+  assert.equal(context.ended.title, 'Flashcards complete!');
+});
+
+test('audio matching plays the selected recording and checks its corresponding meaning', () => {
+  const pairTap = extract('pairTap', '\nfunction skipQ(');
+  let active = null, checked = 0;
+  const sounds = [], buttons = [];
+  function button(id) {
+    const b = { dataset: { m: id }, disabled: false, classes: new Set() };
+    b.classList = {
+      add: (...names) => names.forEach(name => { b.classes.add(name); if (name === 'on') active = b; }),
+      remove: (...names) => names.forEach(name => { b.classes.delete(name); if (name === 'on' && active === b) active = null; })
+    };
+    buttons.push(b); return b;
+  }
+  const left = button('0:0'), wrong = button('1:1'), right = button('1:0');
+  const context = {
+    X: { type: 'audio_match', pairs: [['ရေ', 'water'], ['စား', 'eat']], tileAudio: { 'ရေ': 'custom.mp3' } },
+    L: { miss: 0 }, $: selector => selector === '#q .on' ? active : null,
+    clipFor: (text, x) => x.tileAudio[text], say: (...args) => sounds.push(args),
+    check: () => { checked++; }, setTimeout: fn => fn()
+  };
+  vm.runInNewContext(pairTap, context);
+  context.pairTap(left); context.pairTap(wrong);
+  assert.equal(context.L.miss, 1);
+  assert.equal(checked, 0);
+  context.pairTap(left); context.pairTap(right);
+  assert.equal(sounds.at(-1)[1], 'custom.mp3');
+  assert.equal(left.disabled, true);
+  assert.equal(right.disabled, true);
+  assert.equal(checked, 1);
+});
+
+test('editor validates listening and audio-matching recordings and English answers', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const problem = admin.slice(admin.indexOf('function problem()'), admin.indexOf('\n\n/* ---------- save buttons'));
+  const section = { exercises: [] };
+  const context = {
+    D: { units: [{ lessons: [{ lessonGroups: [{ sections: [section] }] }] }], script: [], mediaBank: [
+      { text: 'ရေ', audio: 'audio/water.mp3' }, { text: 'စား', audio: 'audio/eat.mp3' }
+    ], settings: { maxHearts: 10, testOutQuestions: 6 } },
+    unitExercises: l => l.lessonGroups.flatMap(g => g.sections.flatMap(s => s.exercises)),
+    TRANSLATION_TYPES: [], akey: String, norm: s => String(s).toLowerCase().trim()
+  };
+  vm.runInNewContext(problem, context);
+  section.exercises = [{ type: 'listening', listenText: 'ရေ', options: ['water', 'eat'], answers: ['water'] }];
+  assert.equal(context.problem(), undefined);
+  section.exercises[0].listenText = 'သွား';
+  assert.match(context.problem(), /audio/);
+  section.exercises = [{ type: 'audio_match', pairs: [['ရေ', 'water'], ['စား', 'eat']] }];
+  assert.equal(context.problem(), undefined);
+  section.exercises[0].pairs[1][1] = 'water';
+  assert.match(context.problem(), /different/);
+  section.exercises[0].pairs[1][1] = 'eat';
+  context.D.mediaBank[1].audio = '';
+  assert.match(context.problem(), /audio/);
+  section.exercises[0].tileAudio = { 'စား': 'audio/custom.mp3' };
+  assert.equal(context.problem(), undefined);
 });
 
 test('dialogue renders one playable Burmese line at a time safely', () => {

@@ -198,6 +198,9 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .answer-modes button{flex:1;padding:6px 8px;font-size:.85em}
 .answer-modes button[aria-pressed=true]{border-color:var(--g);background:color-mix(in srgb,var(--g) 20%,var(--bg))}
 .typing-help{font-size:.8em;line-height:1.5}
+.flashcard{width:100%;margin:16px 0;padding:24px;border:2px solid var(--line);border-radius:20px;overflow-wrap:anywhere}
+.flashcard-word{font-size:1.35em}
+.flashcard-meaning{margin:14px 0 0}
 .frow{display:flex;gap:10px}
 .frow .go{flex:1}
 #skipq{min-width:92px}
@@ -296,7 +299,7 @@ const COLORS={
   red:{label:'Red',value:'#D32F2F',dark:'#A51F1F'},
   pink:{label:'Pink',value:'#C2185B',dark:'#941144'}
 };
-let S={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.3'};
+let S={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,reviewFlashcards:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.3'};
 const fresh=()=>({streak:0,day:'',hearts:S.maxHearts,heartDay:'',done:{},skip:{},skill:{},weak:{},sec:{},heartAt:0,prefs:{theme:'light',color:'blue',size:'17',read:''}});
 let P=fresh();
 try{Object.assign(P,JSON.parse(localStorage.getItem('lingo')))}catch{}
@@ -443,7 +446,7 @@ function render(){
 const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[.,!?'’"“”။၊]/g,'').replace(/\s+/g,' ').trim();
 const akey=s=>norm(s).replace(/ /g,'');
 const progress=()=>$('#bar').style.width=100*(L.n-L.q.length)/L.n+'%';
-let answerMode='type',typingDraft='',typingTiles=[];
+let answerMode='type',typingDraft='',typingTiles=[],listenMode='choice',listenDraft='',listenOptions=[];
 const typingBurmese=x=>!L.script&&x.type==='type_answer'&&x.direction!=='my-en'&&x.answers?.some(a=>MYANMAR.test(a));
 const readingKey=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[\s/]/g,'');
 function answerEntries(answer,field=''){
@@ -499,6 +502,13 @@ function typingAnswerUI(){
     :`<div id="line">${pick.map(i=>`<button class="tile" data-t="${i}">${ruby(bank[i])}</button>`).join('')}</div><div class="tile-pool">${bank.map((w,i)=>`<button class="tile${pick.includes(i)?' used':''}" data-t="${i}">${ruby(w)}</button>`).join('')}</div>`;
   document.querySelectorAll('[data-answer-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.answerMode===answerMode)));
 }
+function listeningAnswerUI(){
+  const previous=$('#in');if(previous)listenDraft=previous.value;
+  $('#answer-area').innerHTML=listenMode==='type'
+    ?`<input id="in" aria-label="Type your English answer" autocomplete="off" placeholder="Type your answer in English" value="${esc(listenDraft)}">`
+    :listenOptions.map(o=>`<button class="opt${pick[0]===o?' on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  document.querySelectorAll('[data-listen-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.listenMode===listenMode)));
+}
 function start(list,opts){
   if(!list.length)return toast('No exercises in this lesson yet.');
   L={q:[...list],n:list.length,miss:0,seen:new Set(),bad:new Set(),...opts};
@@ -514,21 +524,24 @@ function next(){
   if(testing&&L.miss>S.testOutMistakes)return end('Not this time','Practice the lessons, then take the test again.');
   if(!testing&&!L.script&&!L.review&&P.hearts<1)return end('Out of hearts',`Next heart in ${heartWait()} min. Practicing the script also earns one.`);
   if(!L.q.length)return finish();
-  X=L.q[0];pick=[];answerMode='type';typingDraft='';typingTiles=[];
+  X=L.q[0];pick=[];answerMode='type';typingDraft='';typingTiles=[];listenMode='choice';listenDraft='';
   progress();
   const q=$('#q');q.className='';q.inert=false;
-  const t=mm(X.prompt),sound=L.script?'':X.audio||clipFor(t,X),txt=L.script?esc:ruby;
+  const t=mm(X.prompt),sound=L.script||['listening','audio_match'].includes(X.type)?'':X.audio||clipFor(t,X),txt=L.script?esc:ruby;
   let h=X.type==='picture_answer'
     ?`<h2>${esc(X.prompt||'Type the word for this picture')}</h2><div class="type-picture">${icon(X.img||'🖼️')}</div>`
-    :`<div class="ask"><img class="bunny" src="./bunny.png" alt=""><div class="bubble">${!L.script&&(t||X.audio)?`<button data-prompt aria-label="Play">${spk()}</button> `:''}${questionText(X.prompt||'Tap the matching pairs',X,txt)}</div></div>`;
+    :`<div class="ask"><img class="bunny" src="./bunny.png" alt=""><div class="bubble">${!L.script&&!['listening','audio_match'].includes(X.type)&&(t||X.audio)?`<button data-prompt aria-label="Play">${spk()}</button> `:''}${questionText(X.prompt||(X.type==='listening'?'Listen and answer in English':'Tap the matching pairs'),X,txt)}</div></div>`;
   if(X.type==='multiple_choice'){
     if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">${spk()}</button><details><summary>Can’t hear it?</summary>${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
     h+=shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${txt(o)}</button>`).join('');
   }else if(X.type==='picture'){
     h+=`<div class="pics">${shuffle(X.options).map(o=>`<div class="picture-choice"><button class="opt" data-o="${esc(o)}">${icon(X.pictureImages?.[o]||imgOf(o)||'🖼️')}<span>${ruby(o)}</span></button>${X.direction!=='my-en'&&MYANMAR.test(o)?`<button type="button" class="picture-meaning" data-picture-meaning="${esc(o)}" aria-label="Show meaning of ${esc(o)}">Meaning</button>`:''}</div>`).join('')}</div>`;
-  }else if(X.type==='match'){
+  }else if(X.type==='match'||X.type==='audio_match'){
     const order=()=>shuffle(X.pairs.map((x,i)=>i)),right=order();
-    h+=`<div class="pairs">${order().map((i,r)=>`<button class="opt" data-m="0:${i}">${ruby(X.pairs[i][0])}</button><button class="opt" data-m="1:${right[r]}">${esc(X.pairs[right[r]][1])}</button>`).join('')}</div>`;
+    h+=`<div class="pairs">${order().map((i,r)=>`<button class="opt" data-m="0:${i}"${X.type==='audio_match'?` aria-label="Play audio ${i+1}"`:''}>${X.type==='audio_match'?spk():ruby(X.pairs[i][0])}</button><button class="opt" data-m="1:${right[r]}">${esc(X.pairs[right[r]][1])}</button>`).join('')}</div>`;
+  }else if(X.type==='listening'){
+    listenOptions=shuffle(X.options);
+    h+=`<button class="lsn" data-listen-exercise aria-label="Play Burmese audio">${spk()}</button><div class="answer-modes"><button type="button" data-listen-mode="choice" aria-pressed="true">Choose</button><button type="button" data-listen-mode="type" aria-pressed="false">Type</button></div><div id="answer-area"></div>`;
   }else if(X.type==='word_bank'){
     bank=shuffle(X.tiles?.length?X.tiles:X.answer.split(/\s+/));
     h+='<div id="line"></div><div class="tile-pool">'+bank.map((w,i)=>`<button class="tile" data-t="${i}">${ruby(w)}</button>`).join('')+'</div>';
@@ -540,20 +553,22 @@ function next(){
   }
   q.innerHTML=h;
   if(typingBurmese(X))typingAnswerUI();
+  if(X.type==='listening')listeningAnswerUI();
   foot('','','Check',check);
-  $('#btn').hidden=X.type==='match';
+  $('#btn').hidden=['match','audio_match'].includes(X.type);
   if(sound)say(t,sound);
-  if(X.listen)playListen();
+  if(X.listen&&!['listening','audio_match'].includes(X.type))playListen();
+  if(X.type==='listening')say(X.listenText,X.audio||clipFor(X.listenText));
 }
 function check(){
-  const t=X.type,choice=t==='multiple_choice'||t==='picture';
+  const t=X.type,matching=t==='match'||t==='audio_match',choice=t==='multiple_choice'||t==='picture'||(t==='listening'&&listenMode==='choice');
   const tileMode=t==='word_bank'||(typingBurmese(X)&&answerMode==='tiles');
-  const a=t==='match'?'ok':choice?pick[0]||'':tileMode?pick.map(i=>bank[i]).join(' '):$('#in').value;
+  const a=matching?'ok':choice?pick[0]||'':tileMode?pick.map(i=>bank[i]).join(' '):$('#in').value;
   if(!a.trim())return;
   const key=tileMode?akey:norm;
-  const right=t==='match'?['ok']:['type_answer','picture_answer'].includes(t)?X.answers:[X.answer];
+  const right=matching?['ok']:['type_answer','picture_answer','listening'].includes(t)?X.answers:[X.answer];
   const ok=right.some(r=>key(r)===key(a)||(!tileMode&&typingBurmese(X)&&['roman','ipa','mlish','akari'].some(f=>readingAnswerMatches(r,a,f))));
-  grade(ok,t==='match'?'':right[0]);
+  grade(ok,matching?'':right[0]);
 }
 function grade(ok,answer,skipped){
   L.q.shift();
@@ -575,7 +590,7 @@ function grade(ok,answer,skipped){
   $('#msg').innerHTML=ok?'Correct!':(skipped?'Skipped. ':'')+'Answer: '+(L.script?esc(answer):ruby(answer));
   const text=X.key||mm(answer)||mm(X.prompt);
   const path=X.key?X.clip||clipFor(text):X.answerAudio||(mm(answer)?'':X.audio)||clipFor(text,X);
-  if(X.type!=='match'&&X.direction!=='my-en'&&(text||path)){
+  if(!['match','audio_match','listening'].includes(X.type)&&X.direction!=='my-en'&&(text||path)){
     const b=document.createElement('button');
     b.innerHTML=spk();b.setAttribute('aria-label','Play');b.onclick=()=>say(text,path,true);
     $('#msg').append(' ',b);
@@ -589,7 +604,7 @@ function end(title,html,extra='',sectionArt=null){
   $('#q').innerHTML=`${sectionArt?`<img class="section-icon" src="./${sectionArt}" alt="">`:''}<h1${sectionClass}>${title}</h1><p${sectionClass}>${html}</p>${extra}`;
   foot('','','Continue',quit);
 }
-function quit(){clip?.pause();$('#run').hidden=true;render()}
+function quit(){clip?.pause();window.speechSynthesis?.cancel();$('#run').hidden=true;render()}
 async function requestQuit(){
   const session=L;
   if(session.ended)return quit();
@@ -867,8 +882,8 @@ function showTips(l){
 }
 
 /* ---------- revision (uses editor lessons only) ---------- */
-const STYLES={reviewWordBank:'Word-bank recall',reviewListening:'Listening drill',reviewMatch:'Script and meaning match',reviewMixed:'Mixed quick quiz'};
-const STYLE_ICONS={reviewWordBank:'🧩',reviewListening:'🎧',reviewMatch:'🔤',reviewMixed:'✨'};
+const STYLES={reviewWordBank:'Word-bank recall',reviewListening:'Listening drill',reviewMatch:'Script and meaning match',reviewMixed:'Mixed quick quiz',reviewFlashcards:'Flashcards'};
+const STYLE_ICONS={reviewWordBank:'🧩',reviewListening:'🎧',reviewMatch:'🔤',reviewMixed:'✨',reviewFlashcards:'🃏'};
 const FILTERS={all:()=>true,weak:l=>P.weak[l.id]};
 const sel=new Set();
 let style='reviewMixed',picked=false;
@@ -885,7 +900,8 @@ function revisionTab(){
   return '<div class="revision"><div class="revision-intro"><h2>Revision</h2><p>Keep your Burmese fresh, one practice at a time.</p><span class="revision-heart"><img class="status-icon" src="./heart.png" alt=""> No hearts needed</span></div>'
     +'<h3>Choose a practice</h3><div class="review-styles">'+styles.map(k=>`<button class="review-style${k===style?' on':''}" data-style="${k}" aria-pressed="${k===style}"><span class="review-icon" aria-hidden="true">${STYLE_ICONS[k]}</span><span>${STYLES[k]}</span></button>`).join('')+'</div>'
     +(!style?'<p>All review styles are turned off.</p>':'')
-    +'<h3>Choose lessons</h3><p class="revision-hint">Only completed lessons can be reviewed. Quick select replaces your current selection.</p><div class="review-select">'
+    +(style==='reviewFlashcards'?'<p>Flashcards use all Word Bank entries with meanings, including those outside completed lessons.</p><div class="review-start"><button class="go" data-review>Start flashcards</button></div>':
+    '<h3>Choose lessons</h3><p class="revision-hint">Only completed lessons can be reviewed. Quick select replaces your current selection.</p><div class="review-select">'
     +Object.keys(FILTERS).map(k=>`<button data-filter="${k}">${k==='all'?'All completed':'Needs practice'} (${completed.filter(FILTERS[k]).length})</button>`).join('')+'</div>'
     +(all.length?'':'<p>No lessons available yet.</p>')
     +(all.length&&!completed.length?'<p>Complete a lesson to unlock Revision.</p>':'')
@@ -893,20 +909,42 @@ function revisionTab(){
       const available=u.lessons.filter(l=>P.done[l.id]);
       return `<div class="rv"><label class="ru">${box(`data-unit="${i}"`,available.length&&available.every(l=>sel.has(l.id)),!available.length)}<span>Unit ${i+1}: ${esc(u.title)}</span></label>${u.lessons.map(l=>`<label>${box(`data-lesson="${esc(l.id)}"`,sel.has(l.id),!P.done[l.id])}<span class="review-lesson-name">${esc(l.title)}</span><span class="review-status">${P.done[l.id]?`Completed${P.weak[l.id]?' ⚠️':''}`:'Finish to unlock'}</span></label>`).join('')}</div>`;
     }).join('')
-    +(style?`<div class="review-start"><p>${count} ${count===1?'lesson':'lessons'} selected</p><button class="go" data-review>Start review</button></div>`:'')+'</div>';
+    +(style?`<div class="review-start"><p>${count} ${count===1?'lesson':'lessons'} selected</p><button class="go" data-review>Start review</button></div>`:''))+'</div>';
 }
 function review(){
+  if(style==='reviewFlashcards'){
+    const cards=(D.mediaBank||[]).filter(m=>m.text&&m.gloss&&MYANMAR.test(m.text));
+    if(!cards.length)return toast('Add Burmese words with meanings to the Word Bank first.');
+    return startFlashcards(shuffle(cards));
+  }
   const ls=completedLessons().filter(l=>sel.has(l.id));
   if(!ls.length)return toast('Select at least one completed lesson first.');
-  const own=ls.flatMap(l=>l.exercises.map(x=>({...x,lid:l.id})));
+  const own=ls.flatMap(l=>{
+    const sections=unitSections(l);
+    return (sections?.length?sections.flatMap(s=>s.exercises?.length?s.exercises:s.legacyFallback?l.exercises||[]:[]):l.exercises||[]).map(x=>({...x,lid:l.id}));
+  });
   const pickBy={
     reviewWordBank:own.filter(x=>x.type==='word_bank'),
-    reviewListening:own.filter(x=>x.listen||x.audio),
-    reviewMatch:own.filter(x=>x.type==='match')
+    reviewListening:own.filter(x=>x.listen||x.audio||x.type==='listening'||x.type==='audio_match'),
+    reviewMatch:own.filter(x=>x.type==='match'||x.type==='audio_match')
   }[style]||own;
   const q=style==='reviewMixed'||!style?own:pickBy||[];
   if(!q.length)return toast(`No ${STYLES[style]?.toLowerCase()||'matching'} exercises in the selected lessons.`);
   start(shuffle(q).slice(0,S.reviewQuestions),{review:true});
+}
+function startFlashcards(cards){
+  L={q:[...cards],n:cards.length,review:true};
+  $('#run').hidden=false;
+  function show(){
+    clip?.pause();window.speechSynthesis?.cancel();
+    if(!L.q.length)return end('Flashcards complete!','Great practice!');
+    progress();
+    const card=L.q[0],q=$('#q');
+    q.inert=false;q.className='';
+    q.innerHTML=`<h2>Flashcards</h2><p>${L.n-L.q.length+1} / ${L.n}</p><div class="flashcard"><div class="flashcard-word">${ruby(card.text)}</div><button type="button" data-say="${esc(card.text)}" data-src="${esc(card.audio||'')}" aria-label="Play Burmese audio">${spk()}</button><p class="flashcard-meaning" id="flash-meaning" hidden>${esc(card.gloss)}</p><button type="button" data-flash-reveal aria-expanded="false">Show meaning</button></div>`;
+    foot('','','Next',()=>{L.q.shift();show()});
+  }
+  show();
 }
 const playListen=asked=>say(X.listen.text,X.listen.audio||clipFor(X.listen.text),asked);
 
@@ -979,10 +1017,10 @@ function sectionQuiz(l,k){
 }
 function pairTap(b){
   const [side,i]=b.dataset.m.split(':'),cur=$('#q .on');
-  if(side==='0')say(X.pairs[i][0],clipFor(X.pairs[i][0],X));
+  if(side==='0')say(X.pairs[i][0],clipFor(X.pairs[i][0],X),X.type==='audio_match');
   if(!cur||cur.dataset.m[0]===side){cur?.classList.remove('on');b.classList.add('on');return}
   const j=cur.dataset.m.split(':')[1],left=side==='0'?i:j,right=side==='0'?j:i;
-  if(X.pairs[left][1]===X.pairs[right][1]){
+  if(X.type==='audio_match'?left===right:X.pairs[left][1]===X.pairs[right][1]){
     [b,cur].forEach(x=>{x.classList.remove('on');x.classList.add('hit');x.disabled=true});
     if(!$('#q [data-m]:not(.hit)'))check();
   }else{
@@ -990,7 +1028,7 @@ function pairTap(b){
     setTimeout(()=>[b,cur].forEach(x=>x.classList.remove('miss','on')),450);
   }
 }
-function skipQ(){grade(false,X.type==='match'?X.pairs.map(x=>x.join(' = ')).join(', '):X.answers?.[0]??X.answer,true)}
+function skipQ(){grade(false,['match','audio_match'].includes(X.type)?X.pairs.map(x=>x.join(' = ')).join(', '):X.answers?.[0]??X.answer,true)}
 
 /* ---------- taps and keys ---------- */
 document.onclick=e=>{
@@ -1040,6 +1078,9 @@ document.onclick=e=>{
   else if(d.style){style=d.style;render()}
   else if('review' in d)review();
   else if('listen' in d)playListen(true);
+  else if('listenExercise' in d)say(X.listenText,X.audio||clipFor(X.listenText),true);
+  else if(d.listenMode&&X.type==='listening'){listenMode=d.listenMode;listeningAnswerUI()}
+  else if('flashReveal' in d){$('#flash-meaning').hidden=false;b.hidden=true}
   else if(d.m)pairTap(b);
   else if('skipq' in d)skipQ();
   else if('gear' in d)settings();
