@@ -100,6 +100,7 @@ textarea{width:100%;min-height:72px;margin-top:12px;padding:10px;font:inherit;fo
 #toast{z-index:5}
 main{position:relative}
 nav button{flex:1;border:0;border-radius:12px;padding:2px;font-size:12px;line-height:1.35}
+nav .nav-icon{display:block;font-size:18px;line-height:1.25}
 button:disabled{opacity:.45}
 #pop{position:absolute;width:260px;padding:14px;border:2px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 8px 24px #0004;text-align:left;z-index:1;scroll-margin-bottom:90px}
 #pop::before{content:"";position:absolute;top:-9px;left:var(--a);width:14px;height:14px;margin-left:-7px;background:var(--bg);border:solid var(--line);border-width:2px 0 0 2px;transform:rotate(45deg)}
@@ -318,13 +319,18 @@ main{padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(100px
 }
 @media(min-width:900px){
 #toast{left:50%;right:auto;width:min(560px,calc(100vw - 32px));transform:translateX(-50%)}
+header button{min-width:64px;min-height:64px;padding:0 16px;font-size:22px}
+nav button{min-height:76px;font-size:17px}
+nav .nav-icon{font-size:26px}
+main{padding-top:104px;padding-bottom:160px}
+#toast{bottom:130px}
 }
 </style>
 </head>
 <body>
 <header><button data-dictionary aria-label="Open dictionary">📖</button><button class="streak-trigger" data-streak aria-label="Open streak calendar"><img class="status-icon" src="./streak-fire.png" alt=""> <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time"><img class="status-icon" src="./heart.png" alt=""> <span class="hp">10</span></button><button data-save aria-label="Save or restore progress">💾</button><button data-gear aria-label="Settings">⚙️</button></header>
 <main id="m"><h1>Burlingo: Learn Burmese</h1><p>Practice Burmese vocabulary, script and pronunciation with free interactive lessons.</p><p>Loading lessons…</p></main>
-<nav><button data-tab="learn">🏠<br>Lessons</button><button data-tab="script">က<br>Script</button><button data-tab="review">🔁<br>Review</button></nav>
+<nav aria-label="Main navigation"><button data-tab="learn"><span class="nav-icon" aria-hidden="true">🏠</span>Lessons</button><button data-tab="script"><span class="nav-icon" aria-hidden="true">က</span>Script</button><button data-tab="review"><span class="nav-icon" aria-hidden="true">🔁</span>Review</button></nav>
 
 <section id="run" hidden>
   <div id="top"><button data-quit aria-label="Quit">✕</button><button data-gear aria-label="Settings">⚙️</button><div id="track"><div id="bar"></div></div><span><img class="status-icon" src="./heart.png" alt="Hearts"> <span class="hp">5</span></span></div>
