@@ -1,5 +1,14 @@
 {
  "version": 3,
+ "scriptNote": {
+  "tips": [
+   {
+    "type": "text",
+    "size": "normal",
+    "text": "Learn the Myanmar script one character at a time. Choose a letter to see its writing guide and trace it, or practice a group below."
+   }
+  ]
+ },
  "settings": {
   "allowSkip": true,
   "allowJump": true,
@@ -19,7 +28,7 @@
   "youtubeName": "Learn Burmese with Akari",
   "youtubeUrl": "https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB",
   "discordUrl": "https://discord.gg/2jrHyCCfz8",
-  "version": "3.1"
+  "version": "3.4"
  },
  "mediaBank": [
   {

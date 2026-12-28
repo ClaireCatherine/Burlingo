@@ -163,6 +163,44 @@ test('mixed revision excludes ungraded notes', () => {
   assert.equal(context.questions[0].type, 'multiple_choice');
 });
 
+test('Burmese text is marked with its language with and without reading guides', () => {
+  const ruby = extract('ruby', '\nconst unitSections');
+  const context = {
+    P: { prefs: { read: '' } },
+    MYANMAR: /[\u1000-\u109F]/,
+    readKeys: [['နေကောင်း', { ipa: '/ne-kaung/' }]],
+    esc: value => String(value)
+  };
+  vm.runInNewContext(ruby, context);
+  assert.equal(context.ruby('နေကောင်း'), '<span class="myanmar" lang="my">နေကောင်း</span>');
+  assert.equal(context.ruby('Hello'), 'Hello');
+  context.P.prefs.read = 'ipa';
+  assert.equal(context.ruby('နေကောင်း'), '<ruby lang="my">နေကောင်း<rt>/ne-kaung/</rt></ruby>');
+  assert.equal(context.ruby('Hello'), 'Hello');
+});
+
+test('the Script tab has a single About the script button above all letter groups', () => {
+  const start = script.indexOf('const scriptTab=()=>');
+  const end = script.indexOf('\n\nfunction render()', start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const source = script.slice(start, end);
+  const context = {
+    D: {
+      script: [
+        { title: 'Consonants', letters: [{ char: 'က', roman: 'ka' }] },
+        { title: 'Vowels', letters: [{ char: 'အ', roman: 'a' }] }
+      ]
+    },
+    P: { prefs: { read: '' }, skill: {} },
+    esc: String
+  };
+  const render = vm.runInNewContext(`${source};scriptTab`, context);
+  const html = render();
+  assert.equal((html.match(/data-script-note/g) || []).length, 1);
+  assert.ok(html.indexOf('Consonants') < html.indexOf('Vowels'));
+});
+
 test('listening grades both a selected English choice and a typed alternative', () => {
   const check = extract('check', '\nfunction grade(');
   const results = [];
@@ -180,11 +218,13 @@ test('listening grades both a selected English choice and a typed alternative', 
   assert.equal(results[1].answer, 'hello');
 });
 
-test('flashcard review includes Word Bank entries without completed lessons', () => {
+test('flashcard review starts only selected Word Bank entries', () => {
   const review = script.slice(script.indexOf('function review()'), script.indexOf('\nfunction startFlashcards('));
   const context = {
     style: 'reviewFlashcards',
     D: { mediaBank: [{ text: 'ရေ', gloss: 'water' }, { text: 'စား', gloss: '' }, { text: 'hello', gloss: 'hello' }] },
+    flashcardEntries: () => context.D.mediaBank.filter(m => m.text && m.gloss && /[\u1000-\u109F]/.test(m.text)),
+    flashcardSelection: new Set(['ရေ']),
     MYANMAR: /[\u1000-\u109F]/, shuffle: x => x,
     startFlashcards: cards => { context.cards = cards; },
     toast: msg => assert.fail(msg)
@@ -193,6 +233,32 @@ test('flashcard review includes Word Bank entries without completed lessons', ()
   context.review();
   assert.equal(context.cards.length, 1);
   assert.equal(context.cards[0].gloss, 'water');
+});
+
+test('flashcard selections default to all words, retain choices, and discard removed words', () => {
+  const prepare = extract('prepareFlashcardSelection', '\nfunction updateFlashcardSelectionUI');
+  const context = { flashcardSelection: new Set(), flashcardSelectionReady: false };
+  vm.runInNewContext(prepare, context);
+  context.prepareFlashcardSelection([{ text: 'one' }, { text: 'two' }]);
+  assert.deepEqual([...context.flashcardSelection], ['one', 'two']);
+  context.flashcardSelection.delete('one');
+  context.prepareFlashcardSelection([{ text: 'one' }, { text: 'two' }, { text: 'three' }]);
+  assert.deepEqual([...context.flashcardSelection], ['two']);
+});
+
+test('flashcard review refuses to start with an empty word selection', () => {
+  const review = script.slice(script.indexOf('function review()'), script.indexOf('\nfunction startFlashcards('));
+  const messages = [];
+  const context = {
+    style: 'reviewFlashcards',
+    flashcardEntries: () => [{ text: 'ရေ', gloss: 'water' }],
+    flashcardSelection: new Set(),
+    toast: message => messages.push(message),
+    startFlashcards: () => assert.fail('Flashcards should not start with no selected words')
+  };
+  vm.runInNewContext(review, context);
+  context.review();
+  assert.deepEqual(messages, ['Select at least one word to start flashcards.']);
 });
 
 test('flashcards reveal a meaning and move through cards without grading', () => {
@@ -553,6 +619,29 @@ test('editor shows answer audio controls and tap-to-translate for the correct di
   assert.match(reverse, /\[word-tags\]/);
   assert.match(reverse, /\[picture-rows\]/);
   assert.doesNotMatch(reverse, /\[option-rows\]|\[meaning-rows\]/);
+});
+
+test('editor exposes one Tips-style Script note above the letter groups', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const source = admin.slice(admin.indexOf('function scriptView('), admin.indexOf('\nfunction render()', admin.indexOf('function scriptView(')));
+  const context = {
+    D: { scriptNote: { tips: [] }, script: [] },
+    refs: [],
+    tipsUI: () => '<note>',
+    items: () => '<letters>'
+  };
+  vm.runInNewContext(source, context);
+  const html = context.scriptView();
+  assert.equal((html.match(/<note>/g) || []).length, 1);
+  assert.ok(html.indexOf('<note>') < html.indexOf('<letters>'));
+});
+
+test('handwriting strokes survive saving and reloading', () => {
+  const context = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'tracing.js'), 'utf8'), context);
+  const { encodeStroke, parseStroke } = context.Tracing;
+  assert.equal(encodeStroke([[10, 20], [30, 40]]), '10,20 30,40');
+  assert.equal(JSON.stringify(parseStroke('10,20 bad 30,40')), '[[10,20],[30,40]]');
 });
 
 test('picture meanings use saved values and Word Bank fallback', () => {

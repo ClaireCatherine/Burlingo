@@ -4,15 +4,28 @@
 Learners can open the book icon to search all Word Bank entries by Burmese,
 meaning, or reading and play their audio.
 
+The Script tab has one **About the script** button that opens a note, like lesson
+Tips. Choose a letter to see its writing sheet (two solid red outer lines and two
+dotted blue middle lines) and trace over the model with a finger, stylus, mouse,
+or touchpad. **Clear writing** restores the sheet.
+
+In the editor's Script section, edit the note under **About the script** with the
+same blocks as Tips. Open a letter and write it on its **Writing guide** pad,
+stroke by stroke. Learners then trace your handwriting, see numbered stroke
+starts and can tap **Show me** to replay it. Letters without saved strokes use
+the font letter. Publish to save your strokes.
+
 The save icon opens backup and restore. Progress normally saves in the current
 browser; learners can download a backup file or copy a code to transfer it to
 another device. Restoring replaces the current device's progress.
 
-Revision lets learners choose a practice style and select completed lessons
+Review lets learners choose a practice style and select completed lessons
 individually, by unit, or with the quick-select buttons. Lessons completed by
 test-out also qualify. Review mistakes do not cost hearts.
-Revision flashcards use all Burmese Word Bank entries with meanings, regardless
-of lesson completion. Tap **Show meaning**, then **Next** to continue.
+Review flashcards include Burmese Word Bank entries with meanings, regardless
+of lesson completion. Choose words individually, search by Burmese or meaning,
+or use **Select all** and **Clear selection** before starting. Tap **Show
+meaning**, then **Next** to continue.
 Skipping an individual question does not complete its section; finish every
 question to record section progress.
 The lesson close button asks for confirmation before ending an active session.

@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://clairecatherine.github.io/Burlingo/burlingo-link-logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Noto+Sans+Myanmar:wght@400;700&display=swap">
 <style>
-:root{--g:#01579B;--gd:#014477;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5;--progress:#9a5700}
+:root{--g:#01579B;--gd:#014477;--bg:#f6f9fc;--ink:#3c3c3c;--line:#dce5ed;--progress:#9a5700}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f;--progress:#ffd05a}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -61,7 +61,7 @@ input{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;ba
 #foot.bad{background:#ffdfe0;color:#b00020}
 #foot.bad .go{background:#ea2b2b;border-color:#b31f1f;color:#fff}
 #card{margin:auto;padding:16px}
-canvas{display:block;margin:auto;width:min(300px,80vw);aspect-ratio:1;touch-action:none;border:2px dashed var(--line);border-radius:16px}
+canvas{display:block;margin:auto;width:min(300px,80vw);aspect-ratio:1;touch-action:none;border:2px solid var(--line);border-radius:20px;background:#fffdf8;box-shadow:0 6px 18px #0000001a;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #toast{position:fixed;left:16px;right:16px;bottom:90px;padding:12px;border-radius:12px;background:#333;color:#fff;z-index:3}
 .correct{animation:pop .3s}.wrong{animation:shake .3s}
 @keyframes pop{50%{transform:scale(1.04)}}
@@ -132,7 +132,7 @@ mark.rh{background:#ffb9b9}
 .tips .ital{font-style:italic}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .chips button{padding:4px 12px;font-size:14px}
-.revision{text-align:left;line-height:1.45}
+.revision{max-width:760px;margin:0 auto;text-align:left;line-height:1.45}
 .revision-intro{padding:18px;border:2px solid color-mix(in srgb,var(--g) 30%,var(--line));border-radius:20px;background:color-mix(in srgb,var(--g) 10%,var(--bg))}
 .revision-intro h2{margin:0;font-size:1.45em}
 .revision-intro p{margin:6px 0 0}
@@ -154,9 +154,21 @@ mark.rh{background:#ffb9b9}
 .review-status{font-size:.75em;text-align:right}
 .review-start{margin-top:16px;text-align:center}
 .review-start p{margin:0 0 8px;font-size:.85em}
+.flashcard-picker{margin-top:18px;padding:14px;border:2px solid color-mix(in srgb,var(--g) 24%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--g) 4%,var(--bg))}
+.flashcard-picker h3{margin:0 0 4px}
+.flashcard-picker>p{margin:0 0 10px;font-size:.88em}
+.flashcard-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.flashcard-tools button{min-height:42px}
+.flashcard-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;max-height:min(50vh,520px);overflow:auto;padding:2px}
+.flashcard-choice{display:grid;grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 8px;margin:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer}
+.flashcard-choice input{appearance:auto;grid-row:1/3;width:24px;height:24px;margin:0;padding:0;border:0;border-radius:4px;background:transparent;accent-color:var(--g)}
+.flashcard-choice-word{min-width:0;font-weight:900;overflow-wrap:anywhere}
+.flashcard-choice-meaning{min-width:0;font-size:.84em;opacity:.8;overflow-wrap:anywhere}
+.flashcard-choice[hidden]{display:none}
+#flashcardNoResults{padding:10px;text-align:center}
 .lsn{display:inline-flex;align-items:center;justify-content:center;margin:4px auto 10px;padding:10px 14px;min-width:0}
 :root[data-theme=dark]{color-scheme:dark;--bg:#131f24;--ink:#f1f7fb;--line:#37464f;--progress:#ffd05a}
-:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#3c3c3c;--line:#e5e5e5;--progress:#9a5700}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f9fc;--ink:#3c3c3c;--line:#dce5ed;--progress:#9a5700}
 ruby{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 5px;ruby-align:center}
 rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin-bottom:3px;padding:0 2px;color:#8a9aa5;white-space:nowrap}
 .ring{display:block;width:104px;height:104px;margin:0 auto 6px;padding:7px;border-radius:50%;background:conic-gradient(var(--progress) var(--p),var(--line) 0)}
@@ -183,6 +195,9 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .dialogue-line small{display:block;margin-top:4px;color:var(--ink);opacity:.8}
 .type-picture{display:grid;place-items:center;min-height:180px;margin:18px 0}
 .script-examples{max-width:420px;margin:14px auto;text-align:left;white-space:pre-wrap}
+.script-about{display:block;margin:0 auto 12px;font-weight:900}
+#demo{margin-top:10px}
+#m>[data-practice="all"]{display:block;max-width:500px;margin:0 auto 20px}
 .script-examples h3{margin:0 0 6px;font-size:1em}
 .type-picture img{max-width:min(280px,75vw);max-height:35vh;object-fit:contain}
 .type-picture svg{width:120px;height:120px}
@@ -256,12 +271,60 @@ button:has(> .spk){display:inline-flex;align-items:center;justify-content:center
 .rich-spoiler{display:inline;padding:0 3px;border:0;border-radius:4px;background:var(--ink);color:var(--bg);font:inherit;text-align:inherit}
 .rich-spoiler[aria-pressed=false]>span{visibility:hidden}
 .rich-spoiler[aria-pressed=true]{background:var(--line);color:var(--ink)}
+@media(min-width:900px){
+header{justify-content:center;gap:clamp(24px,4vw,72px);padding:10px 24px}
+nav{left:50%;right:auto;bottom:20px;width:min(720px,calc(100vw - 48px));transform:translateX(-50%);border:2px solid var(--line);border-radius:18px;box-shadow:0 6px 24px #0002}
+main{max-width:1120px;padding:76px 40px 128px}
+main>.unit,main>.row{max-width:860px;margin-left:auto;margin-right:auto}
+#run{inset:20px;max-width:1200px;height:calc(100vh - 40px);height:calc(100dvh - 40px);margin:auto;border:2px solid var(--line);border-radius:24px;box-shadow:0 16px 48px #0003}
+#top,#foot{width:min(900px,100%);margin:0 auto}
+#q{max-width:800px}
+#sheet{inset:20px;align-items:center;justify-content:center;background:#0008}
+#sheet>.menu,#sheet>.streak-calendar,#sheet>.dictionary,#sheet>.backup,#sheet>.tips{width:min(680px,100%);max-width:680px;max-height:90%;overflow:auto;border:2px solid var(--line);border-radius:20px;background:var(--bg);box-shadow:0 16px 48px #0003}
+#modal{align-items:center}
+.box{border-radius:20px}
+}
+:root{--surface:color-mix(in srgb,var(--bg) 94%,var(--g));--focus:color-mix(in srgb,var(--g) 62%,white)}
+body{line-height:1.7;background:linear-gradient(180deg,color-mix(in srgb,var(--g) 3%,var(--bg)),var(--bg) 18rem)}
+header,nav{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+header button{min-width:42px;min-height:42px;box-shadow:0 2px 6px #0000000a}
+nav button{min-height:44px;border-radius:12px}
+main>h1{font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.15}
+.unit{min-height:74px;padding:12px 16px;border-radius:18px;box-shadow:0 5px 14px #0144771a}
+.row{gap:clamp(20px,5vw,36px)}
+.row>div{max-width:140px;font-size:.95em;line-height:1.45}
+button,input,textarea{transition:border-color .15s,background-color .15s,box-shadow .15s,transform .15s}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+input,textarea{background:color-mix(in srgb,var(--bg) 92%,var(--g))}
+.opt{align-items:center;min-height:58px;padding:12px 14px;border-radius:18px;font-size:clamp(.95em,4vw,1.2em);line-height:1.55}
+.bubble{background:var(--surface);line-height:1.9;overflow-wrap:anywhere}
+.myanmar{font-family:"Noto Sans Myanmar",sans-serif;font-size:1.08em;line-height:1.8}
+ruby[lang="my"]{font-family:"Noto Sans Myanmar",sans-serif;font-size:1.08em;line-height:1.8}
+.ring{filter:drop-shadow(0 3px 4px #00000012)}
+.dictionary-entry,.backup-panel,.flashcard,.revision-intro,.review-style{box-shadow:0 3px 12px #00000009}
+#top{position:sticky;top:0;z-index:1;background:var(--bg)}
+#foot{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#modal .box{box-shadow:0 18px 48px #0004}
+@media(hover:hover){
+button:not(:disabled):hover{border-color:color-mix(in srgb,var(--g) 38%,var(--line));box-shadow:0 4px 12px #00000012}
+.node:not(:disabled):hover{transform:translateY(-2px)}
+}
+@media(max-width:899px){
+header{padding-top:max(8px,env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+main{padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@media(min-width:900px){
+#toast{left:50%;right:auto;width:min(560px,calc(100vw - 32px));transform:translateX(-50%)}
+}
 </style>
 </head>
 <body>
 <header><button data-dictionary aria-label="Open dictionary">📖</button><button class="streak-trigger" data-streak aria-label="Open streak calendar"><img class="status-icon" src="./streak-fire.png" alt=""> <span id="st">0</span></button><button data-hearts aria-label="Show heart refill time"><img class="status-icon" src="./heart.png" alt=""> <span class="hp">10</span></button><button data-save aria-label="Save or restore progress">💾</button><button data-gear aria-label="Settings">⚙️</button></header>
 <main id="m"><h1>Burlingo: Learn Burmese</h1><p>Practice Burmese vocabulary, script and pronunciation with free interactive lessons.</p><p>Loading lessons…</p></main>
-<nav><button data-tab="learn">🏠<br>Lessons</button><button data-tab="script">က<br>Script</button><button data-tab="review">🔁<br>Revision</button></nav>
+<nav><button data-tab="learn">🏠<br>Lessons</button><button data-tab="script">က<br>Script</button><button data-tab="review">🔁<br>Review</button></nav>
 
 <section id="run" hidden>
   <div id="top"><button data-quit aria-label="Quit">✕</button><button data-gear aria-label="Settings">⚙️</button><div id="track"><div id="bar"></div></div><span><img class="status-icon" src="./heart.png" alt="Hearts"> <span class="hp">5</span></span></div>
@@ -273,6 +336,7 @@ button:has(> .spk){display:inline-flex;align-items:center;justify-content:center
 <div id="toast" role="status" hidden></div>
 
 <script src="./rich-format.js"></script>
+<script src="./tracing.js"></script>
 <script src="./dialogue-characters.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -303,7 +367,7 @@ const COLORS={
   red:{label:'Red',value:'#D32F2F',dark:'#A51F1F'},
   pink:{label:'Pink',value:'#C2185B',dark:'#941144'}
 };
-let S={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,reviewFlashcards:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.3'};
+let S={allowSkip:true,allowJump:true,maxHearts:10,testOutQuestions:6,testOutMistakes:1,allowRevision:true,reviewQuestions:10,reviewWordBank:true,reviewListening:true,reviewMatch:true,reviewMixed:true,reviewFlashcards:true,heartMinutes:30,sections:3,aboutText:'This app is made by using Claude AI & GEMINI AI. All the audios and lessons are designed by Akari Hnin (c) 2026.',youtubeName:'Learn Burmese with Akari',youtubeUrl:'https://youtube.com/@akariburmese?si=BcYsj1EM5t2sK2rB',discordUrl:'https://discord.gg/2jrHyCCfz8',version:'3.4'};
 const fresh=()=>({streak:0,day:'',hearts:S.maxHearts,heartDay:'',done:{},skip:{},skill:{},weak:{},sec:{},heartAt:0,prefs:{theme:'light',color:'blue',size:'17',read:''}});
 let P=fresh();
 try{Object.assign(P,JSON.parse(localStorage.getItem('lingo')))}catch{}
@@ -431,7 +495,8 @@ function learn(){
     return `<div class="unit"><span class="ui">${icon(u.icon||'📘')}</span><div><small>Unit ${i+1}</small>${esc(u.title)}</div>${btn}</div><div class="row">${nodes}</div>`;
   }).join('');
 }
-const scriptTab=()=>'<button class="go" data-practice="all">Practice letters</button>'+D.script.map((g,i)=>
+const DEFAULT_SCRIPT_INTRO='Learn the Myanmar script one character at a time. Choose a letter to see its writing guide and trace it, or practice a group below.';
+const scriptTab=()=>`<button type="button" class="script-about" data-script-note>ⓘ About the script</button><button class="go" data-practice="all">Practice letters</button>`+D.script.map((g,i)=>
   `<h2>${esc(g.title)}</h2><div class="grid">${g.letters.map((c,j)=>
     `<button class="let" data-letter="${i},${j}"><b>${esc(c.char)}</b><small>${esc(c[P.prefs.read]||c.roman)}</small><i style="--p:${(P.skill[c.char]||0)*20}%"></i></button>`
   ).join('')}</div><button data-practice="${i}">Learn these ${g.letters.length}</button>`).join('');
@@ -442,6 +507,10 @@ function render(){
   if(!S.allowRevision&&tab==='review')tab='learn';
   $('[data-tab=review]').hidden=!S.allowRevision;
   $('#m').innerHTML=tab==='learn'?learn():tab==='script'?scriptTab():revisionTab();
+  const search=$('#flashcardSearch');
+  if(search)search.oninput=()=>{flashcardSearch=search.value;filterFlashcardChoices()};
+  filterFlashcardChoices();
+  updateFlashcardSelectionUI();
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   save();
 }
@@ -741,26 +810,24 @@ function showDictionary(){
 function show(c){
   const s=$('#sheet');
   const examples=String(c.examples??[c.example,c.meaning].filter(Boolean).join(' = '));
-  s.innerHTML=`<div id="card"><p>Trace the letter with your finger</p><canvas width="300" height="300"></canvas>
-  <h2>${esc(c.ipa)} <button id="hear" aria-label="Play sound">${spk()}</button></h2>
+  const strokes=Array.isArray(c.strokes)?c.strokes:[];
+  s.innerHTML=`<div id="card"><p id="writingInstruction">Trace the letter with a finger, stylus or mouse.${strokes.length?' Start at 1 and follow the numbers.':''}</p><canvas class="trace" width="300" height="300" aria-label="Four-line handwriting guide for ${esc(c.char)}" aria-describedby="writingInstruction"></canvas>
+  ${strokes.length?'<button type="button" id="demo">▶ Show me</button>':''}
+  <h2>${esc(c.ipa)} <button type="button" id="hear" aria-label="Play sound">${spk()}</button></h2>
   <p>${esc(c[P.prefs.read]||c.roman)}</p>
   ${examples?`<div class="script-examples"><h3>Examples</h3><div>${rich(examples)}</div></div>`:''}
-  <button id="wipe">Clear</button> <button id="shut">Done</button></div>`;
+  <button type="button" id="wipe">Clear writing</button> <button type="button" id="shut">Done</button></div>`;
   s.hidden=false;
-  const cv=s.querySelector('canvas'),g=cv.getContext('2d'),font=px=>`${px}px "Noto Sans Myanmar",sans-serif`;
-  const paint=()=>{
-    g.clearRect(0,0,300,300);
-    g.font=font(180);g.font=font(Math.min(180,180*250/g.measureText(c.char).width));
-    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#8885';g.fillText(c.char,150,150);
-    g.lineWidth=12;g.lineCap=g.lineJoin='round';g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--g').trim();
-  };
-  paint();document.fonts?.load(font(180),c.char).then(paint);
-  const at=e=>[e.offsetX*300/cv.clientWidth,e.offsetY*300/cv.clientHeight];
-  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...at(e))};
-  cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){g.lineTo(...at(e));g.stroke()}};
+  const cv=s.querySelector('canvas'),g=cv.getContext('2d');
+  const ink=()=>getComputedStyle(document.documentElement).getPropertyValue('--g').trim();
+  let stop,touched=false;
+  const paint=()=>{stop?.();stop=null;touched=false;Tracing.sheet(g,c.char,strokes)};
+  paint();document.fonts?.load('100px "Noto Sans Myanmar"',c.char).then(()=>{if(!touched&&!stop)paint()});
+  Tracing.draw(cv,ink,{onStart:()=>{if(stop)paint();touched=true}});
+  if(strokes.length)$('#demo').onclick=()=>{paint();stop=Tracing.play(g,c.char,strokes,ink())};
   $('#hear').onclick=()=>say(c.char,c.audio||clipFor(c.char),true);
   $('#wipe').onclick=paint;
-  $('#shut').onclick=()=>s.hidden=true;
+  $('#shut').onclick=()=>{stop?.();s.hidden=true};
 }
 
 /* ---------- popups: skip, jump, backup ---------- */
@@ -896,14 +963,43 @@ function showTips(l){
   sh.hidden=false;sh.scrollTop=0;
 }
 
+function showScriptNote(){
+  const sh=$('#sheet');
+  const tips=D.scriptNote?.tips??[{type:'text',text:D.scriptIntro??DEFAULT_SCRIPT_INTRO}];
+  sh.innerHTML=`<div id="card" class="tips"><button class="x" data-shut aria-label="Close">✕</button><h2>About the script</h2>${tips.map(block).join('')}${tips.length?'':'<p>Sorry, notes haven’t been added yet.</p>'}<button class="go" data-shut>Got it</button></div>`;
+  sh.hidden=false;sh.scrollTop=0;
+}
+
 /* ---------- revision (uses editor lessons only) ---------- */
 const STYLES={reviewWordBank:'Word-bank recall',reviewListening:'Listening drill',reviewMatch:'Script and meaning match',reviewMixed:'Mixed quick quiz',reviewFlashcards:'Flashcards'};
 const STYLE_ICONS={reviewWordBank:'🧩',reviewListening:'🎧',reviewMatch:'🔤',reviewMixed:'✨',reviewFlashcards:'🃏'};
 const FILTERS={all:()=>true,weak:l=>P.weak[l.id]};
 const sel=new Set();
-let style='reviewMixed',picked=false;
+let style='reviewMixed',picked=false,flashcardSelection=new Set(),flashcardSelectionReady=false,flashcardSearch='';
 const lessons=()=>D.units.flatMap(u=>u.lessons);
 const completedLessons=()=>lessons().filter(l=>P.done[l.id]);
+const flashcardEntries=()=> (D.mediaBank||[]).filter(m=>m.text&&m.gloss&&MYANMAR.test(m.text));
+function prepareFlashcardSelection(cards){
+  if(!flashcardSelectionReady){flashcardSelection=new Set(cards.map(card=>card.text));flashcardSelectionReady=true}
+  const available=new Set(cards.map(card=>card.text));
+  for(const word of flashcardSelection)if(!available.has(word))flashcardSelection.delete(word);
+}
+function updateFlashcardSelectionUI(){
+  const count=flashcardSelection.size;
+  const label=$('#flashcardCount'),button=$('#flashcardStart');
+  if(label)label.textContent=`${count} ${count===1?'word':'words'} selected`;
+  if(button)button.disabled=!count;
+}
+function filterFlashcardChoices(query=flashcardSearch){
+  const term=query.normalize('NFC').toLocaleLowerCase().trim();
+  let visible=0;
+  document.querySelectorAll('.flashcard-choice').forEach(row=>{
+    row.hidden=!row.dataset.search.includes(term);
+    if(!row.hidden)visible++;
+  });
+  const empty=$('#flashcardNoResults');
+  if(empty)empty.hidden=visible>0;
+}
 function revisionTab(){
   const all=lessons(),completed=completedLessons(),eligible=new Set(completed.map(l=>l.id));
   if(!picked){picked=true;completed.forEach(l=>sel.add(l.id))}
@@ -912,14 +1008,25 @@ function revisionTab(){
   if(!styles.includes(style))style=styles[0];
   const box=(attr,on,disabled=false)=>`<input type="checkbox" ${attr}${on?' checked':''}${disabled?' disabled':''}>`;
   const count=completed.filter(l=>sel.has(l.id)).length;
-  return '<div class="revision"><div class="revision-intro"><h2>Revision</h2><p>Keep your Burmese fresh, one practice at a time.</p><span class="revision-heart"><img class="status-icon" src="./heart.png" alt=""> No hearts needed</span></div>'
+  const flashcards=flashcardEntries();
+  if(style==='reviewFlashcards')prepareFlashcardSelection(flashcards);
+  const flashcardPanel=flashcards.length?`<section class="flashcard-picker"><h3>Choose words</h3><p>All words start selected. Search, then check or uncheck the words you want to study.</p>
+    <input id="flashcardSearch" type="search" aria-label="Search flashcards" placeholder="Search Burmese, meaning, or reading" value="${esc(flashcardSearch)}">
+    <div class="flashcard-tools"><button type="button" data-flash-select="all">Select all</button><button type="button" data-flash-select="none">Clear selection</button></div>
+    <div class="flashcard-choices" id="flashcardChoices">${flashcards.map(card=>`<label class="flashcard-choice" data-search="${esc([card.text,card.gloss,card.roman,card.ipa,card.mlish,card.akari].filter(Boolean).join(' ').normalize('NFC').toLocaleLowerCase())}">
+      <input type="checkbox" data-flash-word="${esc(card.text)}" aria-label="Study ${esc(card.text)}" ${flashcardSelection.has(card.text)?'checked':''}>
+      <span class="flashcard-choice-word" lang="my">${ruby(card.text)}</span><span class="flashcard-choice-meaning">${esc(card.gloss)}</span>
+    </label>`).join('')}</div><p id="flashcardNoResults" hidden>No matching words.</p>
+    <div class="review-start"><p id="flashcardCount" aria-live="polite"></p><button class="go" id="flashcardStart" data-review>Start flashcards</button></div></section>`
+    :'<p>No Word Bank words with meanings are available for flashcards yet.</p>';
+  return '<div class="revision"><div class="revision-intro"><h2>Review</h2><p>Keep your Burmese fresh, one practice at a time.</p><span class="revision-heart"><img class="status-icon" src="./heart.png" alt=""> No hearts needed</span></div>'
     +'<h3>Choose a practice</h3><div class="review-styles">'+styles.map(k=>`<button class="review-style${k===style?' on':''}" data-style="${k}" aria-pressed="${k===style}"><span class="review-icon" aria-hidden="true">${STYLE_ICONS[k]}</span><span>${STYLES[k]}</span></button>`).join('')+'</div>'
     +(!style?'<p>All review styles are turned off.</p>':'')
-    +(style==='reviewFlashcards'?'<p>Flashcards use all Word Bank entries with meanings, including those outside completed lessons.</p><div class="review-start"><button class="go" data-review>Start flashcards</button></div>':
+    +(style==='reviewFlashcards'?flashcardPanel:
     '<h3>Choose lessons</h3><p class="revision-hint">Only completed lessons can be reviewed. Quick select replaces your current selection.</p><div class="review-select">'
     +Object.keys(FILTERS).map(k=>`<button data-filter="${k}">${k==='all'?'All completed':'Needs practice'} (${completed.filter(FILTERS[k]).length})</button>`).join('')+'</div>'
     +(all.length?'':'<p>No lessons available yet.</p>')
-    +(all.length&&!completed.length?'<p>Complete a lesson to unlock Revision.</p>':'')
+    +(all.length&&!completed.length?'<p>Complete a lesson to unlock Review.</p>':'')
     +D.units.map((u,i)=>{
       const available=u.lessons.filter(l=>P.done[l.id]);
       return `<div class="rv"><label class="ru">${box(`data-unit="${i}"`,available.length&&available.every(l=>sel.has(l.id)),!available.length)}<span>Unit ${i+1}: ${esc(u.title)}</span></label>${u.lessons.map(l=>`<label>${box(`data-lesson="${esc(l.id)}"`,sel.has(l.id),!P.done[l.id])}<span class="review-lesson-name">${esc(l.title)}</span><span class="review-status">${P.done[l.id]?`Completed${P.weak[l.id]?' ⚠️':''}`:'Finish to unlock'}</span></label>`).join('')}</div>`;
@@ -928,8 +1035,10 @@ function revisionTab(){
 }
 function review(){
   if(style==='reviewFlashcards'){
-    const cards=(D.mediaBank||[]).filter(m=>m.text&&m.gloss&&MYANMAR.test(m.text));
-    if(!cards.length)return toast('Add Burmese words with meanings to the Word Bank first.');
+    const available=flashcardEntries();
+    if(!available.length)return toast('Add Burmese words with meanings to the Word Bank first.');
+    const cards=available.filter(m=>flashcardSelection.has(m.text));
+    if(!cards.length)return toast('Select at least one word to start flashcards.');
     return startFlashcards(shuffle(cards));
   }
   const ls=completedLessons().filter(l=>sel.has(l.id));
@@ -1005,17 +1114,18 @@ function readingInfoButton(key){
 let readKeys=[];
 function ruby(text,renderBase=esc){
   const f=P.prefs.read,s=String(text??'');
-  if(!f)return renderBase(s,0);
+  const marked=(value,html)=>MYANMAR.test(value)?`<span class="myanmar" lang="my">${html}</span>`:html;
+  if(!f)return marked(s,renderBase(s,0));
   let out='',plain='',plainStart=0,i=0;
   while(i<s.length){
     const hit=readKeys.find(([k,m])=>m[f]&&s.startsWith(k,i)&&!/[\u102B-\u103E]/.test(s[i+k.length]||''));
     if(!hit){if(!plain)plainStart=i;plain+=s[i++];continue}
-    if(plain){out+=renderBase(plain,plainStart);plain=''}
+    if(plain){out+=marked(plain,renderBase(plain,plainStart));plain=''}
     const base=renderBase(hit[0],i);
-    out+=`<ruby>${renderBase===esc?base:`<span>${base}</span>`}<rt>${esc(hit[1][f])}</rt></ruby>`;
+    out+=`<ruby lang="my">${renderBase===esc?base:`<span>${base}</span>`}<rt>${esc(hit[1][f])}</rt></ruby>`;
     i+=hit[0].length;
   }
-  return out+(plain?renderBase(plain,plainStart):'');
+  return out+(plain?marked(plain,renderBase(plain,plainStart)):'');
 }
 const unitSections=l=>l.lessonGroups?.flatMap(g=>g.sections)||null;
 const secCount=l=>Math.max(1,unitSections(l)?.length??3);
@@ -1083,7 +1193,7 @@ document.onclick=e=>{
     const p=$('#pop'),l=D.units[p.dataset.i].lessons[p.dataset.j];closePop();
     if(d.act==='start')startLesson(l);
     else if(d.act==='review'){
-      if(!P.done[l.id])return toast('Complete this lesson to unlock Revision.');
+      if(!P.done[l.id])return toast('Complete this lesson to unlock Review.');
       start(shuffle(l.exercises.filter(x=>x.type!=='note')),{id:l.id,review:true});
     }
     else if(d.act==='tips')showTips(l);
@@ -1091,6 +1201,11 @@ document.onclick=e=>{
   }
   else if(d.filter){sel.clear();completedLessons().filter(FILTERS[d.filter]).forEach(l=>sel.add(l.id));render()}
   else if(d.style){style=d.style;render()}
+  else if(d.flashSelect){
+    flashcardSelection=d.flashSelect==='all'?new Set(flashcardEntries().map(card=>card.text)):new Set();
+    document.querySelectorAll('[data-flash-word]').forEach(input=>input.checked=flashcardSelection.has(input.dataset.flashWord));
+    updateFlashcardSelectionUI();
+  }
   else if('review' in d)review();
   else if('listen' in d)playListen(true);
   else if('listenExercise' in d)say(X.listenText,X.audio||clipFor(X.listenText),true);
@@ -1104,6 +1219,7 @@ document.onclick=e=>{
   else if(d.color){P.prefs.color=d.color;applyPrefs();save();settings()}
   else if('read' in d){P.prefs.read=d.read;save();settings();refresh()}
   else if(d.jump)jump(d.jump,d.lock);
+  else if('scriptNote' in d)showScriptNote();
   else if(d.practice)practice(d.practice==='all'?D.script.flatMap(g=>g.letters):D.script[d.practice].letters);
   else if(d.letter){const [i,j]=d.letter.split(',');show(D.script[i].letters[j])}
   else if('prompt' in d){const t=mm(X.prompt);say(t,X.audio||clipFor(t,X),true)}
@@ -1136,7 +1252,8 @@ document.onkeydown=e=>{
 };
 document.onchange=async e=>{
   const t=e.target,{lesson,unit}=t.dataset;
-  if(lesson){t.checked&&P.done[lesson]?sel.add(lesson):sel.delete(lesson);render()}
+  if('flashWord' in t.dataset){t.checked?flashcardSelection.add(t.dataset.flashWord):flashcardSelection.delete(t.dataset.flashWord);updateFlashcardSelectionUI()}
+  else if(lesson){t.checked&&P.done[lesson]?sel.add(lesson):sel.delete(lesson);render()}
   else if(unit){D.units[unit].lessons.filter(l=>P.done[l.id]).forEach(l=>t.checked?sel.add(l.id):sel.delete(l.id));render()}
   else if(t.id==='file'&&t.files[0]){
     const file=t.files[0];t.value='';
