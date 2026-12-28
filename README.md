@@ -34,7 +34,10 @@ English-to-Burmese multiple-choice options and word-bank tiles can each have
 their own audio, with Word Bank audio used when no custom audio is set.
 Add the multiple-choice options first; their recording and upload controls
 appear under **Audio for each option**.
-Image choices can have individual pictures.
+Image choices can have individual pictures. For English-to-Burmese picture
+exercises, each Burmese answer can also have its own audio and meaning;
+learners can tap **Meaning** without selecting an answer. Blank meanings fall
+back to the matching Word Bank entry.
 
 To record audio in the editor, choose **Record**, then **Start recording**.
 After stopping, preview and name the recording before uploading, or cancel it.

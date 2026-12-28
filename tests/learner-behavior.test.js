@@ -238,12 +238,13 @@ test('editor shows answer audio controls and tap-to-translate for the correct di
   const items = admin.slice(admin.indexOf('function items('), admin.indexOf('\nfunction wordTagsUI('));
   const context = {
     refs: [], opened: new WeakSet(), ticked: new WeakSet(),
-    TYPES: { multiple_choice: ['type', 'prompt', 'options', 'answer', 'audio', 'answerAudio'], word_bank: ['type', 'prompt', 'tiles', 'answer', 'audio', 'answerAudio'] },
+    TYPES: { multiple_choice: ['type', 'prompt', 'options', 'answer', 'audio', 'answerAudio'], word_bank: ['type', 'prompt', 'tiles', 'answer', 'audio', 'answerAudio'], picture: ['type', 'prompt', 'options', 'answer'] },
     TRANSLATION_TYPES: ['multiple_choice', 'word_bank', 'type_answer', 'picture'],
     FIELDS: {}, CHILD: {}, NOUN: { exercises: 'exercise' },
     esc: value => String(value ?? ''), field: (o, n, k) => `[${k}]`,
     wordTagsUI: () => '[word-tags]', tileRows: () => '[tile-rows]',
-    optionAudioRows: () => '[option-rows]'
+    optionAudioRows: () => '[option-rows]', pictureRows: () => '[picture-rows]',
+    pictureMeaningRows: () => '[meaning-rows]'
   };
   const render = vm.runInNewContext(`${items}; items`, context);
   for (const type of ['multiple_choice', 'word_bank']) {
@@ -258,6 +259,47 @@ test('editor shows answer audio controls and tap-to-translate for the correct di
     assert.match(output, /\[word-tags\]/);
     assert.doesNotMatch(output, /\[answerAudio\]|\[tile-rows\]|\[option-rows\]/);
   }
+  for (const direction of ['en-my', undefined]) {
+    const output = render([{ type: 'picture', direction, prompt: 'hello' }], 'exercises');
+    assert.match(output, /\[option-rows\]/);
+    assert.match(output, /\[meaning-rows\]/);
+    assert.match(output, /\[picture-rows\]/);
+    assert.doesNotMatch(output, /\[word-tags\]/);
+  }
+  const reverse = render([{ type: 'picture', direction: 'my-en', prompt: 'မင်္ဂလာပါ' }], 'exercises');
+  assert.match(reverse, /\[word-tags\]/);
+  assert.match(reverse, /\[picture-rows\]/);
+  assert.doesNotMatch(reverse, /\[option-rows\]|\[meaning-rows\]/);
+});
+
+test('picture meanings use saved values and Word Bank fallback', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const rows = admin.slice(admin.indexOf('const pictureMeaningRows='), admin.indexOf('\nfunction field('));
+  const context = {
+    D: { mediaBank: [{ text: 'နှုတ်ဆက်', gloss: 'hello' }] },
+    akey: String,
+    esc: value => String(value ?? '').replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`)
+  };
+  const render = vm.runInNewContext(`${rows}\npictureMeaningRows`, context);
+  const output = render({ options: ['နှုတ်ဆက်', 'ကျေးဇူးပါ'], pictureMeanings: { 'ကျေးဇူးပါ': 'thank you' } }, 0);
+  assert.match(output, /data-picture-meaning="နှုတ်ဆက်" value="" placeholder="hello"/);
+  assert.match(output, /data-picture-meaning="ကျေးဇူးပါ" value="thank you"/);
+  assert.match(render({ options: [] }, 0), /Add options above/);
+});
+
+test('picture meaning and audio edits are saved separately and can be cleared', () => {
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const assign = admin.slice(admin.indexOf('function assign('), admin.indexOf('\ned.oninput='));
+  const context = {};
+  vm.runInNewContext(assign, context);
+  const ref = { o: {} };
+  context.assign(ref, { pictureMeaning: 'မင်္ဂလာပါ' }, 'hello');
+  context.assign(ref, { tile: 'မင်္ဂလာပါ' }, 'audio/hello.webm');
+  assert.equal(ref.o.pictureMeanings['မင်္ဂလာပါ'], 'hello');
+  assert.equal(ref.o.tileAudio['မင်္ဂလာပါ'], 'audio/hello.webm');
+  context.assign(ref, { pictureMeaning: 'မင်္ဂလာပါ' }, '');
+  assert.equal(ref.o.pictureMeanings['မင်္ဂလာပါ'], undefined);
+  assert.equal(ref.o.tileAudio['မင်္ဂလာပါ'], 'audio/hello.webm');
 });
 
 test('multiple-choice audio controls explain empty options and retain per-option recordings', () => {

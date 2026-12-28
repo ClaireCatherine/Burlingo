@@ -248,6 +248,8 @@ const optionAudioRows=(o,n)=>[...new Set(o.options||[])].map(option=>
   audioUI(esc(option),`data-n="${n}" data-tile="${esc(option)}"`,o.tileAudio?.[option],D.mediaBank.find(m=>akey(m.text)===akey(option))?.audio)).join('')||'<p>Add options above to set their audio.</p>';
 const pictureRows=(o,n)=>[...new Set(o.options||[])].map(option=>
   `<div class="f">Picture for ${esc(option)}<input data-n="${n}" data-k="img" data-picture-option="${esc(option)}" value="${esc(o.pictureImages?.[option]||'')}" placeholder="emoji or icons/name.png"><div class="au"><button data-a="upload">⬆ Upload image</button></div></div>`).join('');
+const pictureMeaningRows=(o,n)=>[...new Set(o.options||[])].map(option=>
+  `<label>Meaning of ${esc(option)}<input data-n="${n}" data-picture-meaning="${esc(option)}" value="${esc(o.pictureMeanings?.[option]||'')}" placeholder="${esc(D.mediaBank.find(m=>akey(m.text)===akey(option))?.gloss||'English meaning')}"></label>`).join('')||'<p>Add options above to set their meanings.</p>';
 function field(o,n,k,kind){
   const at=`data-n="${n}" data-k="${k}"`,v=o[k]??'';
   if(k==='icon')return iconUI(o,n);
@@ -277,7 +279,8 @@ function items(arr,kind){
     if(kind==='exercises'&&TRANSLATION_TYPES.includes(o.type)&&o.direction==='my-en')h+=wordTagsUI(o,n);
     if(kind==='lessons')h+=readsUI(o,n)+tipsUI(o,n)+dialogueUI(o,n);
     if(kind==='exercises'&&o.type==='word_bank'&&o.direction!=='my-en')h+=`<details class="tiles"><summary><span>Audio for each tile</span></summary><div>${tileRows(o,n)}</div></details>`;
-    if(kind==='exercises'&&o.type==='multiple_choice'&&o.direction!=='my-en')h+=`<div class="option-audio"><h3>Audio for each option</h3><p>Record or upload audio for each Burmese answer. If left blank, matching Word Bank audio is used.</p><div>${optionAudioRows(o,n)}</div></div>`;
+    if(kind==='exercises'&&['multiple_choice','picture'].includes(o.type)&&o.direction!=='my-en')h+=`<div class="option-audio"><h3>Audio for each option</h3><p>Record or upload audio for each Burmese answer. If left blank, matching Word Bank audio is used.</p><div>${optionAudioRows(o,n)}</div></div>`;
+    if(kind==='exercises'&&o.type==='picture'&&o.direction!=='my-en')h+=`<div class="picture-meanings"><h3>Meaning for each option</h3><p>Enter an English meaning, or leave it blank to use the matching Word Bank meaning.</p><div>${pictureMeaningRows(o,n)}</div></div>`;
     if(kind==='exercises'&&o.type==='picture')h+=`<details class="pictures"><summary><span>Pictures for choices</span></summary><p>Add an emoji or upload an image for each choice. If blank, the matching Word Bank image is used.</p><div>${pictureRows(o,n)}</div></details>`;
     const c=CHILD[kind];
     if(c)h+=items(o[c]||=[],c);
@@ -476,6 +479,7 @@ const ed=$('#ed');
 ed.addEventListener('toggle',e=>{const o=refs[e.target.dataset.n]?.o;if(o)e.target.open?opened.add(o):opened.delete(o)},true);
 function assign(r,ds,v){
   if(ds.pictureOption!=null){r.o.pictureImages||={};v.trim()?r.o.pictureImages[ds.pictureOption]=v.trim():delete r.o.pictureImages[ds.pictureOption]}
+  else if(ds.pictureMeaning!=null){r.o.pictureMeanings||={};v.trim()?r.o.pictureMeanings[ds.pictureMeaning]=v.trim():delete r.o.pictureMeanings[ds.pictureMeaning]}
   else if(ds.tile!=null){r.o.tileAudio||={};v.trim()?r.o.tileAudio[ds.tile]=v.trim():delete r.o.tileAudio[ds.tile]}
   else if(ds.k==='pairs')r.o.pairs=v.split('\n').map(x=>x.split('=').map(y=>y.trim())).filter(x=>x[0]&&x[1]);
   else if(ds.k==='section'){const n=parseInt(v,10);r.o.section=Number.isFinite(n)?Math.min(3,Math.max(1,n)):undefined}
@@ -522,7 +526,14 @@ ed.oninput=e=>{
     }
     else if((ds.k==='tiles'||ds.k==='answer')&&r.o.type==='word_bank'&&r.o.direction!=='my-en')t.closest('details').querySelector('.tiles>div').innerHTML=tileRows(r.o,ds.n);
     else if(ds.k==='options'&&r.o.type==='multiple_choice'&&r.o.direction!=='my-en')t.closest('details').querySelector('.option-audio>div').innerHTML=optionAudioRows(r.o,ds.n);
-    else if(ds.k==='options'&&r.o.type==='picture')t.closest('details').querySelector('.pictures>div').innerHTML=pictureRows(r.o,ds.n);
+    else if(ds.k==='options'&&r.o.type==='picture'){
+      const box=t.closest('details');
+      box.querySelector('.pictures>div').innerHTML=pictureRows(r.o,ds.n);
+      if(r.o.direction!=='my-en'){
+        box.querySelector('.option-audio>div').innerHTML=optionAudioRows(r.o,ds.n);
+        box.querySelector('.picture-meanings>div').innerHTML=pictureMeaningRows(r.o,ds.n);
+      }
+    }
   }
 };
 ed.onclick=e=>{

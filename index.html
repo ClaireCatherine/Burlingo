@@ -182,6 +182,9 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .pairs,.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pairs .opt,.pics .opt{margin:0}
 .pics .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:148px;padding:10px 8px;font-size:44px;line-height:1.5}
+.picture-choice{display:flex;flex-direction:column;min-width:0}
+.picture-choice .opt{flex:1}
+.picture-meaning{width:100%;margin-top:4px;padding:4px 6px;font-size:.8em}
 .pics span{display:block;font-size:.36em;line-height:1.65;padding-top:4px}
 .pics img{width:100%;height:76px;object-fit:contain}
 .pics svg{width:64px;height:64px}
@@ -459,7 +462,7 @@ function next(){
     if(X.listen)h+=`<button class="lsn" data-listen aria-label="Play">${spk()}</button><details><summary>Can’t hear it?</summary>${esc(X.listen[P.prefs.read]||X.listen.roman||X.listen.gloss)}</details>`;
     h+=shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${txt(o)}</button>`).join('');
   }else if(X.type==='picture'){
-    h+=`<div class="pics">${shuffle(X.options).map(o=>`<button class="opt" data-o="${esc(o)}">${icon(X.pictureImages?.[o]||imgOf(o)||'🖼️')}<span>${ruby(o)}</span></button>`).join('')}</div>`;
+    h+=`<div class="pics">${shuffle(X.options).map(o=>`<div class="picture-choice"><button class="opt" data-o="${esc(o)}">${icon(X.pictureImages?.[o]||imgOf(o)||'🖼️')}<span>${ruby(o)}</span></button>${X.direction!=='my-en'&&MYANMAR.test(o)?`<button type="button" class="picture-meaning" data-picture-meaning="${esc(o)}" aria-label="Show meaning of ${esc(o)}">Meaning</button>`:''}</div>`).join('')}</div>`;
   }else if(X.type==='match'){
     const order=()=>shuffle(X.pairs.map((x,i)=>i)),right=order();
     h+=`<div class="pairs">${order().map((i,r)=>`<button class="opt" data-m="0:${i}">${ruby(X.pairs[i][0])}</button><button class="opt" data-m="1:${right[r]}">${esc(X.pairs[right[r]][1])}</button>`).join('')}</div>`;
@@ -585,12 +588,12 @@ function questionText(text,x,renderText=esc){
   return renderText===esc?renderTagged(text,0):renderText(text,renderTagged);
 }
 function wordEntry(tag){return D.mediaBank.find(m=>m.text===tag)||D.mediaBank.find(m=>akey(m.text)===akey(tag))}
-function showWordMeaning(tag,anchor){
+function showWordMeaning(tag,anchor,meaning='',audio=''){
   document.querySelector('.word-meaning')?.remove();
   const entry=wordEntry(tag),popup=document.createElement('div');
   popup.className='word-meaning';
   popup.setAttribute('role','tooltip');
-  popup.innerHTML=`<div class="word-meaning-top"><strong>${esc(tag)}</strong><button type="button" data-word-play="${esc(tag)}" aria-label="Play ${esc(tag)}">${spk()}</button></div><div>${esc(entry?.gloss||'Meaning not added in the Word Bank.')}</div>`;
+  popup.innerHTML=`<div class="word-meaning-top"><strong>${esc(tag)}</strong><button type="button" data-word-play="${esc(tag)}" data-word-src="${esc(audio)}" aria-label="Play ${esc(tag)}">${spk()}</button></div><div>${esc(meaning||entry?.gloss||'Meaning not added in the Word Bank.')}</div>`;
   document.body.append(popup);
   const rect=anchor.getBoundingClientRect(),box=popup.getBoundingClientRect();
   const left=Math.max(12,Math.min(rect.left+(rect.width-box.width)/2,innerWidth-box.width-12));
@@ -906,7 +909,14 @@ document.onclick=e=>{
   const readingInfo=e.target.closest('[data-reading-info]');
   if(readingInfo){toast(READING_INFO[readingInfo.dataset.readingInfo].text);return}
   const wordPlay=e.target.closest('[data-word-play]');
-  if(wordPlay){const tag=wordPlay.dataset.wordPlay;return say(tag,wordEntry(tag)?.audio||clipFor(tag),true)}
+  if(wordPlay){const tag=wordPlay.dataset.wordPlay;return say(tag,wordPlay.dataset.wordSrc||wordEntry(tag)?.audio||clipFor(tag),true)}
+  const pictureMeaning=e.target.closest('[data-picture-meaning]');
+  if(pictureMeaning){
+    const tag=pictureMeaning.dataset.pictureMeaning,audio=clipFor(tag,X);
+    showWordMeaning(tag,pictureMeaning,X.pictureMeanings?.[tag],audio);
+    say(tag,audio,true);
+    return;
+  }
   const wordTag=e.target.closest('[data-word-tag]');
   if(wordTag){
     const tag=wordTag.dataset.wordTag;
