@@ -13,15 +13,17 @@ individually, by unit, or with the quick-select buttons. Lessons completed by
 test-out also qualify. Review mistakes do not cost hearts.
 Skipping an individual question does not complete its section; finish every
 question to record section progress.
+The lesson close button asks for confirmation before ending an active session.
 
 In the editor, Lessons is organized as **Skill → Unit → Lesson → Section → Exercise**.
 Open an item to edit it, use the breadcrumbs or browser Back to return, and add
 as many sections to a lesson as needed. Word Bank, Script and Rules each have
 their own editor view.
 An optional end-of-lesson dialogue appears after the learner completes every
-section; Burmese lines can be tapped to play their audio. Choose U Ba Kyaung
-or Ko Shwe Yone as the speaker for each line in the editor. Existing dialogue
-lines with other speaker names remain available.
+section, before the final section completion screen. Learners can continue one
+line at a time, tap Burmese lines to play their audio, or skip the dialogue.
+Choose U Ba Kyaung or Ko Shwe Yone as the speaker for each line in the editor.
+Existing dialogue lines with other speaker names remain available.
 
 New units have one automatically numbered lesson with three sections. Lessons
 and sections are numbered automatically; add exercises inside each section.

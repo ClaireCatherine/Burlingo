@@ -75,10 +75,10 @@ test('completed sections show their corresponding flower, but skipped sections d
   assert.equal(ended.at(-1)[3], null);
 });
 
-test('section completion puts artwork above the heading and keeps the dialogue', () => {
+test('section completion puts artwork above the heading', () => {
   const end = extract('end', '\nfunction quit(');
   const question = { inert: true, className: 'correct', innerHTML: '' };
-  const context = { $: () => question, foot() {}, quit() {} };
+  const context = { L: {}, $: () => question, foot() {}, quit() {} };
   vm.runInNewContext(end, context);
   context.end('Section 3/3 is done', "You're amazing!", '<section>Dialogue</section>', 'padauk-section-3.png');
   assert.match(question.innerHTML, /^<img class="section-icon"[^>]+><h1 class="section-complete">Section 3\/3 is done<\/h1><p class="section-complete">/);
@@ -108,7 +108,7 @@ test('review styles do not silently fall back to unrelated exercises', () => {
   assert.deepEqual(messages, ['No word-bank recall exercises in the selected lessons.']);
 });
 
-test('end-of-lesson dialogue renders playable Burmese lines safely', () => {
+test('dialogue renders one playable Burmese line at a time safely', () => {
   const dialogue = extract('dialogueHTML', '\nfunction showTips(');
   const context = {
     DIALOGUE_CHARACTERS: [
@@ -125,21 +125,82 @@ test('end-of-lesson dialogue renders playable Burmese lines safely', () => {
       title: 'At the shop',
       lines: [{ speaker: 'Mya', my: '<hello>', roman: 'mingalaba', meaning: 'hello', audio: 'audio/hello.mp3' }]
     }
-  });
+  }, 0);
   assert.match(html, /data-say="&lt;hello&gt;"/);
   assert.match(html, /data-src="audio\/hello\.mp3"/);
   assert.ok(html.includes('ruby(<hello>)'));
   assert.match(html, /mingalaba — hello/);
-  const characters = render({
+  const lesson = {
     dialogue: { lines: [
       { speaker: 'U Ba Kyaung', my: 'မင်္ဂလာပါ', audio: 'audio/one.mp3' },
       { speaker: 'Ko Shwe Yone', my: 'နေကောင်းလား', audio: 'audio/two.mp3' }
     ] }
-  });
-  assert.match(characters, /src="\.\/u-ba-kyaung\.png"/);
-  assert.match(characters, /src="\.\/bunny\.png"/);
-  assert.match(characters, /data-src="audio\/one\.mp3"/);
-  assert.match(characters, /data-src="audio\/two\.mp3"/);
+  };
+  const first = render(lesson, 0), second = render(lesson, 1);
+  assert.match(first, /src="\.\/u-ba-kyaung\.png"/);
+  assert.match(first, /data-src="audio\/one\.mp3"/);
+  assert.doesNotMatch(first, /Ko Shwe Yone|audio\/two\.mp3/);
+  assert.match(second, /src="\.\/bunny\.png"/);
+  assert.match(second, /data-src="audio\/two\.mp3"/);
+  assert.doesNotMatch(second, /U Ba Kyaung|audio\/one\.mp3/);
+  assert.match(first, /Line 1 of 2/);
+  assert.match(second, /Line 2 of 2/);
+  assert.match(first, /Skip dialogue/);
+});
+
+test('final dialogue advances or skips before showing the section completion', () => {
+  const finish = extract('finish', '\n\n/* ---------- script practice');
+  const dialogue = extract('showDialogue', '\nfunction showTips(');
+  const lesson = { id: 'lesson-1', dialogue: { lines: [{ my: 'first' }, { my: 'second' }] } };
+  const events = [], skip = {}, q = { querySelector: () => skip }, run = {};
+  const context = {
+    L: { q: [], seen: new Set(), bad: new Set(), id: lesson.id, section: 2, sectionCount: 3 },
+    P: { sec: {}, done: {}, skip: {}, weak: {}, streak: 1 },
+    D: { units: [{ lessons: [lesson] }] },
+    $: selector => selector === '#q' ? q : run,
+    clip: { pause() {} }, touchStreak() {}, fx() {},
+    dialogueHTML: (l, index) => l.dialogue.lines[index].my,
+    foot: (cls, msg, label, fn) => { context.continue = fn; },
+    end: title => events.push(title)
+  };
+  vm.runInNewContext(`${finish}\n${dialogue}`, context);
+  context.finish();
+  assert.equal(q.innerHTML, 'first');
+  assert.deepEqual(events, []);
+  assert.equal(context.P.done[lesson.id], 1);
+  context.continue();
+  assert.equal(q.innerHTML, 'second');
+  assert.deepEqual(events, []);
+  context.continue();
+  assert.deepEqual(events, ['Section 3/3 is done']);
+  context.finish();
+  skip.onclick();
+  assert.deepEqual(events, ['Section 3/3 is done', 'Section 3/3 is done']);
+  context.L.section = 0;
+  context.finish();
+  assert.equal(events.at(-1), 'Section 1/3 is done');
+});
+
+test('leaving an active lesson asks for confirmation without losing the session on cancel', async () => {
+  const requestQuit = 'async ' + extract('requestQuit', '\nfunction skipBefore(');
+  let answer, exits = 0;
+  const run = { hidden: false }, questions = [];
+  const context = {
+    L: {}, $: () => run,
+    ask: async (...args) => { questions.push(args); return answer; },
+    quit: () => { exits++; }
+  };
+  vm.runInNewContext(requestQuit, context);
+  await context.requestQuit();
+  assert.equal(exits, 0);
+  assert.match(questions[0][0], /Leave this lesson/);
+  answer = 'Leave';
+  await context.requestQuit();
+  assert.equal(exits, 1);
+  context.L.ended = true;
+  await context.requestQuit();
+  assert.equal(exits, 2);
+  assert.equal(questions.length, 2);
 });
 
 test('editor adds alternating characters and preserves existing speakers', () => {

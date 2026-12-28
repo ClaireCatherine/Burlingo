@@ -168,12 +168,15 @@ rt{order:-1;display:block;font-size:.58em;font-weight:700;line-height:1.2;margin
 .word-meaning-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .word-meaning-top button{flex:none;padding:4px 8px}
 .lesson-dialogue{margin:18px 0;text-align:left}
-.lesson-dialogue h2{margin-bottom:8px}
-.dialogue-line{display:flex;align-items:flex-start;gap:8px;margin:8px 0;padding:10px;border:2px solid var(--line);border-radius:12px}
-.dialogue-line img{flex:none;width:56px;height:56px;object-fit:contain}
+.dialogue-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dialogue-heading h2{margin:0;font-size:1.35em}
+.dialogue-heading button{flex:none;padding:5px 10px;font-size:.8em}
+.dialogue-progress{margin:4px 0;color:var(--ink);opacity:.7;font-size:.85em}
+.dialogue-line{display:flex;align-items:flex-start;gap:12px;margin:16px 0;padding:16px;border:2px solid var(--line);border-radius:18px}
+.dialogue-line img{flex:none;width:64px;height:64px;object-fit:contain}
 .dialogue-line>div{min-width:0;overflow-wrap:anywhere}
 .dialogue-line button{display:inline;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left}
-.dialogue-line small{display:block;margin-top:4px;color:var(--gd)}
+.dialogue-line small{display:block;margin-top:4px;color:var(--ink);opacity:.8}
 .type-picture{display:grid;place-items:center;min-height:180px;margin:18px 0}
 .script-examples{max-width:420px;margin:14px auto;text-align:left;white-space:pre-wrap}
 .script-examples h3{margin:0 0 6px;font-size:1em}
@@ -514,12 +517,19 @@ function grade(ok,answer,skipped){
   }
 }
 function end(title,html,extra='',sectionArt=null){
+  L.ended=true;
   $('#q').inert=false;$('#q').className='';
   const sectionClass=sectionArt!==null?' class="section-complete"':'';
   $('#q').innerHTML=`${sectionArt?`<img class="section-icon" src="./${sectionArt}" alt="">`:''}<h1${sectionClass}>${title}</h1><p${sectionClass}>${html}</p>${extra}`;
   foot('','','Continue',quit);
 }
 function quit(){clip?.pause();$('#run').hidden=true;render()}
+async function requestQuit(){
+  const session=L;
+  if(session.ended)return quit();
+  const message=session.ending?'Your section progress has been saved.':'Your current session will end. Unfinished section progress won’t be saved.';
+  if(await ask('Leave this lesson?',message,['Leave'],'danger')&&L===session&&!$('#run').hidden)quit();
+}
 function skipBefore(i){D.units.slice(0,i).forEach(u=>u.lessons.forEach(l=>{if(!P.done[l.id])P.skip[l.id]=1}))}
 function finish(){
   const testing=L.test!=null,sec=L.section,skipped=L.skipped;
@@ -532,8 +542,7 @@ function finish(){
   if(L.script)P.hearts=Math.min(maxHearts(),P.hearts+1);
   touchStreak();
   const lesson=L.id&&D.units.flatMap(u=>u.lessons).find(l=>l.id===L.id);
-  const completed=!skipped&&!testing&&!L.review&&!L.script&&sec!=null&&P.done[L.id];
-  const dialogue=completed?dialogueHTML(lesson):'';
+  const completed=!skipped&&!testing&&!L.review&&!L.script&&sec===L.sectionCount-1&&P.done[L.id];
   const sectionArt=['daisy-section-1.png','rose-section-2.png','padauk-section-3.png'][sec];
   const sectionDone=!skipped&&!testing&&!L.review&&!L.script&&sec!=null;
   const title=skipped?(testing?'Unit test not completed':'Section not completed'):
@@ -541,7 +550,10 @@ function finish(){
   const message=skipped?`You skipped one or more questions. ${testing?'Answer every test question to complete the unit.':'Complete every question to finish this section.'}`:
     sectionDone?`You're amazing <img src="./heart.png" alt="">, keep it going!`:
     `Streak: ${P.streak} day${P.streak===1?'':'s'}${L.script?'<br>+1 heart':''}`;
-  end(title,message,dialogue,sectionDone?sectionArt||'':null);
+  const showEnd=()=>end(title,message,'',sectionDone?sectionArt||'':null);
+  L.ending=true;
+  if(completed&&Array.isArray(lesson?.dialogue?.lines)&&lesson.dialogue.lines.length)showDialogue(lesson,showEnd);
+  else showEnd();
   fx(skipped?'wrong':'complete');
 }
 
@@ -761,13 +773,25 @@ function block(b){
   if(b.type==='example')return `<div class="ex"><button data-say="${esc(b.my)}" data-src="${esc(b.audio)}" aria-label="Play">${spk()}</button><div><b>${ruby(b.my??'')}</b><br><i>${esc(b[P.prefs.read]||b.roman)}</i><br>${esc(b.meaning)}</div></div>`;
   return `<p class="${esc(b.size)}${b.bold?' bold':''}${b.italic?' ital':''}${b.box?' callout':''}">${rich(b.text??'',b.highlight)}</p>`;
 }
-function dialogueHTML(l){
+function dialogueHTML(l,index){
   const dlg=l?.dialogue,lines=Array.isArray(dlg?.lines)?dlg.lines:[];
-  if(!lines.length)return '';
-  return `<section class="lesson-dialogue"><h2>${esc(dlg.title||'Dialogue')}</h2>${dlg.intro?`<p>${esc(dlg.intro)}</p>`:''}${lines.map(line=>{
-    const character=DIALOGUE_CHARACTERS.find(c=>c.name===line.speaker);
-    return `<div class="dialogue-line">${character?`<img src="${character.image}" alt="">`:''}<div><b>${esc(line.speaker||'Speaker')}:</b> <button type="button" data-say="${esc(line.my||'')}" data-src="${esc(line.audio||'')}" aria-label="Play ${esc(line.speaker||'Speaker')}'s line">${ruby(line.my||'')}</button>${line.roman||line.meaning?`<small>${esc(line.roman||'')}${line.roman&&line.meaning?' — ':''}${esc(line.meaning||'')}</small>`:''}</div></div>`;
-  }).join('')}</section>`;
+  const line=lines[index];
+  if(!line)return '';
+  const character=DIALOGUE_CHARACTERS.find(c=>c.name===line.speaker);
+  return `<section class="lesson-dialogue" aria-live="polite"><div class="dialogue-heading"><h2>${esc(dlg.title||'Dialogue')}</h2><button type="button" data-skip-dialogue>Skip dialogue</button></div><p class="dialogue-progress">Line ${index+1} of ${lines.length}</p>${index===0&&dlg.intro?`<p>${esc(dlg.intro)}</p>`:''}<div class="dialogue-line">${character?`<img src="${character.image}" alt="">`:''}<div><b>${esc(line.speaker||'Speaker')}:</b> <button type="button" data-say="${esc(line.my||'')}" data-src="${esc(line.audio||'')}" aria-label="Play ${esc(line.speaker||'Speaker')}'s line">${ruby(line.my||'')}</button>${line.roman||line.meaning?`<small>${esc(line.roman||'')}${line.roman&&line.meaning?' — ':''}${esc(line.meaning||'')}</small>`:''}</div></div></section>`;
+}
+function showDialogue(l,done){
+  let index=0;
+  const advance=()=>{
+    clip?.pause();
+    if(index>=l.dialogue.lines.length)return done();
+    const q=$('#q');
+    q.inert=false;q.className='';q.innerHTML=dialogueHTML(l,index++);
+    q.querySelector('[data-skip-dialogue]').onclick=()=>{clip?.pause();done()};
+    $('#run').scrollTop=0;
+    foot('','','Continue',advance);
+  };
+  advance();
 }
 function showTips(l){
   const sh=$('#sheet');
@@ -971,7 +995,7 @@ document.onclick=e=>{
     $('#line').innerHTML=pick.map(i=>`<button class="tile" data-t="${i}">${ruby(bank[i])}</button>`).join('');
     document.querySelectorAll('#q>.tile').forEach(x=>x.classList.toggle('used',pick.includes(+x.dataset.t)));
   }
-  else if('quit' in d)quit();
+  else if('quit' in d)requestQuit();
   else if('save' in d){if(D)drawer();else toast('Lessons are still loading.')}
   else if('copy' in d)copyCode();
   else if('dl' in d)download();
